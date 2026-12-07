@@ -1,6 +1,6 @@
 # Kursbul iOS
 
-The iPhone app of [Kursbul](https://kursbul.app): find courses (sports, arts, music, crafts, education), apply, and follow them; kurum managers run their kurum from the same app.
+The iPhone app of [Kursbul](https://kursbul.app): find courses (sports, arts, music, crafts, education), apply, and follow them; kurum accounts (managers and staff) run their kurum from the same app.
 
 Native Swift and SwiftUI, Apple frameworks only.
 
