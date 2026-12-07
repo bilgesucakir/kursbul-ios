@@ -2,7 +2,7 @@
 
 ## What this project is
 
-The native iPhone app of **Kursbul** (kursbul.app), a Turkish course platform. One app for both sides: **users** look for courses, apply and follow their courses; **kurum managers** (owners and staff) run their kurum in the Kurum paneli. The account type decides which side is shown after sign-in.
+The native iPhone app of **Kursbul** (kursbul.app), a Turkish course platform. One app for both sides: **users** look for courses, apply and follow their courses; **kurum accounts** (Kurum yöneticisi and Kurum çalışanı) run their kurum in the Kurum paneli. The account type decides which side is shown after sign-in.
 
 - API: `bilgesucakir/kursbul-api` (Spring Boot, `https://api.kursbul.app`). Its `docs/` is the contract: read the matching doc (13 auth, 15–27 endpoints) before calling an endpoint.
 - Web app: `bilgesucakir/kursbul-vue-ui`. Its `docs/sides/` and `docs/tabs/` are the **product spec for every screen** (shared by web and iOS); `DESIGN.md` is the design system. iOS differences go in [docs/platform-notes.md](docs/platform-notes.md), not in a second spec.
@@ -57,6 +57,7 @@ The native iPhone app of **Kursbul** (kursbul.app), a Turkish course platform. O
 - Turkish (main) and English, all in `Localizable.xcstrings`. **No hard-coded user text.**
 - Turkish uses **"siz"**; buttons are short commands ("Kaydet", "Başvur").
 - Words from the product: Kurum, Kurum paneli, Branş, Başvuru, Kurs alanı, İndirim (course discount) and Kampanya (sponsor promotion) are **never** mixed.
+- Roles in a kurum (decided 2026-12-07): `OWNER` is "Kurum yöneticisi" (EN "Provider manager"), `STAFF` is "Kurum çalışanı" (EN "Provider staff"); the account type `PROVIDER_MANAGER` is "Kurum hesabı" (EN "Provider account"). English never uses the word "Kurum". Every provider account shows its own role in the panel.
 - Dates and numbers through system formatters, `tr_TR` / `en`; prices in TRY.
 
 ### Privacy
