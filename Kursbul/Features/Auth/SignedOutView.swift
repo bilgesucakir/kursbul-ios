@@ -34,6 +34,7 @@ struct SignedOutView: View {
     }
 
     var body: some View {
+        GeometryReader { geometry in
         ScrollView {
             VStack(spacing: KursbulSpacing.s4) {
                 Wordmark()
@@ -114,11 +115,16 @@ struct SignedOutView: View {
                 }
                 .padding(.top, KursbulSpacing.s5)
 
-                Button("signIn.forgot") { sheet = .forgot }
-                    .frame(minHeight: KursbulSpacing.tapTarget)
-                Button("signIn.register") { sheet = .register }
-                    .frame(minHeight: KursbulSpacing.tapTarget)
+                // Forgot and register belong together, so they sit close.
+                VStack(spacing: 0) {
+                    Button("signIn.forgot") { sheet = .forgot }
+                        .frame(minHeight: KursbulSpacing.tapTarget)
+                    Button("signIn.register") { sheet = .register }
+                        .frame(minHeight: KursbulSpacing.tapTarget)
+                }
                 if let onBrowse {
+                    // Browsing is apart from signing in: at the bottom of the screen.
+                    Spacer(minLength: KursbulSpacing.s5)
                     Button(action: onBrowse) {
                         Label("welcome.browse", systemImage: "magnifyingglass").font(KursbulFont.body.bold())
                     }
@@ -126,6 +132,8 @@ struct SignedOutView: View {
                 }
             }
             .padding(KursbulSpacing.s5)
+            .frame(minHeight: geometry.size.height)
+        }
         }
         .sheet(item: $sheet) { which in
             NavigationStack {

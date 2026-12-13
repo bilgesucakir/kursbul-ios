@@ -36,3 +36,11 @@ cd KursbulKit && KURSBUL_INTEGRATION_API=http://localhost:8080 swift test --filt
 ```
 
 They register throw-away accounts with made-up data. Never point them at a shared or production API. If the repo sits in an iCloud folder (Desktop), add `--scratch-path /tmp/kk-build` (and `-derivedDataPath /tmp/...` for `xcodebuild`), otherwise code signing fails on Finder metadata.
+
+**Simulator builds must be signed** (ad hoc is enough, no team needed), otherwise the app has no `application-identifier` entitlement and the Keychain refuses to save the refresh token (`-34018`): the sign-in call succeeds but the app shows "Giriş yapılamadı". Do not build with `CODE_SIGNING_ALLOWED=NO`:
+
+```bash
+xcodebuild -project Kursbul.xcodeproj -scheme Kursbul -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/kursbul-dd build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+```
+
+iCloud may leave copies named `… 2.swift` next to the files after a branch switch; XcodeGen would compile them twice. Remove them before `xcodegen generate`.
