@@ -1,4 +1,5 @@
 import Foundation
+import KursbulKit
 import UIKit
 
 /// Values set per build configuration in `project.yml` and read from Info.plist.
@@ -14,6 +15,12 @@ enum AppConfig {
         precondition(url.scheme == "https", "Release builds talk to the API over HTTPS only")
         #endif
         return url
+    }()
+
+    /// Nil when the build has no Google client id: the Google button is hidden.
+    static let googleOAuth: GoogleOAuthConfig? = {
+        guard let id = Bundle.main.object(forInfoDictionaryKey: "KursbulGoogleClientID") as? String else { return nil }
+        return GoogleOAuthConfig(clientID: id)
     }()
 
     /// Coarse label for the API's session list (doc 13): the device model ("iPhone"), never the user's device name.

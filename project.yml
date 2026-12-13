@@ -57,11 +57,14 @@ targets:
         ENABLE_PREVIEWS: YES
         CURRENT_PROJECT_VERSION: "1"
         MARKETING_VERSION: "0.1.0"
+        # Google iOS OAuth client id (public, no secret). Empty hides the Google button.
+        # The API must list it in GOOGLE_CLIENT_IDS (doc 13).
+        KURSBUL_GOOGLE_CLIENT_ID: 271046757052-v04h9pjtosb29f8kedqs3l95327ave39.apps.googleusercontent.com
       configs:
         Debug:
           # Simulator: localhost works. A real iPhone on the same Wi-Fi: change to http://<PC LAN IP>:8080
           # locally and do not commit it (API doc 08, "Testing from other devices").
-          KURSBUL_API_BASE_URL: http://localhost:8080
+          KURSBUL_API_BASE_URL: https://api.kursbul.app
           INFOPLIST_PREPROCESSOR_DEFINITIONS: KURSBUL_ALLOW_LOCAL_HTTP=1
         Release:
           KURSBUL_API_BASE_URL: https://api.kursbul.app

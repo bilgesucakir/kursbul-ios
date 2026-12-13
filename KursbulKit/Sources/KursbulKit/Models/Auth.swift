@@ -179,6 +179,13 @@ public struct SignupPrefill: Sendable, Equatable, CustomStringConvertible {
     public let firstName: String?
     public let lastName: String?
 
+    public init(signupToken: String, email: String?, firstName: String?, lastName: String?) {
+        self.signupToken = signupToken
+        self.email = email
+        self.firstName = firstName
+        self.lastName = lastName
+    }
+
     public var description: String { "SignupPrefill(hidden)" }
 }
 

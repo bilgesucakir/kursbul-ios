@@ -13,6 +13,8 @@ kursbul-ios/
       API/                    APIClient, Endpoint, APIError (codes from the API docs), JSON coding
       Auth/                   TokenStore protocol, AuthSession (refresh with rotation)
       Models/                 Codable request / response types, one file per API area (doc 13–28)
+      Generated/              APIModels, APIEnums, APIEndpoints: made by tools/generate-api.py from the kursbul-api
+                              sources for every endpoint the hand-written Models/ do not wrap; never edit by hand
       Validation/             the same form rules as the web (names, phone, email, password)
     Tests/KursbulKitTests/    decoding fixtures with made-up data, validation, refresh logic
   Kursbul/                    the app target (Apple-only code)
@@ -35,7 +37,7 @@ kursbul-ios/
 
 One feature folder holds its views and their `@Observable` models. Features talk to the API only through `KursbulKit`.
 
-Skeleton state (iOS 0): the empty screens live together in `Features/Placeholders.swift`, the user tab bar in `Features/UserTabView.swift`, the panel tab bar with Özet and the Kurum list in `Features/Panel/PanelTabView.swift`; each screen moves to its own folder when it is built. `Design/UserFacingText.swift` maps `ValidationIssue` and `APIError` to string-catalog keys. `KursbulKit` has `API/` (APIClient, Endpoint, APIError, JSONCoding, LocalDate, HTTPTransport, UnknownCaseCodable), `Auth/` (TokenStore, AuthSession), `Models/` (Auth, Accounts: doc 13 and 17) and `Validation/`.
+Pages (2026-12-13): `Features/Search` (Ara, course and kurum pages, saved, promotions), `Features/User` (apply, Başvurularım, Kurslarım, Kurs alanı, joins, Mesajlar), `Features/Notifications`, `Features/Auth` (sign-in, sign-up, forgot password, gates), `Features/Panel` (`KurumCoursePages`, `KurumManagePages` next to the earlier panel pages); shared plain building blocks in `Design/PageKit.swift`. Regenerate the API layer with `python3 tools/generate-api.py` (reads `../kursbul-api`) after an API change, then run `swift test`. Earlier skeleton note (iOS 0): the empty screens lived together in `Features/Placeholders.swift` (removed), the user tab bar in `Features/UserTabView.swift`, the panel tab bar with Özet and the Kurum list in `Features/Panel/PanelTabView.swift`; each screen moves to its own folder when it is built. `Design/UserFacingText.swift` maps `ValidationIssue` and `APIError` to string-catalog keys. `KursbulKit` has `API/` (APIClient, Endpoint, APIError, JSONCoding, LocalDate, HTTPTransport, UnknownCaseCodable), `Auth/` (TokenStore, AuthSession), `Models/` (Auth, Accounts: doc 13 and 17) and `Validation/`.
 
 ## 2. Layers
 
@@ -74,10 +76,10 @@ Same screens and words as the web spec (`kursbul-vue-ui/docs/sides/*.md`, `docs/
 
 | Side | Tab bar |
 |---|---|
-| User | Keşfet (search), Kurslarım, Başvurularım, Mesajlar, Profilim (Kaydettiklerim and Kampanyalar inside Profilim) |
-| Kurum manager | Özet, Kurslar, Başvurular, Mesajlar, Kurum (its pages Bilgiler, Konumlar, Ekip, Üyelik, Ayarlar plus İstatistikler); Profilim from the avatar |
+| User | **Ara** (search), **Kurslarım**, **Başvurularım**, **Mesajlar**, **Profil** (Kaydettiklerim and Kampanyalar inside Profil; Bildirimler from the bell on Ara and Kurslarım) |
+| Kurum manager | **Kurs ara**, **Kurum paneli**, **Bildirimler**, **Profil**. Kurum paneli opens on Özet with the page list: Kurslar, Öğrenciler, Aidat, Malzeme, Başvurular, Mesajlar, İstatistikler, Kurum (Bilgiler, Konumlar, Ekip, Üyelik, Ayarlar) |
 
-Source: web `docs/sides/user.md` section 3 and `docs/sides/provider.md` section 7; if they change, iOS follows.
+Owner decision 2026-12-13, same on iOS and Android; written in web `docs/sides/user.md` section 3 and `docs/sides/provider.md` section 7. Details: [roadmap.md](roadmap.md) section 1.
 
 ## 6. Platform pieces
 

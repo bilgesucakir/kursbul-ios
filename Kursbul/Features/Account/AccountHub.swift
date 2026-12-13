@@ -1,0 +1,191 @@
+import KursbulKit
+import SwiftUI
+
+// Hesap (web `views/account/*`): the hub and what every page of the area shares.
+
+/// A text for the errors the account pages expect; anything else gets the general text.
+func accountErrorText(_ error: APIError) -> LocalizedStringResource {
+    switch error.code?.rawValue {
+    case "INVALID_CREDENTIALS", "REAUTHENTICATION_FAILED": "acct.err.password"
+    case "WEAK_PASSWORD": "validation.passwordWeak"
+    case "INVALID_OR_EXPIRED_CODE": "acct.err.code"
+    case "PASSWORD_REAUTH_REQUIRED": "acct.err.reauth"
+    case "IDENTITY_IN_USE": "acct.err.identityInUse"
+    case "METHOD_ALREADY_LINKED": "acct.err.alreadyLinked"
+    case "LAST_LOGIN_METHOD": "acct.err.lastMethod"
+    case "PASSWORD_NOT_UNLINKABLE": "acct.err.passwordNotUnlinkable"
+    case "SOLE_PROVIDER_OWNER": "acct.err.soleOwner"
+    case "INVALID_PHONE": "acct.err.phone"
+    case "UNKNOWN_BRANCH": "acct.err.branch"
+    case "INVALID_SOCIAL_TOKEN": "acct.err.social"
+    case "HOME_LOCATION_INCOMPLETE": "acct.home.incomplete"
+    case "UNKNOWN_CITY", "UNKNOWN_DISTRICT": "act.err.unknownPlace"
+    default: error.message
+    }
+}
+
+/// The error line under a form.
+struct AccountErrorText: View {
+    let error: APIError?
+
+    var body: some View {
+        if let error {
+            Text(accountErrorText(error)).font(KursbulFont.body).foregroundStyle(.red)
+        }
+    }
+}
+
+/// A list with actions (sessions, sign-in methods, blocked kurums): the same loading, failure and error rows everywhere.
+struct ManagedListSection<Item: Sendable & Identifiable, Row: View>: View where Item.ID: Hashable {
+    let title: LocalizedStringKey
+    let empty: LocalizedStringKey
+    let model: ManagedListModel<Item>
+    @ViewBuilder let row: (Item) -> Row
+
+    var body: some View {
+        Section {
+            switch model.state {
+            case .loading:
+                ProgressView().frame(maxWidth: .infinity)
+            case .forbidden(let code):
+                Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(.secondary)
+            case .failed:
+                Text("page.failed").font(KursbulFont.body)
+                Button("action.retry") { Task { await model.load() } }
+            case .loaded(let items):
+                if items.isEmpty {
+                    Text(empty).font(KursbulFont.body).foregroundStyle(.secondary)
+                } else {
+                    ForEach(items) { row($0) }
+                }
+            }
+            AccountErrorText(error: model.actionError)
+        } header: {
+            Text(title)
+        }
+        .task { await model.loadIfNeeded() }
+    }
+}
+
+/// "Doğrulandı" / "Doğrulanmadı" next to the email.
+struct VerifiedPill: View {
+    let verified: Bool
+
+    var body: some View {
+        Label(verified ? "acct.verified" : "acct.notVerified",
+              systemImage: verified ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+            .font(.caption)
+            .foregroundStyle(verified ? .green : .orange)
+    }
+}
+
+/// Profilim, as the account button opens it. On the user side it also holds Kaydettiklerim and Kampanyalar.
+struct ProfileView: View {
+    let showsUserPages: Bool
+    @Environment(AppModel.self) private var appModel
+
+    var body: some View {
+        AccountHub(api: appModel.api, showsUserPages: showsUserPages)
+    }
+}
+
+private struct AccountHub: View {
+    let api: APIClient
+    let showsUserPages: Bool
+    @Environment(AppModel.self) private var appModel
+    @State private var model: ResourceModel<AccountResponse>
+    @State private var appeared = false
+
+    init(api: APIClient, showsUserPages: Bool) {
+        self.api = api
+        self.showsUserPages = showsUserPages
+        // The account id is in the session; the hub reads the account it belongs to.
+        _model = State(initialValue: ResourceModel {
+            guard let id = await api.session.account?.accountId else { throw APIError.notSignedIn }
+            return try await api.send(AccountAPI.account(id))
+        })
+    }
+
+    var body: some View {
+        List {
+            switch model.state {
+            case .loading:
+                Section { ProgressView().frame(maxWidth: .infinity) }
+            case .forbidden, .failed:
+                Section {
+                    Text("page.failed").font(KursbulFont.body)
+                    Button("action.retry") { Task { await model.load() } }
+                }
+            case .loaded(let account):
+                sections(account)
+            }
+            Section {
+                Button("profile.signOut") { Task { await appModel.signOut() } }
+                    .frame(minHeight: KursbulSpacing.tapTarget)
+            }
+        }
+        .font(KursbulFont.body)
+        .navigationTitle("tab.profile")
+        .task { await model.loadIfNeeded() }
+        .refreshable { await model.load() }
+        .onAppear {
+            // Back from a page that may have changed the account (name, email).
+            if appeared { Task { await model.load() } }
+            appeared = true
+        }
+    }
+
+    @ViewBuilder private func sections(_ account: AccountResponse) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(account.firstName) \(account.lastName)").font(.headline)
+                Text(account.email).foregroundStyle(.secondary)
+                VerifiedPill(verified: account.emailVerified)
+            }
+            .accessibilityElement(children: .combine)
+        }
+        Section {
+            NavigationLink { ProfileEditPage(api: api, account: account) } label: {
+                Label("acct.profile", systemImage: "person.text.rectangle")
+            }
+            if account.accountType == .user {
+                NavigationLink { InterestsPage(api: api, accountId: account.id) } label: {
+                    Label("acct.interests", systemImage: "heart")
+                }
+            }
+            NavigationLink { NotificationSwitchesPage(api: api, account: account) } label: {
+                Label("acct.notifications", systemImage: "bell")
+            }
+            if account.accountType == .user {
+                NavigationLink { BlockedPage(api: api, accountId: account.id) } label: {
+                    Label("acct.blocked", systemImage: "nosign")
+                }
+            }
+        }
+        if showsUserPages {
+            Section {
+                NavigationLink {
+                    SavedCoursesView()
+                } label: {
+                    Label("profile.saved", systemImage: "bookmark")
+                }
+                NavigationLink {
+                    PromotionsView()
+                } label: {
+                    Label("profile.promotions", systemImage: "tag")
+                }
+            }
+        }
+        Section {
+            NavigationLink { SecurityPage(api: api, account: account) } label: {
+                Label("acct.security", systemImage: "lock")
+            }
+            NavigationLink { SignInMethodsPage(api: api, account: account) } label: {
+                Label("acct.methods", systemImage: "person.badge.key")
+            }
+            NavigationLink { DataPage(api: api, account: account) } label: {
+                Label("acct.data", systemImage: "externaldrive")
+            }
+        }
+    }
+}

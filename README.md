@@ -4,7 +4,7 @@ The iPhone app of [Kursbul](https://kursbul.app): find courses (sports, arts, mu
 
 Native Swift and SwiftUI, Apple frameworks only.
 
-**State:** skeleton written (step iOS 0), not compiled yet. See [docs/STATUS.md](docs/STATUS.md).
+**State:** builds and tests pass on a Mac; sign-in screen done (step iOS 2 in progress). See [docs/STATUS.md](docs/STATUS.md).
 
 | Doc | What |
 |---|---|
@@ -26,3 +26,13 @@ open Kursbul.xcodeproj
 ```
 
 The shared logic in `KursbulKit/` also builds with the Swift toolchain on Windows or Linux: `cd KursbulKit && swift test`.
+
+The API calls in `KursbulKit/Sources/KursbulKit/Generated/` are made from the API's Java sources. After an API change, with `kursbul-api` checked out next to this repo, run `python3 tools/generate-api.py` and then `swift test`. Don't edit the generated files by hand.
+
+Integration tests hit a real local API and are skipped by default. Start the API (`SPRING_PROFILES_ACTIVE=local`), then:
+
+```
+cd KursbulKit && KURSBUL_INTEGRATION_API=http://localhost:8080 swift test --filter IntegrationTests
+```
+
+They register throw-away accounts with made-up data. Never point them at a shared or production API. If the repo sits in an iCloud folder (Desktop), add `--scratch-path /tmp/kk-build` (and `-derivedDataPath /tmp/...` for `xcodebuild`), otherwise code signing fails on Finder metadata.

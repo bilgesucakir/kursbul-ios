@@ -10,8 +10,18 @@ The screens and words come from the web spec (`kursbul-vue-ui/docs/sides/` and `
 | Sign in with Google | Google Identity Services | native button on the same sign-in screen; token method open (package or `ASWebAuthenticationSession`) | owner decision 2026-12-07, see STATUS |
 | Membership (Üyelik) | shows the plan, says it is bought in the apps | buy, upgrade, restore with StoreKit 2 | doc 27; never mention buying outside the App Store |
 | Refresh token | `sessionStorage` | Keychain, this device only | survives app restarts, never synced |
-| Language | `kursbul.lang` in localStorage | system language (tr / en), changeable in iOS Settings | iOS per-app language |
-| Exports | file download | share sheet | |
+| Language | `kursbul.lang` in localStorage | app texts follow the system language, Turkish main and English second (`CFBundleLocalizations` tr, en); Profil has a button to the iOS Settings page of the app. The email language (`account.language`, doc 13/17) is a picker in Profil and is sent only when changed | iOS per-app language; owner 2026-12-13 |
+| Exports | file download | share sheet; the file is written to the temporary folder only while the sheet is open, the KVKK confirmation first (doc 24) | no files kept on the phone |
 | Confirmations | `ConfirmDialog` | `confirmationDialog` / alert with a destructive role | HIG |
 | Pull to refresh | none | on every list | HIG |
 | Push notifications | none | later, after the API adds device tokens | doc 20 |
+| Bildirimler | header bell | Kurum side: a tab with a badge; user side: a bell in the bar of Ara and Kurslarım; badge polled every 60 s | tab bars, owner 2026-12-13 |
+| Photo upload | file input | PhotosPicker; every picture is sent as JPEG (HEIC converted) | doc 25 accepts JPEG and PNG |
+| Equipment import | file input | Files picker (xlsx, csv) | doc 34 |
+| Reporting a message | report link on the message | long-press menu (and a VoiceOver action) on the other side's messages | HIG |
+| Signed out | Ara, course and kurum pages public | the sign-in screen with a "Kurslara göz at" link that opens Ara in a sheet with Kapat; **no tab bar** for guests (Android shows its tabs with sign-in prompts); save, apply and message close the sheet back to sign-in | owner 2026-12-13, like the owner's Wingmark app |
+| Social sign-in buttons | Google's own button, then Apple, white with a grey border | the same order and look: a white Google button with the "G" logo (Google light theme), then the system Apple button (`.white` / `.whiteOutline`), same height and corners | web look, owner 2026-12-13 |
+| Wordmark | `.brand`: "kurs" ink, "bul" primary, heavy, tight | `Design/Wordmark.swift`, same | |
+| Course card price | "₺600,00 · Ders başına" | whole amounts without kuruş; with a slash: "₺600/ders", "₺1.800/ay", "₺9.000/dönem", "₺15.000/yıl" (EN /lesson, /month, /term, /year); one-time stays "₺500 · tek sefer" | owner 2026-12-13 |
+| Guest actions | Save, apply and message send a signed-out person to sign-in | a popup: "Bu kursu kaydetmek için giriş yapmanız gerekiyor." (and the apply and message forms) with Giriş yap and Vazgeç; Giriş yap closes the sheet back to sign-in; course and kurum pages stay open to guests; Şikayet et is hidden | owner 2026-12-13 |
+| Kurum cover photo | upload on Bilgiler | not built | owner decision 2026-12-13: not shown anywhere, so not collected |

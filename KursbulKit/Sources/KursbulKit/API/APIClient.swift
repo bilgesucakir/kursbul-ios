@@ -101,9 +101,9 @@ struct Requester: Sendable {
 
         var request = URLRequest(url: url)
         request.httpMethod = endpoint.method.rawValue
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(Response.self == DownloadedFile.self ? "*/*" : "application/json", forHTTPHeaderField: "Accept")
         if let body = endpoint.body {
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(body.contentType, forHTTPHeaderField: "Content-Type")
             request.httpBody = try body.encode(JSONCoding.makeEncoder())
         }
         if let accessToken {
@@ -153,6 +153,14 @@ struct Requester: Sendable {
 
         if Response.self == EmptyResponse.self, let empty = EmptyResponse() as? Response {
             return empty
+        }
+        if Response.self == DownloadedFile.self {
+            let file = DownloadedFile(
+                data: data,
+                fileName: DownloadedFile.fileName(fromContentDisposition: response.value(forHTTPHeaderField: "Content-Disposition")),
+                contentType: response.value(forHTTPHeaderField: "Content-Type")
+            )
+            if let file = file as? Response { return file }
         }
         do {
             return try JSONCoding.makeDecoder().decode(Response.self, from: data)
