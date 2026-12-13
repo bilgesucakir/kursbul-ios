@@ -8,36 +8,86 @@ import Observation
 final class AppModel {
     enum Phase: Equatable {
         case launching
+        /// Guest: only Ara, no tab bar (owner 2026-12-13); sign-in opens over it.
         case signedOut
+        /// Google knows the person but the API has no account yet (`SIGNUP_REQUIRED`).
+        case socialSignup(SignupPrefill)
         /// Looking for (users).
         case userSide(AccountResponse)
         /// Kurum paneli (kurum managers).
         case kurumSide(AccountResponse)
+        /// Signed in, but the email is not verified yet (doc 13: every other call answers 403).
+        case verifyEmail(AccountResponse)
+        /// The terms or privacy text changed since the person accepted it (doc 26).
+        case legalUpdate(AccountResponse)
         /// Admin accounts work on the web only.
         case unsupportedAccount
         /// The stored session could not be checked (no connection); the refresh token is kept.
         case offline
     }
 
-    private(set) var phase: Phase = .launching
+    private(set) var phase: Phase = .launching {
+        didSet { if phase != .signedOut { authPrompt = nil } }
+    }
+    /// The sign-in screen shown over the guest tabs, or nil.
+    var authPrompt: AuthPrompt?
     let api: APIClient
+
+    enum AuthPrompt: String, Identifiable {
+        case signIn, register
+        var id: String { rawValue }
+    }
+
+    func askToSignIn(_ prompt: AuthPrompt = .signIn) {
+        authPrompt = prompt
+    }
+
+    /// A guest tried an action that needs an account: a popup explains it, with Giriş yap and Vazgeç.
+    enum GuestAction: String, Identifiable {
+        case save, apply, message
+        var id: String { rawValue }
+    }
+
+    var guestAction: GuestAction?
+
+    func askGuest(_ action: GuestAction) {
+        guestAction = action
+    }
 
     @ObservationIgnored private var eventsTask: Task<Void, Never>?
 
-    init(api: APIClient) {
+    /// Nil in previews and tests, which show no Google button.
+    let googleFlow: GoogleSignInFlow?
+
+    init(api: APIClient, googleFlow: GoogleSignInFlow? = nil) {
         self.api = api
+        self.googleFlow = googleFlow
     }
 
     static func live() -> AppModel {
         let store = KeychainTokenStore()
         KeychainTokenStore.forgetSessionAfterReinstall(store)
+        let transport = URLSessionTransport.makeDefault()
         let api = APIClient(
             baseURL: AppConfig.apiBaseURL,
-            transport: URLSessionTransport.makeDefault(),
+            transport: transport,
             tokenStore: store,
             deviceLabel: AppConfig.deviceLabel
         )
-        return AppModel(api: api)
+        let google = AppConfig.googleOAuth.map { config in
+            GoogleSignInFlow(config: config, transport: transport, api: api) { url, scheme in
+                try await GoogleWebAuth.authorize(url: url, callbackScheme: scheme)
+            }
+        }
+        return AppModel(api: api, googleFlow: google)
+    }
+
+    func showSocialSignup(_ prefill: SignupPrefill) {
+        phase = .socialSignup(prefill)
+    }
+
+    func cancelSocialSignup() {
+        phase = .signedOut
     }
 
     /// Called once from the scene: listens for sign-out and restores a stored session.
@@ -84,11 +134,23 @@ final class AppModel {
         }
     }
 
-    /// `GET /accounts/{accountId}`; the account type picks the side.
-    /// Step iOS 2 puts the verify-email screen (`emailVerified == false`) and the legal accept screen
-    /// (`legalUpdateRequired == true`, doc 26) in front of both sides.
+    /// Reads the account again after the verify-email or legal step and shows what comes next.
+    func continueAfterGate() async {
+        guard let id = await api.session.account?.accountId else { phase = .signedOut; return }
+        do { try await showSide(for: id) } catch APIError.network { phase = .offline } catch { phase = .signedOut }
+    }
+
+    /// `GET /accounts/{accountId}`; the verify-email and legal steps come first, then the account type picks the side.
     private func showSide(for accountId: UUID) async throws {
         let account = try await api.send(AccountAPI.account(accountId))
+        if !account.emailVerified, account.accountType != .admin {
+            phase = .verifyEmail(account)
+            return
+        }
+        if account.legalUpdateRequired, account.accountType != .admin {
+            phase = .legalUpdate(account)
+            return
+        }
         switch account.accountType {
         case .user: phase = .userSide(account)
         case .providerManager: phase = .kurumSide(account)

@@ -1,0 +1,987 @@
+import KursbulKit
+import SwiftUI
+
+// Kurum paneli, one course: the course form (doc 16), photos (doc 25), Üyeler with the join code and join
+// requests (doc 31), Kurs alanı for staff (doc 20), Yoklama (doc 32) and Aidat (doc 33). Plain styling for now.
+
+/// Exports carry personal data: the person confirms the KVKK note first (doc 24), then the file opens in the
+/// share sheet.
+struct KvkkExportButton: View {
+    let title: LocalizedStringKey
+    let runner: ActionRunner
+    let fetch: @MainActor () async throws -> DownloadedFile
+    @State private var asking = false
+    @State private var confirmed = false
+
+    var body: some View {
+        Group {
+            if confirmed {
+                DownloadButton(title: title, runner: runner, fetch: fetch)
+            } else {
+                Button { asking = true } label: { Label(title, systemImage: "square.and.arrow.down") }
+            }
+        }
+        .confirmationDialog("export.kvkk.title", isPresented: $asking, titleVisibility: .visible) {
+            Button("export.kvkk.accept") { confirmed = true }
+            Button("action.cancel", role: .cancel) {}
+        } message: {
+            Text("export.kvkk.message")
+        }
+    }
+}
+
+/// The links of a course page that lead to the pages in this file.
+struct CourseToolsSection: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    @Environment(AppModel.self) private var appModel
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let c = courseId
+        Section("course.tools") {
+            NavigationLink { CourseFormView(provider: provider, courseId: courseId) } label: { Label("course.edit", systemImage: "pencil") }
+            NavigationLink { CoursePhotosView(provider: provider, courseId: courseId) } label: { Label("course.photos", systemImage: "photo.on.rectangle") }
+            NavigationLink { CourseMembersView(provider: provider, courseId: courseId) } label: { Label("course.members", systemImage: "person.3") }
+            NavigationLink { StaffCourseSpaceView(provider: provider, courseId: courseId) } label: { Label("course.space", systemImage: "megaphone") }
+            NavigationLink { AttendanceListView(provider: provider, courseId: courseId) } label: { Label("course.attendance", systemImage: "checklist") }
+            NavigationLink { CourseDuesView(provider: provider, courseId: courseId) } label: { Label("course.dues", systemImage: "turkishlirasign.circle") }
+            KvkkExportButton(title: "export.applicants", runner: runner) {
+                try await api.send(ProviderExportEndpoints.applicants(providerId: p, courseId: c, acknowledgeKvkk: true))
+            }
+        }
+        .actionAlert(runner)
+    }
+}
+
+// MARK: Course form
+
+extension CourseRequest {
+    /// An empty draft with the API's required choices filled in.
+    static var blank: CourseRequest {
+        CourseRequest(type: .sports, lessonFormat: .group, name: "", locationMode: .venue, gender: .all,
+                      disabilityApproach: .standard, periodType: .allYear, scheduleSlots: [], free: false,
+                      equipmentNeeded: false, hasOtherFees: false, otherFees: [])
+    }
+
+    /// Everything the course holds, to send back on `PUT` (a full replace, doc 16).
+    init(_ r: CourseResponse) {
+        self.init(
+            version: r.version, type: r.type ?? .sports, lessonFormat: r.lessonFormat ?? .group, name: r.name ?? "",
+            description: r.description, branchId: r.branch?.id, customBranchName: r.customBranchName,
+            subBranchIds: r.subBranches?.compactMap(\.id), para: r.para, locationMode: r.locationMode ?? .venue,
+            locationId: r.locationId, gender: r.gender ?? .all, ageMin: r.ageMin, ageMax: r.ageMax,
+            gradeMin: r.gradeMin, gradeMax: r.gradeMax, allGradeLevels: r.allGradeLevels, level: r.level,
+            tryoutRequired: r.tryoutRequired, freeTrial: r.freeTrial, disabilityApproach: r.disabilityApproach ?? .standard,
+            disabilityTypes: r.disabilityTypes, disabilityOtherText: r.disabilityOtherText,
+            adaptationsText: r.adaptationsText, companionAllowed: r.companionAllowed, healthWarnings: r.healthWarnings,
+            healthReportRequired: r.healthReportRequired, periodType: r.periodType ?? .allYear,
+            startDate: r.startDate, endDate: r.endDate,
+            scheduleSlots: (r.scheduleSlots ?? []).map {
+                ScheduleSlotRequest(dayOfWeek: $0.dayOfWeek, startTime: String(($0.startTime ?? "09:00").prefix(5)),
+                                    endTime: String(($0.endTime ?? "10:00").prefix(5)))
+            },
+            free: r.free, priceAmount: r.priceAmount, currency: r.currency, billingPeriod: r.billingPeriod,
+            priceNotes: r.priceNotes, discountType: r.discountType, discountValue: r.discountValue,
+            discountEndsAt: r.discountEndsAt, equipmentNeeded: r.equipmentNeeded, equipmentProvided: r.equipmentProvided,
+            equipmentBuy: r.equipmentBuy, equipmentRent: r.equipmentRent, equipmentDescription: r.equipmentDescription,
+            equipmentCostNote: r.equipmentCostNote, hasOtherFees: r.hasOtherFees, otherFees: r.otherFees ?? [],
+            capacity: r.capacity, instructorCount: r.instructorCount, instructorNames: r.instructorNames)
+    }
+}
+
+/// Yeni kurs / Kursu düzenle. A nil `courseId` creates a draft.
+struct CourseFormView: View {
+    let provider: ProviderSummary
+    let courseId: UUID?
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var form = CourseRequest.blank
+    @State private var loaded = false
+    @State private var branches: [ReferenceBranch] = []
+    @State private var locations: [LocationResponse] = []
+    @State private var newFee = ""
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        Form {
+            if !loaded {
+                ProgressView().frame(maxWidth: .infinity)
+            } else {
+                fields
+            }
+        }
+        .navigationTitle(courseId == nil ? "course.new" : "course.edit")
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("action.save") { Task { await save() } }
+                    .disabled(form.name.trimmingCharacters(in: .whitespaces).isEmpty || runner.isBusy)
+            }
+        }
+        .actionAlert(runner)
+        .task { await load() }
+        .task(id: form.type) {
+            branches = (try? await appModel.api.send(AccountSettingsAPI.branches(type: form.type.rawValue))) ?? []
+        }
+    }
+
+    @ViewBuilder private var fields: some View {
+        Section("form.basics") {
+            TextField("form.name", text: $form.name)
+            TextField("form.description", text: $form.description.orEmpty, axis: .vertical).lineLimit(3...8)
+            EnumPicker(title: "form.type", selection: $form.type)
+            EnumPicker(title: "form.lessonFormat", selection: $form.lessonFormat)
+            Picker("form.branch", selection: $form.branchId) {
+                Text("form.branch.custom").tag(Int?.none)
+                ForEach(branches) { Text(Locale.current.language.languageCode?.identifier == "tr" ? $0.nameTr : $0.nameEn).tag(Int?.some($0.id)) }
+            }
+            if form.branchId == nil { TextField("form.customBranch", text: $form.customBranchName.orEmpty) }
+            OptionalEnumPicker(title: "course.level", selection: $form.level)
+            Toggle("filter.para", isOn: $form.para.orFalse)
+        }
+        Section("form.where") {
+            EnumPicker(title: "form.locationMode", selection: $form.locationMode)
+            if form.locationMode == .venue {
+                Picker("form.location", selection: $form.locationId) {
+                    Text("form.choose").tag(UUID?.none)
+                    ForEach(locations) { Text($0.label ?? $0.addressLine ?? $0.districtName ?? "").tag(UUID?.some($0.id)) }
+                }
+            }
+        }
+        Section("form.who") {
+            EnumPicker(title: "filter.gender", selection: $form.gender)
+            TextField("form.ageMin", text: $form.ageMin.asText).keyboardType(.numberPad)
+            TextField("form.ageMax", text: $form.ageMax.asText).keyboardType(.numberPad)
+            if form.type == .education {
+                Toggle("form.allGrades", isOn: $form.allGradeLevels.orFalse)
+                if form.allGradeLevels != true {
+                    TextField("form.gradeMin", text: $form.gradeMin.asText).keyboardType(.numberPad)
+                    TextField("form.gradeMax", text: $form.gradeMax.asText).keyboardType(.numberPad)
+                }
+            }
+            TextField("course.capacity", text: $form.capacity.asText).keyboardType(.numberPad)
+            Toggle("course.tryoutRequired", isOn: $form.tryoutRequired.orFalse)
+            Toggle("course.freeTrial", isOn: $form.freeTrial.orFalse)
+        }
+        Section("course.schedule") {
+            EnumPicker(title: "course.period", selection: $form.periodType)
+            if form.periodType != .allYear {
+                DatePicker("course.start", selection: $form.startDate.asDate, displayedComponents: .date)
+                DatePicker("course.end", selection: $form.endDate.asDate, displayedComponents: .date)
+            }
+            ForEach(form.scheduleSlots.indices, id: \.self) { index in
+                ScheduleSlotEditor(slot: $form.scheduleSlots[index])
+            }
+            .onDelete { form.scheduleSlots.remove(atOffsets: $0) }
+            Button("form.addSlot") {
+                form.scheduleSlots.append(ScheduleSlotRequest(dayOfWeek: 1, startTime: "17:00", endTime: "18:00"))
+            }
+        }
+        Section("course.price") {
+            Toggle("courses.free", isOn: $form.free)
+            if !form.free {
+                TextField("form.price", text: $form.priceAmount.asText).keyboardType(.decimalPad)
+                OptionalEnumPicker(title: "form.billingPeriod", selection: $form.billingPeriod)
+                TextField("form.priceNotes", text: $form.priceNotes.orEmpty)
+                OptionalEnumPicker(title: "form.discountType", selection: $form.discountType)
+                if form.discountType != nil {
+                    TextField("form.discountValue", text: $form.discountValue.asText).keyboardType(.decimalPad)
+                    DatePicker("course.discountEnds", selection: $form.discountEndsAt.asDate, displayedComponents: .date)
+                }
+            }
+            Toggle("form.otherFees", isOn: $form.hasOtherFees)
+            if form.hasOtherFees {
+                ForEach(form.otherFees, id: \.self) { Text($0) }
+                    .onDelete { form.otherFees.remove(atOffsets: $0) }
+                HStack {
+                    TextField("form.newFee", text: $newFee)
+                    Button("form.add") { form.otherFees.append(newFee); newFee = "" }.disabled(newFee.isEmpty)
+                }
+            }
+        }
+        Section("course.equipment") {
+            Toggle("form.equipmentNeeded", isOn: $form.equipmentNeeded)
+            if form.equipmentNeeded {
+                Toggle("form.equipmentProvided", isOn: $form.equipmentProvided.orFalse)
+                Toggle("form.equipmentBuy", isOn: $form.equipmentBuy.orFalse)
+                Toggle("form.equipmentRent", isOn: $form.equipmentRent.orFalse)
+                TextField("form.equipmentDescription", text: $form.equipmentDescription.orEmpty)
+                TextField("form.equipmentCost", text: $form.equipmentCostNote.orEmpty)
+            }
+        }
+        Section("course.accessibility") {
+            EnumPicker(title: "provider.approach", selection: $form.disabilityApproach)
+            if form.disabilityApproach != .standard {
+                EnumMultiSelect(selection: $form.disabilityTypes)
+                TextField("form.adaptations", text: $form.adaptationsText.orEmpty, axis: .vertical)
+                Toggle("course.companion", isOn: $form.companionAllowed.orFalse)
+            }
+        }
+        Section("course.health") {
+            TextField("form.healthWarnings", text: $form.healthWarnings.orEmpty, axis: .vertical)
+            Toggle("form.healthReport", isOn: $form.healthReportRequired.orFalse)
+        }
+        Section("detail.people") {
+            TextField("form.instructorCount", text: $form.instructorCount.asText).keyboardType(.numberPad)
+            TextField("course.instructors", text: $form.instructorNames.orEmpty)
+        }
+    }
+
+    private func load() async {
+        guard !loaded else { return }
+        let api = appModel.api
+        locations = (try? await api.send(FullReadEndpoints.locations(provider.id))) ?? []
+        if let courseId, let course = try? await api.send(FullReadEndpoints.course(provider.id, courseId)) {
+            form = CourseRequest(course)
+        }
+        loaded = true
+    }
+
+    private func save() async {
+        let ok = await runner.run {
+            if let courseId {
+                _ = try await appModel.api.send(CourseEndpoints.update(providerId: provider.id, courseId: courseId, form))
+            } else {
+                _ = try await appModel.api.send(CourseEndpoints.create(providerId: provider.id, form))
+            }
+        }
+        if ok { dismiss() }
+    }
+}
+
+private struct ScheduleSlotEditor: View {
+    @Binding var slot: ScheduleSlotRequest
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Picker("form.day", selection: $slot.dayOfWeek) {
+                ForEach(1...7, id: \.self) { Text(Calendar.current.weekdaySymbols[$0 % 7]).tag($0) }
+            }
+            HStack {
+                DatePicker("form.from", selection: time($slot.startTime), displayedComponents: .hourAndMinute)
+                DatePicker("form.to", selection: time($slot.endTime), displayedComponents: .hourAndMinute)
+            }
+        }
+    }
+
+    /// "HH:mm" as a date picker value.
+    private func time(_ text: Binding<String>) -> Binding<Date> {
+        Binding(get: {
+            let parts = text.wrappedValue.split(separator: ":").compactMap { Int($0) }
+            return Calendar.current.date(bySettingHour: parts.first ?? 9, minute: parts.count > 1 ? parts[1] : 0,
+                                         second: 0, of: Date()) ?? Date()
+        }, set: { date in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            text.wrappedValue = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+        })
+    }
+}
+
+/// Fotoğraflar of a course (doc 25): add, remove.
+struct CoursePhotosView: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    @Environment(AppModel.self) private var appModel
+    @State private var runner = ActionRunner()
+    @State private var token = 0
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let c = courseId
+        List {
+            Section {
+                PhotoUploadButton(title: "photos.add", runner: runner) { file in
+                    _ = try await api.send(CourseImageEndpoints.add(providerId: p, courseId: c, file: file))
+                    token += 1
+                }
+            }
+            ResourceSection(fetch: { try await api.send(FullReadEndpoints.course(p, c)).photos ?? [] }) { photos in
+                if photos.isEmpty { Text("page.empty").foregroundStyle(.secondary) }
+                ForEach(photos) { photo in
+                    HStack {
+                        RemoteImage(url: photo.urls?.small).frame(width: 80, height: 60).clipped()
+                        Spacer()
+                        AsyncButton("photos.delete", role: .destructive, confirm: "photos.delete.confirm", runner: runner) {
+                            _ = try await api.send(CourseImageEndpoints.delete(providerId: p, courseId: c, imageId: photo.id))
+                            token += 1
+                        }
+                    }
+                }
+            }
+            .id(token)
+        }
+        .navigationTitle("course.photos")
+        .actionAlert(runner)
+    }
+}
+
+// MARK: Üyeler
+
+struct CourseMembersView: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    @Environment(AppModel.self) private var appModel
+    @State private var runner = ActionRunner()
+    @State private var token = 0
+    @State private var codeExpiry = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let c = courseId
+        List {
+            ResourceSection(title: "join.codeTitle", fetch: { try? await api.send(ProviderCourseJoinCodeEndpoints.get(providerId: p, courseId: c)) }) { code in
+                if let code, let text = code.code {
+                    Text(text).font(.title2.monospaced()).textSelection(.enabled)
+                    InfoRow(label: "join.expires", value: dateTimeText(code.expiresAt))
+                    Text(code.usable ? "join.usable" : "join.notUsable").foregroundStyle(.secondary)
+                    AsyncButton(code.enabled ? "join.disable" : "join.enable", runner: runner) {
+                        _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
+                            JoinCodeRequest(expiresAt: code.expiresAt ?? codeExpiry, enabled: !code.enabled)))
+                        token += 1
+                    }
+                    AsyncButton("join.renew", confirm: "join.renew.confirm", runner: runner) {
+                        _ = try await api.send(ProviderCourseJoinCodeEndpoints.renew(providerId: p, courseId: c))
+                        token += 1
+                    }
+                } else {
+                    DatePicker("join.expires", selection: $codeExpiry, in: Date()..., displayedComponents: .date)
+                    AsyncButton("join.create", runner: runner) {
+                        _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
+                            JoinCodeRequest(expiresAt: codeExpiry, enabled: true)))
+                        token += 1
+                    }
+                }
+            }
+            Section("join.pending") {
+                PagedRows(fetch: { page in
+                    try await api.send(ProviderCourseJoinEndpoints.list(providerId: p, courseId: c, status: .pending, page: page, size: 20))
+                }) { join in
+                    NavigationLink { JoinRequestPage(provider: provider, joinId: join.id) } label: {
+                        VStack(alignment: .leading) {
+                            Text(fullName(join.studentFirstName, join.studentLastName)).bold()
+                            Text("apps.age \(join.studentAge)").foregroundStyle(.secondary)
+                            if let requester = join.requesterName { Text(requester).font(.subheadline) }
+                        }
+                    }
+                }
+            }
+            Section("course.members") {
+                IndexedPagedRows(fetch: { page in
+                    try await api.send(ProviderCourseSpaceEndpoints.listMembers(providerId: p, courseId: c, page: page, size: 50))
+                }) { member in
+                    VStack(alignment: .leading) {
+                        Text(fullName(member.applicantFirstName, member.applicantLastName))
+                        Text(shortDate(member.acceptedAt)).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .id(token)
+        .navigationTitle("course.members")
+        .actionAlert(runner)
+        .refreshable { token += 1 }
+        .reloadOnReturn($token)
+    }
+}
+
+/// One join request: accept (as a new student or matched to one) or reject (doc 31).
+struct JoinRequestPage: View {
+    let provider: ProviderSummary
+    let joinId: UUID
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var runner = ActionRunner()
+    @State private var match: UUID?
+    @State private var reason = ""
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let id = joinId
+        LoadingView(fetch: { try await api.send(ProviderCourseJoinEndpoints.get(providerId: p, joinId: id)) }) { join, _ in
+            Form {
+                Section {
+                    Text(join.courseName ?? "").bold()
+                    Text(fullName(join.studentFirstName, join.studentLastName))
+                    InfoRow(label: "social.birthDate", value: dayText(join.studentBirthDate))
+                    InfoRow(label: "filter.gender", value: enumText(join.studentGender))
+                    InfoRow(label: "filter.grade", value: join.studentGrade.map(String.init))
+                    InfoRow(label: "join.requester", value: join.requesterName)
+                    Text(enumText(join.status)).foregroundStyle(.secondary)
+                }
+                if let guardian = join.guardian {
+                    Section("apply.guardian") {
+                        Text(fullName(guardian.firstName, guardian.lastName))
+                        InfoRow(label: "apply.phone", value: guardian.phone)
+                    }
+                }
+                if join.status == .pending {
+                    Section("join.match") {
+                        Picker("join.matchStudent", selection: $match) {
+                            Text("join.newStudent").tag(UUID?.none)
+                            ForEach(Array((join.suggestedMatches ?? []).filter(\.matchable).enumerated()), id: \.offset) { _, s in
+                                Text("\(fullName(s.firstName, s.lastName)) · \(dayText(s.birthDate))").tag(s.studentId)
+                            }
+                        }
+                        AsyncButton("join.accept", runner: runner) {
+                            _ = try await api.send(ProviderCourseJoinEndpoints.accept(providerId: p, joinId: id, AcceptJoinRequest(studentId: match)))
+                            dismiss()
+                        }
+                    }
+                    Section("join.reject") {
+                        TextField("join.rejectReason", text: $reason)
+                        AsyncButton("join.reject", role: .destructive, confirm: "join.reject.confirm", runner: runner) {
+                            _ = try await api.send(ProviderCourseJoinEndpoints.reject(providerId: p, joinId: id,
+                                RejectJoinRequest(reason: reason.isEmpty ? nil : reason)))
+                            dismiss()
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("join.request")
+        .actionAlert(runner)
+    }
+}
+
+/// All pending join requests of the kurum (the panel page).
+struct KurumJoinRequestsPage: View {
+    let provider: ProviderSummary
+    @Environment(AppModel.self) private var appModel
+    @State private var token = 0
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        List {
+            PagedRows(fetch: { page in
+                try await api.send(ProviderCourseJoinEndpoints.list(providerId: p, status: .pending, page: page, size: 20))
+            }) { join in
+                NavigationLink { JoinRequestPage(provider: provider, joinId: join.id) } label: {
+                    VStack(alignment: .leading) {
+                        Text(fullName(join.studentFirstName, join.studentLastName)).bold()
+                        Text(join.courseName ?? "").foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .id(token)
+        }
+        .navigationTitle("join.requests")
+        .refreshable { token += 1 }
+        .reloadOnReturn($token)
+    }
+}
+
+// MARK: Kurs alanı (staff)
+
+struct StaffCourseSpaceView: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    @Environment(AppModel.self) private var appModel
+    @State private var tab = 0
+    @State private var token = 0
+    @State private var runner = ActionRunner()
+    @State private var editingAnnouncement: AnnouncementEdit?
+    @State private var editingEvent: EventEdit?
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let c = courseId
+        List {
+            Picker("space.section", selection: $tab) {
+                Text("space.announcements").tag(0)
+                Text("space.events").tag(1)
+            }
+            .pickerStyle(.segmented)
+            if tab == 0 {
+                PagedRows(fetch: { page in
+                    try await api.send(ProviderCourseSpaceEndpoints.listAnnouncements(providerId: p, courseId: c, page: page, size: 20))
+                }) { item in
+                    VStack(alignment: .leading) {
+                        AnnouncementRow(item: item)
+                        if let read = item.readCount, let all = item.audienceCount { Text("space.reads \(read) \(all)").font(.caption) }
+                        HStack {
+                            Button("action.edit") { editingAnnouncement = AnnouncementEdit(id: item.id,
+                                request: AnnouncementRequest(title: item.title ?? "", body: item.body ?? "", pinned: item.pinned)) }
+                            Spacer()
+                            AsyncButton("action.delete", role: .destructive, confirm: "space.delete.confirm", runner: runner) {
+                                _ = try await api.send(ProviderCourseSpaceEndpoints.deleteAnnouncement(providerId: p, courseId: c, announcementId: item.id))
+                                token += 1
+                            }
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+                .id("a\(token)")
+            } else {
+                PagedRows(fetch: { page in
+                    try await api.send(ProviderCourseSpaceEndpoints.listEvents(providerId: p, courseId: c, page: page, size: 20))
+                }) { event in
+                    VStack(alignment: .leading) {
+                        EventRow(event: event)
+                        if let read = event.readCount, let all = event.audienceCount { Text("space.reads \(read) \(all)").font(.caption) }
+                        HStack {
+                            Button("action.edit") { editingEvent = EventEdit(id: event.id, request: EventRequest(
+                                title: event.title ?? "", startsAt: event.startsAt ?? Date(), endsAt: event.endsAt,
+                                place: event.place, description: event.description, linkUrl: event.linkUrl)) }
+                            Spacer()
+                            AsyncButton("action.delete", role: .destructive, confirm: "space.delete.confirm", runner: runner) {
+                                _ = try await api.send(ProviderCourseSpaceEndpoints.deleteEvent(providerId: p, courseId: c, eventId: event.id))
+                                token += 1
+                            }
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+                .id("e\(token)")
+            }
+        }
+        .navigationTitle("course.space")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    if tab == 0 {
+                        editingAnnouncement = AnnouncementEdit(id: nil, request: AnnouncementRequest(title: "", body: ""))
+                    } else {
+                        editingEvent = EventEdit(id: nil, request: EventRequest(title: "", startsAt: Date()))
+                    }
+                } label: { Label("action.add", systemImage: "plus") }
+            }
+        }
+        .sheet(item: $editingAnnouncement) { edit in
+            NavigationStack {
+                AnnouncementForm(edit: edit) { request in
+                    if let id = edit.id {
+                        _ = try await api.send(ProviderCourseSpaceEndpoints.updateAnnouncement(providerId: p, courseId: c, announcementId: id, request))
+                    } else {
+                        _ = try await api.send(ProviderCourseSpaceEndpoints.createAnnouncement(providerId: p, courseId: c, request))
+                    }
+                    token += 1
+                }
+            }
+        }
+        .sheet(item: $editingEvent) { edit in
+            NavigationStack {
+                EventForm(edit: edit) { request in
+                    if let id = edit.id {
+                        _ = try await api.send(ProviderCourseSpaceEndpoints.updateEvent(providerId: p, courseId: c, eventId: id, request))
+                    } else {
+                        _ = try await api.send(ProviderCourseSpaceEndpoints.createEvent(providerId: p, courseId: c, request))
+                    }
+                    token += 1
+                }
+            }
+        }
+        .actionAlert(runner)
+    }
+}
+
+struct AnnouncementEdit: Identifiable {
+    let id: UUID?
+    var request: AnnouncementRequest
+    var key: String { id?.uuidString ?? "new" }
+}
+
+struct EventEdit: Identifiable {
+    let id: UUID?
+    var request: EventRequest
+}
+
+private struct AnnouncementForm: View {
+    @State var edit: AnnouncementEdit
+    let save: @MainActor (AnnouncementRequest) async throws -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        Form {
+            TextField("space.title", text: $edit.request.title)
+            TextField("space.body", text: $edit.request.body, axis: .vertical).lineLimit(4...12)
+            Toggle("space.pinned", isOn: $edit.request.pinned.orFalse)
+        }
+        .navigationTitle("space.announcement")
+        .toolbar {
+            CloseToolbarItem()
+            ToolbarItem(placement: .confirmationAction) {
+                Button("action.save") { Task { if await runner.run({ try await save(edit.request) }) { dismiss() } } }
+                    .disabled(edit.request.title.isEmpty || edit.request.body.isEmpty || runner.isBusy)
+            }
+        }
+        .actionAlert(runner)
+    }
+}
+
+private struct EventForm: View {
+    @State var edit: EventEdit
+    let save: @MainActor (EventRequest) async throws -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        Form {
+            TextField("space.title", text: $edit.request.title)
+            DatePicker("space.startsAt", selection: $edit.request.startsAt)
+            Toggle("space.hasEnd", isOn: Binding(get: { edit.request.endsAt != nil },
+                                                 set: { edit.request.endsAt = $0 ? edit.request.startsAt.addingTimeInterval(3600) : nil }))
+            if edit.request.endsAt != nil {
+                DatePicker("space.endsAt", selection: Binding(get: { edit.request.endsAt ?? Date() }, set: { edit.request.endsAt = $0 }))
+            }
+            TextField("space.place", text: $edit.request.place.orEmpty)
+            TextField("space.body", text: $edit.request.description.orEmpty, axis: .vertical).lineLimit(3...8)
+            TextField("space.linkUrl", text: $edit.request.linkUrl.orEmpty).keyboardType(.URL).textInputAutocapitalization(.never)
+        }
+        .navigationTitle("space.event")
+        .toolbar {
+            CloseToolbarItem()
+            ToolbarItem(placement: .confirmationAction) {
+                Button("action.save") { Task { if await runner.run({ try await save(edit.request) }) { dismiss() } } }
+                    .disabled(edit.request.title.isEmpty || runner.isBusy)
+            }
+        }
+        .actionAlert(runner)
+    }
+}
+
+// MARK: Yoklama
+
+struct AttendanceListView: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    @Environment(AppModel.self) private var appModel
+    @State private var token = 0
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let c = courseId
+        List {
+            ResourceSection(fetch: { try await api.send(AttendanceEndpoints.summary(providerId: p, courseId: c)) }) { counts in
+                LabeledContent("att.sessions", value: "\(counts.sessionCount)")
+                LabeledContent("att.present", value: "\(counts.presentCount)")
+                LabeledContent("att.absent", value: "\(counts.absentCount)")
+            }
+            Section {
+                NavigationLink { AttendanceSessionView(provider: provider, courseId: courseId, sessionId: nil) } label: {
+                    Label("att.new", systemImage: "plus")
+                }
+                KvkkExportButton(title: "att.export", runner: runner) {
+                    try await api.send(AttendanceExportEndpoints.export(providerId: p, courseId: c, acknowledgeKvkk: true))
+                }
+            }
+            Section("att.sessions") {
+                PagedRows(fetch: { page in try await api.send(AttendanceEndpoints.list(providerId: p, courseId: c, page: page, size: 20)) }) { session in
+                    NavigationLink { AttendanceSessionView(provider: provider, courseId: courseId, sessionId: session.id) } label: {
+                        VStack(alignment: .leading) {
+                            Text(dateTimeText(session.heldAt) ?? dayText(session.heldDate)).bold()
+                            Text("att.counts \(session.presentCount) \(session.absentCount)").foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .id(token)
+        .navigationTitle("course.attendance")
+        .refreshable { token += 1 }
+        .reloadOnReturn($token)
+        .actionAlert(runner)
+    }
+}
+
+/// One session: a new one starts from the roster, an existing one can be edited or deleted.
+struct AttendanceSessionView: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    let sessionId: UUID?
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var heldAt = Date()
+    @State private var rows: [AttendanceRowState] = []
+    @State private var version = 0
+    @State private var loaded = false
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        Form {
+            DatePicker("att.heldAt", selection: $heldAt)
+            if !loaded { ProgressView() }
+            Section("att.students") {
+                if loaded && rows.isEmpty { Text("page.empty").foregroundStyle(.secondary) }
+                ForEach($rows) { $row in
+                    Toggle(row.name, isOn: $row.present)
+                }
+                if !rows.isEmpty {
+                    Button("att.allPresent") { for i in rows.indices { rows[i].present = true } }
+                }
+            }
+            Section {
+                AsyncButton("action.save", runner: runner) { try await save() }.disabled(rows.isEmpty)
+                if let sessionId {
+                    AsyncButton("action.delete", role: .destructive, confirm: "att.delete.confirm", runner: runner) {
+                        _ = try await appModel.api.send(AttendanceEndpoints.delete(providerId: provider.id, courseId: courseId, sessionId: sessionId))
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .navigationTitle(sessionId == nil ? "att.new" : "att.session")
+        .actionAlert(runner)
+        .task { await load() }
+    }
+
+    private func load() async {
+        guard !loaded else { return }
+        let api = appModel.api
+        if let sessionId, let session = try? await api.send(AttendanceEndpoints.get(providerId: provider.id, courseId: courseId, sessionId: sessionId)) {
+            heldAt = session.heldAt ?? Date()
+            version = session.version
+            rows = (session.entries ?? []).compactMap { e in
+                e.studentId.map { AttendanceRowState(id: $0, name: fullName(e.firstName, e.lastName), present: e.present) }
+            }
+        } else if let roster = try? await api.send(AttendanceEndpoints.roster(providerId: provider.id, courseId: courseId, at: heldAt)) {
+            rows = (roster.students ?? []).filter { !$0.passive }.map {
+                AttendanceRowState(id: $0.id, name: fullName($0.firstName, $0.lastName), present: true)
+            }
+        }
+        loaded = true
+    }
+
+    private func save() async throws {
+        let entries = rows.map { AttendanceEntryRequest(studentId: $0.id, present: $0.present) }
+        let api = appModel.api
+        if let sessionId {
+            _ = try await api.send(AttendanceEndpoints.update(providerId: provider.id, courseId: courseId, sessionId: sessionId,
+                                                              AttendanceUpdateRequest(version: version, heldAt: heldAt, entries: entries)))
+        } else {
+            _ = try await api.send(AttendanceEndpoints.create(providerId: provider.id, courseId: courseId,
+                                                              AttendanceCreateRequest(heldAt: heldAt, entries: entries)))
+        }
+        dismiss()
+    }
+}
+
+struct AttendanceRowState: Identifiable {
+    let id: UUID
+    let name: String
+    var present: Bool
+}
+
+// MARK: Aidat
+
+struct CourseDuesView: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    @Environment(AppModel.self) private var appModel
+    @State private var period = LocalDate.today
+    @State private var token = 0
+    @State private var runner = ActionRunner()
+    @State private var selected: Set<UUID> = []
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let c = courseId
+        let chosen = period
+        List {
+            Section {
+                DatePicker("dues.period", selection: $period.asDate, displayedComponents: .date)
+                NavigationLink { DuesReminderView(provider: provider, courseId: courseId) } label: { Label("dues.reminder", systemImage: "bell") }
+                KvkkExportButton(title: "dues.export", runner: runner) {
+                    try await api.send(DuesExportEndpoints.exportCourse(providerId: p, courseId: c, acknowledgeKvkk: true))
+                }
+            }
+            ResourceSection(fetch: { try await api.send(DuesEndpoints.list(providerId: p, courseId: c, period: chosen)) }) { dues in
+                if dues.courseFree {
+                    Section { Text("dues.free").foregroundStyle(.secondary) }
+                } else {
+                    Section {
+                        LabeledContent("dues.recorded", value: "\(dues.recordedCount) · \(moneyText(dues.recordedTotal, currency: dues.currency))")
+                    }
+                    Section("dues.notRecorded") {
+                        if (dues.notRecorded ?? []).isEmpty { Text("page.empty").foregroundStyle(.secondary) }
+                        ForEach(Array((dues.notRecorded ?? []).enumerated()), id: \.offset) { _, row in
+                            if let student = row.studentId {
+                                HStack {
+                                    Toggle(isOn: Binding(get: { selected.contains(student) },
+                                                         set: { if $0 { selected.insert(student) } else { selected.remove(student) } })) {
+                                        VStack(alignment: .leading) {
+                                            Text(fullName(row.firstName, row.lastName))
+                                            Text(moneyText(row.personalAmount ?? row.prefillAmount, currency: dues.currency)).font(.caption)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if !selected.isEmpty {
+                            AsyncButton("dues.recordSelected \(selected.count)", runner: runner) {
+                                _ = try await api.send(DuesEndpoints.bulk(providerId: p, courseId: c,
+                                    DuesBulkRequest(studentIds: Array(selected), period: chosen, paidOn: .today)))
+                                selected = []
+                                token += 1
+                            }
+                        }
+                    }
+                    Section("dues.records") {
+                        ForEach(dues.records ?? []) { record in
+                            NavigationLink { DuesRecordView(provider: provider, courseId: courseId, record: record) } label: {
+                                VStack(alignment: .leading) {
+                                    Text(fullName(record.firstName, record.lastName))
+                                    Text("\(moneyText(record.amount, currency: dues.currency)) · \(dayText(record.paidOn))").font(.caption)
+                                    if record.status == .cancelled { Text("dues.cancelled").font(.caption).foregroundStyle(.red) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .id("\(chosen.isoString)-\(token)")
+        }
+        .navigationTitle("course.dues")
+        .actionAlert(runner)
+        .refreshable { token += 1 }
+        .reloadOnReturn($token)
+    }
+}
+
+struct DuesRecordView: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    let record: DuesRecordResponse
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var amount: Decimal?
+    @State private var paidOn = LocalDate.today
+    @State private var note: String?
+    @State private var reason = ""
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        Form {
+            Section {
+                Text(fullName(record.firstName, record.lastName)).bold()
+                InfoRow(label: "dues.period", value: record.periodLabel ?? dayText(record.periodStart))
+                InfoRow(label: "dues.recordedBy", value: record.recordedByName)
+                Text(enumText(record.status)).foregroundStyle(.secondary)
+            }
+            if record.status != .cancelled {
+                Section("dues.correct") {
+                    TextField("dues.amount", text: $amount.asText).keyboardType(.decimalPad)
+                    DatePicker("dues.paidOn", selection: $paidOn.asDate, displayedComponents: .date)
+                    TextField("dues.note", text: $note.orEmpty)
+                    AsyncButton("action.save", runner: runner) {
+                        guard let amount else { return }
+                        _ = try await appModel.api.send(DuesEndpoints.correct(providerId: provider.id, courseId: courseId, duesId: record.id,
+                            DuesCorrectRequest(version: record.version, amount: amount, paidOn: paidOn, note: note)))
+                        dismiss()
+                    }
+                    .disabled(amount == nil)
+                }
+                Section("dues.cancel") {
+                    TextField("dues.cancelReason", text: $reason)
+                    AsyncButton("dues.cancel", role: .destructive, confirm: "dues.cancel.confirm", runner: runner) {
+                        _ = try await appModel.api.send(DuesEndpoints.cancel(providerId: provider.id, courseId: courseId, duesId: record.id,
+                            DuesCancelRequest(version: record.version, reason: reason)))
+                        dismiss()
+                    }
+                    .disabled(reason.isEmpty)
+                }
+            } else if let reason = record.cancelReason {
+                Section("dues.cancelReason") { Text(reason) }
+            }
+        }
+        .navigationTitle("dues.record")
+        .actionAlert(runner)
+        .onAppear {
+            amount = record.amount
+            paidOn = record.paidOn ?? .today
+            note = record.note
+        }
+    }
+}
+
+struct DuesReminderView: View {
+    let provider: ProviderSummary
+    let courseId: UUID
+    @Environment(AppModel.self) private var appModel
+    @State private var start = 1
+    @State private var end = 10
+    @State private var enabled = false
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        Form {
+            Section {
+                Text(enabled ? "dues.reminder.on" : "dues.reminder.off").foregroundStyle(.secondary)
+                Stepper("dues.reminder.start \(start)", value: $start, in: 1...28)
+                Stepper("dues.reminder.end \(end)", value: $end, in: start...28)
+                AsyncButton("action.save", runner: runner) {
+                    let answer = try await appModel.api.send(DuesReminderEndpoints.put(providerId: provider.id, courseId: courseId,
+                                                                                       DuesReminderRequest(startDay: start, endDay: end)))
+                    enabled = answer.enabled
+                }
+                if enabled {
+                    AsyncButton("dues.reminder.turnOff", role: .destructive, runner: runner) {
+                        _ = try await appModel.api.send(DuesReminderEndpoints.delete(providerId: provider.id, courseId: courseId))
+                        enabled = false
+                    }
+                }
+            } footer: { Text("dues.reminder.footer") }
+        }
+        .navigationTitle("dues.reminder")
+        .actionAlert(runner)
+        .task {
+            guard let answer = try? await appModel.api.send(DuesReminderEndpoints.get(providerId: provider.id, courseId: courseId)) else { return }
+            enabled = answer.enabled
+            start = answer.startDay ?? 1
+            end = answer.endDay ?? 10
+        }
+    }
+}
+
+/// Aidat for the whole kurum (the panel page): who is overdue, totals, the export.
+struct KurumDuesPage: View {
+    let provider: ProviderSummary
+    @Environment(AppModel.self) private var appModel
+    @State private var overdueOnly = true
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let overdue = overdueOnly
+        List {
+            ResourceSection(title: "dues.totals", fetch: { try await api.send(DuesProviderEndpoints.totals(providerId: p)) }) { totals in
+                LabeledContent("dues.recorded", value: "\(totals.totalCount) · \(moneyText(totals.totalAmount, currency: totals.currency))")
+                ForEach(Array((totals.courses ?? []).enumerated()), id: \.offset) { _, row in
+                    LabeledContent(row.courseName ?? "", value: moneyText(row.total, currency: totals.currency))
+                }
+            }
+            Section {
+                KvkkExportButton(title: "dues.export", runner: runner) {
+                    try await api.send(DuesExportEndpoints.exportProvider(providerId: p, acknowledgeKvkk: true))
+                }
+                Toggle("dues.overdueOnly", isOn: $overdueOnly)
+            }
+            Section("dues.status") {
+                IndexedPagedRows(fetch: { page in
+                    try await api.send(DuesProviderEndpoints.status(providerId: p, overdueOnly: overdue, page: page, size: 30))
+                }) { row in
+                    VStack(alignment: .leading) {
+                        Text(fullName(row.firstName, row.lastName)).bold()
+                        Text(row.courseName ?? "").foregroundStyle(.secondary)
+                        if let until = row.paidUntil { Text("dues.paidUntil \(dayText(until))").font(.caption) }
+                        if row.overdue == true { Text("dues.overdue").font(.caption).foregroundStyle(.red) }
+                    }
+                }
+                .id(overdue)
+            }
+        }
+        .navigationTitle("kurum.dues")
+        .actionAlert(runner)
+    }
+}

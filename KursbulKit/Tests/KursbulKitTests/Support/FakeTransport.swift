@@ -22,14 +22,18 @@ final class FakeTransport: HTTPTransport, @unchecked Sendable {
         return recorded
     }
 
+    private func record(_ request: URLRequest) {
+        lock.lock()
+        recorded.append(request)
+        lock.unlock()
+    }
+
     func requests(toPath path: String) -> [URLRequest] {
         requests.filter { $0.url?.path == path }
     }
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        lock.lock()
-        recorded.append(request)
-        lock.unlock()
+        record(request)
         let (status, data, headers) = try await handler(request)
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers)!
         return (data, response)
