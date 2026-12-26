@@ -12,6 +12,7 @@ Native Swift and SwiftUI, Apple frameworks only.
 | [docs/architecture.md](docs/architecture.md) | folders, layers, networking, sign-in, platform pieces |
 | [docs/platform-notes.md](docs/platform-notes.md) | where iOS differs from the web spec |
 | [docs/STATUS.md](docs/STATUS.md) | steps and log |
+| [docs/handover.md](docs/handover.md) | owner decisions and where to look, before continuing with iOS |
 
 Related repos: `kursbul-api` (the API and its docs) and `kursbul-vue-ui` (web app, screen spec in `docs/sides` and `docs/tabs`, `DESIGN.md`).
 
