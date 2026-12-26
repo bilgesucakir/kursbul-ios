@@ -8,6 +8,7 @@
 
 | Date | What | Where |
 |---|---|---|
+| 2026-12-26 | **Handover written:** the order of work, the owner's decisions on tabs, design, texts, plans and aidat, and which docs of the other repos to read | `docs/handover.md` |
 | 2026-12-07 | Project docs: README, CLAUDE.md, architecture, platform notes, this file | first change |
 | 2026-12-13 | **Email sign-in on the simulator fixed (build setting, no code change).** The app had been built with `CODE_SIGNING_ALLOWED=NO`, so it had no `application-identifier` entitlement and the Keychain refused to save the refresh token (`-34018` in the simulator log); the login call succeeded, then the app showed "Giriş yapılamadı". Simulator builds are now ad-hoc signed (README). Checked: the Keychain read at launch no longer fails; a full sign-in was not run by me (needs the owner's password) | `README.md` |
 | 2026-12-13 | **Guest popups and the public course page fix.** Save, apply and message as a guest show a popup ("… için giriş yapmanız gerekiyor", Giriş yap / Vazgeç). The public course page was empty (no name, kurum link or price, "Başvuru almıyor"): the API flattens the card into the course (Jackson `@JsonUnwrapped`); `tools/generate-api.py` now writes a decoder for unwrapped fields, with a kit test (95 pass). Prices with a slash (/ay, /ders, /dönem, /yıl); lesson times without seconds. Checked on the simulator: list, course page, kurum page, both popups, no Şikayet et for guests | `tools/`, `KursbulKit/Generated`, `Kursbul/Features/Search`, `Kursbul/App` |
@@ -20,7 +21,7 @@
 
 ## 2b. What iOS must match (written 2026-12-26)
 
-The web and Android went on while this app waited since 2026-12-13. The order now is: Android phone test, then iOS (step by step, then push, then buying). Read these before continuing:
+The web and Android went on while this app waited since 2026-12-13. The order now is: Android phone test, then iOS (step by step, then push, then buying). Read [handover.md](handover.md) first, then these:
 
 - **Design:** the web and Android have the new design "Design 3.0" (navy, blue and five course type colours). Guide: kursbul-android `docs/design-3.0.md`; pages: kursbul-vue-ui `docs/DESIGN-3.0-PAGES.md`. The plain screens here still need it.
 - **Android is the model for the phone:** its `docs/STATUS.md` says page by page what was built and which owner decisions came with it.
