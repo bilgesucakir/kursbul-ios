@@ -18,6 +18,16 @@
 | 2026-12-12 | First Mac build (iOS 1 part): fixed the `FakeTransport` lock for async; added `LegalAPI`, `ReferenceAPI.cities`, `SignInViewModel` and the real sign-in screen (iOS 2 part); unit tests and opt-in integration tests (`IntegrationTests`, real local API: legal versions, cities, wrong password, register → login → account) | `KursbulKit/`, `Kursbul/Features/Auth` |
 | 2026-12-07 | iOS 0 skeleton: `project.yml`; `KursbulKit` (APIClient, AuthSession with one shared refresh and rotation, APIError, JSON coding, `LocalDate`, auth and account models, form validation, XCTest tests); app target (KursbulApp, AppModel, RootView, KeychainTokenStore, design values, both tab bars with placeholder screens, string catalog tr + en, asset catalog, privacy manifest). Not compiled. Sign-in plan: Apple and Google buttons on the sign-in screen (iOS 2) | (this change) |
 
+## 2b. What iOS must match (written 2026-12-26)
+
+The web and Android went on while this app waited since 2026-12-13. The order now is: Android phone test, then iOS (step by step, then push, then buying). Read these before continuing:
+
+- **Design:** the web and Android have the new design "Design 3.0" (navy, blue and five course type colours). Guide: kursbul-android `docs/design-3.0.md`; pages: kursbul-vue-ui `docs/DESIGN-3.0-PAGES.md`. The plain screens here still need it.
+- **Android is the model for the phone:** its `docs/STATUS.md` says page by page what was built and which owner decisions came with it.
+- **Push:** the server sends pushes; every text in Turkish and English is in kursbul-api `docs/35-api-push.md` section 2.
+- **Excel:** five files with a new look and the day of the download in the name (kursbul-api `docs/24-api-exports.md` section 4a); buttons on Başvurular, İstatistikler, Öğrenciler, Aidat, Malzeme and the course tabs Yoklama and Aidat.
+- **Membership:** Android sells it with Play Billing; iOS will use StoreKit 2 (kursbul-api `docs/27-api-membership.md`).
+
 ## 2a. Remaining (written 2026-12-13, when this work was pushed)
 
 **Not checked yet**
