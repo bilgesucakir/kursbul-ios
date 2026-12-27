@@ -2,190 +2,107 @@ import KursbulKit
 import SwiftUI
 
 // The user side pages (web `docs/sides/user.md`, API docs 19, 20, 21, 31): apply, Başvurularım, Kurslarım,
-// joining with a code, Kurs alanı and Mesajlar. Plain styling for now.
-
-func isMinor(_ birthDate: LocalDate) -> Bool {
-    let today = LocalDate.todayInIstanbul()
-    var age = today.year - birthDate.year
-    if (today.month, today.day) < (birthDate.month, birthDate.day) { age -= 1 }
-    return age < 18
-}
-
-// MARK: Apply
-
-/// Başvur (doc 19). Health data stays in this form's memory only and is sent with its own consent (doc 26).
-struct ApplicationFormView: View {
-    let courseId: UUID
-    let courseName: String
-    /// Only an education course asks for the grade (the API refuses it elsewhere).
-    let asksGrade: Bool
-    /// The course's own health warnings; the applicant confirms reading them only when there are any.
-    let healthWarnings: String?
-    @Environment(AppModel.self) private var appModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var relationship: ApplicantRelationship = .`self`
-    @State private var firstName = ""
-    @State private var lastName = ""
-    @State private var birthDate = LocalDate.today
-    @State private var gender: APIGender = .female
-    @State private var phone: String?
-    @State private var grade: Int?
-    @State private var guardian = GuardianRequest(firstName: "", lastName: "", phone: "", relationship: .mother)
-    @State private var notes: String?
-    @State private var sendsHealth = false
-    @State private var health = HealthRequest(hasSupportNeeds: false)
-    @State private var healthConsent = false
-    @State private var warningsAcknowledged = false
-    @State private var privacyAccepted = false
-    @State private var guardianAccepted = false
-    @State private var versions: LegalVersions?
-    @State private var runner = ActionRunner()
-    @State private var sent = false
-
-    var body: some View {
-        let minor = isMinor(birthDate)
-        KursbulForm {
-            Section { Text(courseName).font(KursbulFont.item) }
-            KursbulSection("apply.who") {
-                EnumPicker(title: "apply.relationship", selection: $relationship)
-                TextField("social.firstName", text: $firstName)
-                TextField("social.lastName", text: $lastName)
-                DatePicker("social.birthDate", selection: $birthDate.asDate, in: ...Date(), displayedComponents: .date)
-                EnumPicker(title: "filter.gender", selection: $gender)
-                TextField("apply.phone", text: $phone.orEmpty).keyboardType(.phonePad)
-                if asksGrade { LabeledField("filter.grade") { TextField("", text: $grade.asText).keyboardType(.numberPad) } }
-            }
-            if minor {
-                KursbulSection("apply.guardian") {
-                    TextField("social.firstName", text: $guardian.firstName)
-                    TextField("social.lastName", text: $guardian.lastName)
-                    TextField("apply.phone", text: $guardian.phone).keyboardType(.phonePad)
-                    EnumPicker(title: "apply.guardianRelationship", selection: $guardian.relationship)
-                }
-            }
-            Section {
-                TextField("apply.notes", text: $notes.orEmpty, axis: .vertical).lineLimit(3...6)
-            }
-            Section {
-                Toggle("apply.sendsHealth", isOn: $sendsHealth)
-                if sendsHealth {
-                    LabeledField("apply.height") { TextField("", text: $health.heightCm.asText).keyboardType(.numberPad) }
-                    LabeledField("apply.weight") { TextField("", text: $health.weightKg.asText).keyboardType(.decimalPad) }
-                    Toggle("apply.supportNeeds", isOn: $health.hasSupportNeeds)
-                    if health.hasSupportNeeds {
-                        TextField("apply.supportNeedsText", text: $health.supportNeedsText.orEmpty, axis: .vertical)
-                    }
-                    LegalToggle(title: "apply.healthConsent", isOn: $healthConsent, document: versions?.healthConsent)
-                }
-            } header: { SectionHeading("apply.health") } footer: { Text("apply.healthFooter") }
-            if let warnings {
-                KursbulSection("course.health") {
-                    Text(warnings)
-                    Toggle("apply.warningsAck", isOn: $warningsAcknowledged)
-                }
-            }
-            Section {
-                LegalToggle(title: "social.privacy", isOn: $privacyAccepted, document: versions?.privacy)
-                if minor { LegalToggle(title: "apply.guardianConsent", isOn: $guardianAccepted, document: versions?.guardian) }
-            }
-            Section {
-                AsyncButton("apply.submit", prominent: true, runner: runner) { try await submit(minor: minor) }
-                    .disabled(!canSubmit(minor: minor))
-            }
-        }
-        .navigationTitle("course.apply")
-        .toolbar { CloseToolbarItem() }
-        .actionAlert(runner)
-        .task { versions = try? await appModel.api.send(LegalAPI.versions()) }
-        .alert("apply.sent", isPresented: $sent) { Button("action.ok") { dismiss() } }
-    }
-
-    private var warnings: String? {
-        let text = healthWarnings?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return text.isEmpty ? nil : text
-    }
-
-    private func canSubmit(minor: Bool) -> Bool {
-        if warnings != nil, !warningsAcknowledged { return false }
-        guard !firstName.isEmpty, !lastName.isEmpty, privacyAccepted, versions != nil else { return false }
-        if minor, !guardianAccepted || guardian.firstName.isEmpty || guardian.lastName.isEmpty || guardian.phone.isEmpty { return false }
-        if sendsHealth, !healthConsent { return false }
-        return true
-    }
-
-    private func submit(minor: Bool) async throws {
-        guard let versions else { return }
-        let request = ApplicationRequest(
-            courseId: courseId,
-            applicant: ApplicantRequest(firstName: firstName, lastName: lastName, birthDate: birthDate, gender: gender,
-                                        phone: phone, grade: grade),
-            relationship: relationship,
-            guardian: minor ? guardian : nil,
-            notes: notes,
-            health: sendsHealth ? health : nil,
-            healthWarningsAcknowledged: warningsAcknowledged ? true : nil,
-            consents: ConsentsRequest(
-                privacyNoticeVersion: versions.privacy.version,
-                guardianConsent: minor ? guardianAccepted : nil,
-                healthDataConsent: sendsHealth ? healthConsent : nil,
-                healthConsentVersion: sendsHealth ? versions.healthConsent.version : nil,
-                guardianVersion: minor ? versions.guardian.version : nil))
-        let id = try await appModel.api.accountId()
-        _ = try await appModel.api.send(AccountApplicationEndpoints.submit(accountId: id, request))
-        health = HealthRequest(hasSupportNeeds: false)
-        sent = true
-    }
-}
+// joining with a code. Başvur is in ApplyView, Kurs alanı in CourseSpace, Mesajlar in MessagesView.
 
 // MARK: Başvurularım
 
 struct ApplicationsView: View {
     @Environment(AppModel.self) private var appModel
-    @State private var status: ApplicationStatus?
     @State private var token = 0
+    @State private var applications: [ApplicationSummaryResponse]?
+    @State private var failed = false
+    @State private var query = OwnListQuery()
 
     var body: some View {
-        let api = appModel.api
-        let selected = status
         KursbulList {
-            Section {
-                Picker("apps.status", selection: $status) {
-                    Text("apps.filter.all").tag(ApplicationStatus?.none)
-                    ForEach(ApplicationStatus.allCases.filter { $0 != .unknown }, id: \.self) { item in
-                        Text(item.label).tag(ApplicationStatus?.some(item))
-                    }
-                }
-            }
-            Section {
-                PagedRows(fetch: { page in
-                    let id = try await api.accountId()
-                    return try await api.send(AccountApplicationEndpoints.list(accountId: id, status: selected, page: page, size: 20))
-                }) { item in
-                    NavigationLink { UserApplicationPage(applicationId: item.id) } label: {
-                        HStack(alignment: .top, spacing: KursbulSpacing.s3) {
-                            LogoSquare(name: item.providerName ?? "")
-                            TitledRow(item.courseName ?? "", item.providerName, fullName(item.applicantFirstName, item.applicantLastName)) {
-                                HStack {
-                                    item.status?.statusLabel
-                                    Spacer()
-                                    Text(shortDate(item.submittedAt)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
-                                }
+            OwnListRows(items: applications, failed: failed, query: $query, empty: "apps.empty", nothingFound: "apps.noMatch", retry: { token += 1 }) { item in
+                NavigationLink { UserApplicationPage(applicationId: item.id) } label: {
+                    HStack(alignment: .top, spacing: KursbulSpacing.s3) {
+                        TypeSquare(type: item.courseType)
+                        TitledRow(item.courseName ?? "", item.providerName, item.studentName) {
+                            if item.status == .tryoutPending { TryoutLine(applicationId: item.id) }
+                            HStack {
+                                item.status?.statusLabel
+                                Spacer()
+                                Text(shortDate(item.submittedAt)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                             }
                         }
-                        .padding(.vertical, KursbulSpacing.s1)
                     }
+                    .padding(.vertical, KursbulSpacing.s1)
                 }
-                .id("\(selected?.rawValue ?? "all")-\(token)")
+            }
+        }
+        // The chosen status, as on the web on a phone; a tap takes it away.
+        .bandHead(isShown: query.status != nil) {
+            if let status = query.status {
+                HStack {
+                    Button { query.status = nil } label: {
+                        HStack(spacing: KursbulSpacing.s2) {
+                            Text(status.label)
+                            Image(systemName: "xmark").imageScale(.small).accessibilityHidden(true)
+                        }
+                        .bandPill(on: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("filter.clear"))
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal)
             }
         }
         .navigationTitle("tab.myApplications")
-        .refreshable { token += 1 }
+        .ownListTools($query, items: applications) { sort in
+            // The rows are applications, so the name that is sorted by says whose it is.
+            switch sort {
+            case .nameAsc: String(localized: "sort.courseAsc")
+            case .nameDesc: String(localized: "sort.courseDesc")
+            default: enumText(sort)
+            }
+        }
+        .task(id: token) { await load() }
+        .refreshable { await load() }
         .reloadOnReturn($token)
+    }
+
+    private func load() async {
+        let api = appModel.api
+        failed = false
+        do {
+            let id = try await api.accountId()
+            applications = try await everyPage { try await api.send(AccountApplicationEndpoints.list(accountId: id, page: $0, size: 100)) }
+        } catch {
+            if !Task.isCancelled { failed = true }
+        }
+    }
+}
+
+/// When and where the tryout is. The list does not carry it, so the row reads its own application (as on the web).
+private struct TryoutLine: View {
+    let applicationId: UUID
+    @Environment(AppModel.self) private var appModel
+    @State private var tryout: ApplicationResponseTryout?
+
+    var body: some View {
+        Group {
+            if let tryout, let at = dateTimeText(tryout.at) {
+                Text("apps.tryoutLine \([at, tryout.place].compactMap { $0 }.joined(separator: ", "))")
+                    .font(KursbulFont.smallStrong)
+                    .foregroundStyle(KursbulColor.ink)
+            } else {
+                Color.clear.frame(height: 0)
+            }
+        }
+        .task {
+            guard tryout == nil, let account = try? await appModel.api.accountId() else { return }
+            tryout = try? await appModel.api.send(AccountApplicationEndpoints.get(accountId: account, applicationId: applicationId)).tryout
+        }
     }
 }
 
 struct UserApplicationPage: View {
     let applicationId: UUID
+    /// Opened right after sending it.
+    var justSent = false
     @Environment(AppModel.self) private var appModel
     @State private var runner = ActionRunner()
     @State private var token = 0
@@ -197,7 +114,16 @@ struct UserApplicationPage: View {
             let account = try await api.accountId()
             return try await api.send(AccountApplicationEndpoints.get(accountId: account, applicationId: id))
         }) { app, reload in
+            let history = (app.history ?? []).sorted { ($0.at ?? .distantPast) > ($1.at ?? .distantPast) }
             KursbulList {
+                if justSent {
+                    Section {
+                        VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+                            Label("apply.sent", systemImage: "checkmark.circle.fill").font(KursbulFont.item).foregroundStyle(KursbulColor.success)
+                            Text("apply.sent.text \(app.providerName ?? "")").font(KursbulFont.small)
+                        }
+                    }
+                }
                 Section {
                     VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
                         Text(app.courseName ?? "").font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
@@ -208,8 +134,10 @@ struct UserApplicationPage: View {
                             Text(app.providerName ?? "").font(KursbulFont.item).foregroundStyle(KursbulColor.primary)
                         }
                     }
-                    InfoRow(label: "apps.submitted", value: dateTimeText(app.submittedAt))
-                    InfoRow(label: "apps.accepted", value: dateTimeText(app.acceptedAt))
+                    if history.isEmpty {
+                        InfoRow(label: "apps.submitted", value: dateTimeText(app.submittedAt))
+                        InfoRow(label: "apps.accepted", value: dateTimeText(app.acceptedAt))
+                    }
                 }
                 if let reason = app.rejectionReason {
                     KursbulSection("apps.rejection") {
@@ -225,8 +153,20 @@ struct UserApplicationPage: View {
                         if let notes = tryout.notes { Text(notes) }
                     }
                 }
+                if !history.isEmpty {
+                    KursbulSection("apps.history") {
+                        ForEach(Array(history.enumerated()), id: \.offset) { _, step in
+                            HStack {
+                                step.status?.statusLabel
+                                Spacer(minLength: KursbulSpacing.s2)
+                                Text(dateTimeText(step.at) ?? "").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                }
                 if let applicant = app.applicant {
-                    KursbulSection("apply.who") {
+                    KursbulSection("apply.step.person") {
                         Text(fullName(applicant.firstName, applicant.lastName))
                         InfoRow(label: "social.birthDate", value: dayText(applicant.birthDate))
                         InfoRow(label: "apply.relationship", value: enumText(app.relationship))
@@ -277,114 +217,80 @@ struct UserApplicationPage: View {
 struct MyCoursesView: View {
     @Environment(AppModel.self) private var appModel
     @State private var token = 0
-    @State private var joining = false
+    @State private var courses: [MyCourseResponse]?
+    @State private var failed = false
+    @State private var query = OwnListQuery()
 
     var body: some View {
         let api = appModel.api
         KursbulList {
-            KursbulSection("myCourses.upcoming") {
-                IndexedPagedRows(fetch: { page in
-                    let id = try await api.accountId()
-                    return try await api.send(AccountCourseSpaceEndpoints.upcomingEvents(accountId: id, page: page, size: 5))
-                }) { event in
-                    EventRow(event: event)
-                }
-                .id("events-\(token)")
-            }
-            KursbulSection("tab.myCourses") {
-                IndexedPagedRows(fetch: { page in
-                    let id = try await api.accountId()
-                    return try await api.send(AccountApplicationEndpoints.myCourses(accountId: id, page: page, size: 20))
-                }) { course in
+            Section {
+                OwnListRows(items: courses, failed: failed, query: $query, empty: "myCourses.empty", nothingFound: "search.empty", retry: { token += 1 }) { course in
                     if let courseId = course.courseId {
                         NavigationLink { UserCourseSpaceView(courseId: courseId, courseName: course.courseName ?? "") } label: {
                             HStack(alignment: .top, spacing: KursbulSpacing.s3) {
-                                LogoSquare(name: course.providerName ?? course.courseName ?? "")
-                                TitledRow(course.courseName ?? "", course.providerName, fullName(course.applicantFirstName, course.applicantLastName))
+                                TypeSquare(type: course.courseType)
+                                TitledRow(course.courseName ?? "", course.providerName, course.studentName)
                             }
                             .padding(.vertical, KursbulSpacing.s1)
                         }
                     }
                 }
-                .id("courses-\(token)")
             }
-            Section {
-                NavigationLink { CourseJoinsView() } label: { Label("join.requests", systemImage: "person.badge.clock") }
+            // While searching, only what was searched for.
+            if !query.isNarrowed {
+                KursbulSection("myCourses.upcoming") {
+                    IndexedPagedRows(empty: "space.noUpcoming", fetch: { page in
+                        let id = try await api.accountId()
+                        return try await api.send(AccountCourseSpaceEndpoints.upcomingEvents(accountId: id, page: page, size: 5))
+                    }) { event in
+                        EventRow(event: event)
+                    }
+                    .id("events-\(token)")
+                }
+                Section {
+                    NavigationLink { CourseJoinsView() } label: { MenuLabel("join.requests", symbol: "person.badge.clock", color: CourseType.music.color) }
+                }
             }
+        }
+        .bandHead {
+            HStack {
+                NavigationLink { JoinWithCodeView() } label: { Label("join.withCode", systemImage: "plus").bandPill(on: true) }
+                    .buttonStyle(.plain)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal)
         }
         .navigationTitle("tab.myCourses")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { joining = true } label: { Label("join.withCode", systemImage: "number") }
-            }
-        }
-        .sheet(isPresented: $joining) { NavigationStack { JoinWithCodeView() } }
+        .ownListTools($query, items: courses)
+        .task(id: token) { await load() }
         .refreshable { token += 1 }
+        .reloadOnReturn($token)
+    }
+
+    private func load() async {
+        let api = appModel.api
+        failed = false
+        do {
+            let id = try await api.accountId()
+            courses = try await everyPage { try await api.send(AccountApplicationEndpoints.myCourses(accountId: id, page: $0, size: 100)) }
+        } catch {
+            if !Task.isCancelled { failed = true }
+        }
     }
 }
 
 struct EventRow: View {
     let event: EventResponse
+    @Environment(\.lively) private var lively
 
     var body: some View {
-        TitledRow(event.title ?? "", event.courseName, event.place) {
-            Text(dateTimeText(event.startsAt) ?? "").font(KursbulFont.smallStrong).foregroundStyle(KursbulColor.ink)
-        }
-    }
-}
-
-/// Kurs alanı of a member (doc 20): announcements and events, read marks.
-struct UserCourseSpaceView: View {
-    let courseId: UUID
-    let courseName: String
-    @Environment(AppModel.self) private var appModel
-    @State private var tab = 0
-    @State private var past = false
-
-    var body: some View {
-        let api = appModel.api
-        let id = courseId
-        let showPast = past
-        KursbulList {
-            Section {
-                Picker("space.section", selection: $tab) {
-                    Text("space.announcements").tag(0)
-                    Text("space.events").tag(1)
-                }
-                .pickerStyle(.segmented)
-                if tab == 1 { Toggle("space.past", isOn: $past) }
-                NavigationLink { PublicCoursePage(courseId: courseId) } label: { Text("space.coursePage") }
-            }
-            if tab == 0 {
-                PagedRows(fetch: { page in
-                    let account = try await api.accountId()
-                    return try await api.send(AccountCourseSpaceEndpoints.listAnnouncements(accountId: account, courseId: id, page: page, size: 20))
-                }) { item in
-                    AnnouncementRow(item: item)
-                        .task {
-                            guard let account = try? await api.accountId() else { return }
-                            _ = try? await api.send(AccountCourseSpaceEndpoints.markAnnouncementRead(accountId: account, courseId: id, announcementId: item.id))
-                        }
-                }
-            } else {
-                PagedRows(fetch: { page in
-                    let account = try await api.accountId()
-                    return try await api.send(AccountCourseSpaceEndpoints.listEvents(accountId: account, courseId: id, past: showPast, page: page, size: 20))
-                }) { event in
-                    VStack(alignment: .leading, spacing: 4) {
-                        EventRow(event: event)
-                        if let text = event.description { Text(text) }
-                        if let url = safeURL(event.linkUrl) { Link("space.link", destination: url) }
-                    }
-                    .task {
-                        guard let account = try? await api.accountId() else { return }
-                        _ = try? await api.send(AccountCourseSpaceEndpoints.markEventRead(accountId: account, courseId: id, eventId: event.id))
-                    }
-                }
-                .id(showPast)
+        HStack(alignment: .top, spacing: KursbulSpacing.s3) {
+            if lively, let date = event.startsAt { DateBlock(date: date) }
+            TitledRow(event.title ?? "", event.courseName, event.place) {
+                Text(dateTimeText(event.startsAt) ?? "").font(KursbulFont.smallStrong).foregroundStyle(KursbulColor.ink)
             }
         }
-        .navigationTitle(courseName)
     }
 }
 
@@ -409,69 +315,128 @@ struct JoinWithCodeView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismiss) private var dismiss
     @State private var code = ""
-    @State private var course: JoinCodeLookupResponse?
-    @State private var student = JoinStudentRequest(firstName: "", lastName: "", birthDate: .today)
-    @State private var guardian = GuardianRequest(firstName: "", lastName: "", phone: "", relationship: .mother)
-    @State private var privacy = false
-    @State private var guardianOK = false
+    @State private var codeProblem: LocalizedStringResource?
+    @State private var found: JoinCodeLookupResponse?
+    @State private var form = ApplyForm()
     @State private var versions: LegalVersions?
-    @State private var runner = ActionRunner()
+    @State private var showsProblems = false
+    @State private var answered: [ApplyField: ApplyProblem] = [:]
+    @State private var general: LocalizedStringResource?
+    @State private var isBusy = false
     @State private var sent = false
 
+    private let today = LocalDate.todayInIstanbul()
+
     var body: some View {
-        let minor = isMinor(student.birthDate)
         KursbulForm {
-            Section {
-                TextField("join.code", text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled()
-                AsyncButton("join.lookup", prominent: true, runner: runner) {
-                    let id = try await appModel.api.accountId()
-                    course = try await appModel.api.send(AccountCourseJoinEndpoints.lookup(accountId: id, JoinCodeLookupRequest(code: code)))
-                }
-                .disabled(code.count < 4)
+            if let found { person(found) } else { codeSection }
+        }
+        .id(found == nil)
+        .disabled(isBusy)
+        .navigationTitle("join.withCode")
+        .onChange(of: form) { answered = [:] }
+        .alert("join.sent", isPresented: $sent) { Button("action.ok") { dismiss() } }
+    }
+
+    private var codeSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+                TextField("join.inviteCode", text: $code)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    .submitLabel(.continue).onSubmit { Task { await lookUp() } }
+                    .onChange(of: code) { codeProblem = nil }
+                if let codeProblem { Text(codeProblem).font(KursbulFont.small).foregroundStyle(KursbulColor.error) }
             }
-            if let course {
-                Section { TitledRow(course.courseName ?? "", course.providerName) }
-                KursbulSection("join.student") {
-                    TextField("social.firstName", text: $student.firstName)
-                    TextField("social.lastName", text: $student.lastName)
-                    DatePicker("social.birthDate", selection: $student.birthDate.asDate, in: ...Date(), displayedComponents: .date)
-                    if course.genderRequired {
-                        Picker("filter.gender", selection: $student.gender) {
-                            ForEach([APIGender.female, .male], id: \.self) { Text(enumText($0)).tag(APIGender?.some($0)) }
-                        }
-                    }
-                    if course.gradeRequired { LabeledField("filter.grade") { TextField("", text: $student.grade.asText).keyboardType(.numberPad) } }
+            FilledButton("apply.next", isBusy: isBusy) { Task { await lookUp() } }
+        }
+    }
+
+    @ViewBuilder private func person(_ found: JoinCodeLookupResponse) -> some View {
+        let course = ApplyCourse(found)
+        let minor = form.isMinor(on: today)
+        let shown = problems(course).merging(answered) { own, _ in own }
+        Section {
+            TitledRow(found.courseName ?? "", found.providerName)
+            Button("join.changeCode") { self.found = nil; general = nil }.compactRow()
+        }
+        KursbulSection("join.student") { PersonFields(form: $form, course: course, problems: shown) }
+        if minor { KursbulSection("apply.guardian") { GuardianFields(form: $form, problems: shown) } }
+        Section {
+            FormField(problem: shown[.privacy]) { LegalToggle(title: "social.privacy", isOn: $form.privacy, document: versions?.privacy) }
+            if minor {
+                FormField(problem: shown[.guardianConsent]) {
+                    LegalToggle(title: "apply.guardianConsent", isOn: $form.guardianConsent, document: versions?.guardian)
                 }
-                if minor {
-                    KursbulSection("apply.guardian") {
-                        TextField("social.firstName", text: $guardian.firstName)
-                        TextField("social.lastName", text: $guardian.lastName)
-                        TextField("apply.phone", text: $guardian.phone).keyboardType(.phonePad)
-                        EnumPicker(title: "apply.guardianRelationship", selection: $guardian.relationship)
-                    }
-                }
-                Section {
-                    LegalToggle(title: "social.privacy", isOn: $privacy, document: versions?.privacy)
-                    if minor { LegalToggle(title: "apply.guardianConsent", isOn: $guardianOK, document: versions?.guardian) }
-                    AsyncButton("join.send", prominent: true, runner: runner) {
-                        guard let versions else { return }
-                        let id = try await appModel.api.accountId()
-                        _ = try await appModel.api.send(AccountCourseJoinEndpoints.create(accountId: id, CourseJoinRequest(
-                            code: code, student: student, guardian: minor ? guardian : nil,
-                            consents: ConsentsRequest(privacyNoticeVersion: versions.privacy.version,
-                                                      guardianConsent: minor ? guardianOK : nil,
-                                                      guardianVersion: minor ? versions.guardian.version : nil))))
-                        sent = true
-                    }
-                    .disabled(!privacy || student.firstName.isEmpty || student.lastName.isEmpty || (minor && !guardianOK))
-                }
+            }
+            if let general { Text(general).font(KursbulFont.small).foregroundStyle(KursbulColor.error) }
+            FilledButton("join.send", isBusy: isBusy) { Task { await send(course) } }
+        }
+    }
+
+    /// Before the button was pressed: only a chosen birth date, gender or grade that does not fit.
+    private func problems(_ course: ApplyCourse) -> [ApplyField: ApplyProblem] {
+        form.problems(course, today: today).filter {
+            switch $0.key {
+            case .birthDate: showsProblems || form.birthDate != nil
+            case .gender: showsProblems || form.gender != nil
+            case .grade: showsProblems || form.grade != nil
+            default: showsProblems
             }
         }
-        .navigationTitle("join.withCode")
-        .toolbar { CloseToolbarItem() }
-        .actionAlert(runner)
-        .task { versions = try? await appModel.api.send(LegalAPI.versions()) }
-        .alert("join.sent", isPresented: $sent) { Button("action.ok") { dismiss() } }
+    }
+
+    private func lookUp() async {
+        guard !isBusy else { return }
+        guard JoinCode.isPossible(code) else { codeProblem = "join.codeShape"; return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let id = try await appModel.api.accountId()
+            let answer = try await appModel.api.send(AccountCourseJoinEndpoints.lookup(accountId: id, JoinCodeLookupRequest(code: JoinCode.normalized(code))))
+            if form.guardianFirstName.isEmpty, let account = try? await appModel.api.send(AccountAPI.account(id)) {
+                form.guardianFirstName = account.firstName
+                form.guardianLastName = account.lastName
+                form.guardianPhone = account.phone ?? ""
+            }
+            versions = try? await appModel.api.send(LegalAPI.versions())
+            showsProblems = false
+            found = answer
+        } catch {
+            codeProblem = text(error)
+        }
+    }
+
+    private func send(_ course: ApplyCourse) async {
+        guard !isBusy else { return }
+        general = nil
+        showsProblems = true
+        guard form.problems(course, today: today).isEmpty else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let texts = if let versions { versions } else { try await appModel.api.send(LegalAPI.versions()) }
+            versions = texts
+            guard let request = form.joinRequest(code: JoinCode.normalized(code), course: course, versions: texts, today: today) else { return }
+            let id = try await appModel.api.accountId()
+            _ = try await appModel.api.send(AccountCourseJoinEndpoints.create(accountId: id, request))
+            sent = true
+        } catch {
+            let code = (error as? APIError)?.code?.rawValue ?? ""
+            if let field = form.field(forCode: code, minor: form.isMinor(on: today)) {
+                answered = [field: .code(code)]
+                return
+            }
+            if code == "LEGAL_VERSION_OUTDATED" {
+                versions = try? await appModel.api.send(LegalAPI.versions())
+                form.untickConsents()
+            }
+            general = text(error)
+        }
+    }
+
+    private func text(_ error: any Error) -> LocalizedStringResource {
+        guard let error = error as? APIError else { return "error.generic" }
+        return error.code.flatMap { applyCodeText($0.rawValue) } ?? error.message
     }
 }
 
@@ -504,190 +469,5 @@ struct CourseJoinsView: View {
         .navigationTitle("join.requests")
         .actionAlert(runner)
         .refreshable { token += 1 }
-    }
-}
-
-// MARK: Mesajlar
-
-struct MessagesView: View {
-    @Environment(AppModel.self) private var appModel
-    @State private var token = 0
-
-    var body: some View {
-        let api = appModel.api
-        KursbulList {
-            PagedRows(fetch: { page in
-                let id = try await api.accountId()
-                return try await api.send(AccountChatEndpoints.list(accountId: id, page: page, size: 20))
-            }) { row in
-                NavigationLink { UserThreadView(conversation: row) } label: {
-                    ConversationRowView(name: row.providerName ?? "", course: row.courseName, preview: row.lastMessage?.preview,
-                                        date: row.lastMessageAt, unread: row.unreadCount, blocked: row.blockedByMe)
-                }
-            }
-            .id(token)
-        }
-        .navigationTitle("tab.messages")
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
-    }
-}
-
-/// Opens a thread by id (from a notification or an application).
-struct UserThreadScreen: View {
-    let conversationId: UUID
-    @Environment(AppModel.self) private var appModel
-
-    var body: some View {
-        let api = appModel.api
-        let id = conversationId
-        LoadingView(fetch: {
-            let account = try await api.accountId()
-            return try await api.send(AccountChatEndpoints.get(accountId: account, conversationId: id))
-        }) { conversation, _ in
-            UserThreadView(conversation: conversation)
-        }
-    }
-}
-
-struct UserThreadView: View {
-    @State var conversation: ConversationResponse
-    @Environment(AppModel.self) private var appModel
-    @State private var messages: [ChatMessageResponse] = []
-    @State private var hasOlder = false
-    @State private var draft = ""
-    @State private var runner = ActionRunner()
-    @State private var loaded = false
-    @State private var confirmBlock = false
-    @State private var reportedProvider: UUID?
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(spacing: KursbulSpacing.s2) { // not lazy: a lazy stack guesses heights and opens above the last message
-                        if hasOlder {
-                            Button("messages.older") { Task { await loadOlder() } }
-                                .font(KursbulFont.button)
-                                .frame(minHeight: KursbulSpacing.tapTarget)
-                        }
-                        ForEach(messages) { message in
-                            UserMessageBubble(message: message).id(message.id)
-                        }
-                        if !loaded { ProgressView().padding() }
-                    }
-                    .padding(.horizontal)
-                    .padding(.vertical, KursbulSpacing.s2)
-                }
-                .defaultScrollAnchor(.bottom)
-                .onChange(of: messages.last?.id) { _, last in if let last { proxy.scrollTo(last, anchor: .bottom) } }
-            }
-            if conversation.canSend {
-                ChatComposer(placeholder: "thread.placeholder", draft: $draft, limit: 2000, isBusy: runner.isBusy) { await send() }
-            } else {
-                Text(conversation.blockedByMe ? "messages.blocked" : "messages.cannotSend").foregroundStyle(KursbulColor.muted).padding()
-            }
-        }
-        .background(KursbulColor.background)
-        .navigationTitle(conversation.providerName ?? "")
-        .navyBar()
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    if !conversation.blockedByMe {
-                        Button("messages.block", role: .destructive) { confirmBlock = true }
-                    }
-                    if let provider = conversation.providerId {
-                        Button("report.action", role: .destructive) { reportedProvider = provider }
-                    }
-                } label: { Image(systemName: "ellipsis").accessibilityLabel(Text("messages.more")) }
-            }
-        }
-        // Dialogs sit outside the menu: one inside it goes away with the menu and never opens.
-        .confirmationDialog("messages.block.confirm", isPresented: $confirmBlock, titleVisibility: .visible) {
-            Button("messages.block", role: .destructive) { Task { await block() } }
-            Button("action.cancel", role: .cancel) {}
-        }
-        .reportAlert($reportedProvider, type: .provider)
-        .actionAlert(runner)
-        .task { await loadLatest() }
-    }
-
-    private func block() async {
-        await runner.run {
-            let id = try await appModel.api.accountId()
-            conversation = try await appModel.api.send(AccountChatEndpoints.block(accountId: id, conversationId: conversation.id))
-        }
-    }
-
-    private func loadLatest() async {
-        let api = appModel.api
-        guard let id = try? await api.accountId(),
-              let page = try? await api.send(AccountChatEndpoints.messages(accountId: id, conversationId: conversation.id, size: 30))
-        else { loaded = true; return }
-        messages = page.items ?? []
-        hasOlder = page.hasMore
-        loaded = true
-        _ = try? await api.send(AccountChatEndpoints.markRead(accountId: id, conversationId: conversation.id))
-    }
-
-    private func loadOlder() async {
-        guard let first = messages.first, let id = try? await appModel.api.accountId(),
-              let page = try? await appModel.api.send(AccountChatEndpoints.messages(accountId: id, conversationId: conversation.id, before: first.id, size: 30))
-        else { return }
-        messages = (page.items ?? []) + messages
-        hasOlder = page.hasMore
-    }
-
-    private func send() async {
-        let body = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        await runner.run {
-            let id = try await appModel.api.accountId()
-            let message = try await appModel.api.send(AccountChatEndpoints.send(
-                accountId: id, conversationId: conversation.id, SendMessageRequest(body: body)))
-            messages.append(message)
-            draft = ""
-        }
-    }
-}
-
-struct UserMessageBubble: View {
-    let message: ChatMessageResponse
-
-    var body: some View {
-        if message.kind == .applicationEvent {
-            Text("thread.event \(enumText(message.event?.status ?? .unknown)) \(message.event?.courseName ?? "")")
-                .multilineTextAlignment(.center)
-                .font(KursbulFont.small).foregroundStyle(KursbulColor.muted).frame(maxWidth: .infinity)
-        } else {
-            ChatBubble(text: message.body ?? "", own: message.own, sender: message.senderName, date: message.createdAt)
-        }
-    }
-}
-
-/// The first message to a kurum (doc 21).
-struct StartConversationView: View {
-    let providerId: UUID
-    let courseId: UUID?
-    @Environment(AppModel.self) private var appModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var body_ = ""
-    @State private var runner = ActionRunner()
-    @State private var started: UUID?
-
-    var body: some View {
-        KursbulForm {
-            TextField("thread.placeholder", text: $body_, axis: .vertical).lineLimit(4...10)
-            AsyncButton("action.send", prominent: true, runner: runner) {
-                let id = try await appModel.api.accountId()
-                started = try await appModel.api.send(AccountChatEndpoints.start(
-                    accountId: id, StartConversationRequest(providerId: providerId, courseId: courseId, body: body_))).id
-            }
-            .disabled(body_.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        }
-        .navigationTitle("course.message")
-        .toolbar { CloseToolbarItem() }
-        .actionAlert(runner)
-        .navigationDestination(item: $started) { id in UserThreadScreen(conversationId: id) }
     }
 }

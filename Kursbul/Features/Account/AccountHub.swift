@@ -137,6 +137,7 @@ private struct AccountHub: View {
             case .loaded(let account):
                 sections(account)
             }
+            AppearanceSection()
             Section {
                 Button("profile.signOut", role: .destructive) { Task { await appModel.signOut() } }
                     .compactRow()
@@ -148,34 +149,34 @@ private struct AccountHub: View {
     @ViewBuilder private func sections(_ account: AccountResponse) -> some View {
         Section {
             if showsUserPages {
-                NavigationLink { SavedCoursesView() } label: { Label("profile.saved", systemImage: "heart") }
+                NavigationLink { SavedCoursesView() } label: { MenuLabel("profile.saved", symbol: "heart", color: CourseType.art.color) }
             }
             NavigationLink { ProfileEditPage(api: api, account: account) } label: {
-                Label("acct.profile", systemImage: "person.text.rectangle")
+                MenuLabel("acct.profile", symbol: "person.text.rectangle", color: CourseType.education.color)
             }
             if account.accountType == .user {
                 NavigationLink { InterestsPage(api: api, accountId: account.id) } label: {
-                    Label("acct.interests", systemImage: "star")
+                    MenuLabel("acct.interests", symbol: "star", color: CourseType.music.color)
                 }
             }
             NavigationLink { NotificationSwitchesPage(api: api, account: account) } label: {
-                Label("acct.notifications", systemImage: "bell")
+                MenuLabel("acct.notifications", symbol: "bell", color: CourseType.craftsHobbies.color)
             }
             if account.accountType == .user {
                 NavigationLink { BlockedPage(api: api, accountId: account.id) } label: {
-                    Label("acct.blocked", systemImage: "nosign")
+                    MenuLabel("acct.blocked", symbol: "nosign", color: CourseType.art.color)
                 }
             }
         }
         Section {
             NavigationLink { SecurityPage(api: api, account: account) } label: {
-                Label("acct.security", systemImage: "lock")
+                MenuLabel("acct.security", symbol: "lock", color: CourseType.sports.color)
             }
             NavigationLink { SignInMethodsPage(api: api, account: account) } label: {
-                Label("acct.methods", systemImage: "person.badge.key")
+                MenuLabel("acct.methods", symbol: "person.badge.key", color: CourseType.education.color)
             }
             NavigationLink { DataPage(api: api, account: account) } label: {
-                Label("acct.data", systemImage: "externaldrive")
+                MenuLabel("acct.data", symbol: "externaldrive", color: CourseType.craftsHobbies.color)
             }
         }
     }

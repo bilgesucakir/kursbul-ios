@@ -62,8 +62,14 @@ func forbiddenText(_ code: ErrorCode) -> LocalizedStringKey {
 struct PagedRows<Item: Decodable & Sendable & Identifiable, Row: View>: View {
     @State private var model: PagedListModel<Item>
     private let row: (Item) -> Row
+    private let empty: LocalizedStringKey
+    private let action: (title: LocalizedStringKey, run: () -> Void)?
 
-    init(fetch: @escaping @Sendable (Int) async throws -> PagedResponse<Item>, @ViewBuilder row: @escaping (Item) -> Row) {
+    /// `action`: the way out of an empty list.
+    init(empty: LocalizedStringKey = "page.empty", action: (LocalizedStringKey, () -> Void)? = nil,
+         fetch: @escaping @Sendable (Int) async throws -> PagedResponse<Item>, @ViewBuilder row: @escaping (Item) -> Row) {
+        self.empty = empty
+        self.action = action.map { (title: $0.0, run: $0.1) }
         _model = State(initialValue: PagedListModel(fetch: fetch))
         self.row = row
     }
@@ -81,7 +87,8 @@ struct PagedRows<Item: Decodable & Sendable & Identifiable, Row: View>: View {
             } else if model.isLoading {
                 ProgressView().frame(maxWidth: .infinity)
             } else if model.items.isEmpty {
-                Text("page.empty").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
+                Text(empty).font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
+                if let action { FilledButton(action.title, action: action.run) }
             }
         }
         // Not `.task`: the first row is replaced as soon as the load starts, and that would cancel it.

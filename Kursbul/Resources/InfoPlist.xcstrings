@@ -1,0 +1,13 @@
+{
+  "sourceLanguage" : "tr",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your approximate location is used to show courses near you." } },
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Yakınınızdaki kursları göstermek için yaklaşık konumunuz kullanılır." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

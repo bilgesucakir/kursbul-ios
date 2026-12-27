@@ -77,4 +77,8 @@ enum KursbulSpacing {
     static let logo: CGFloat = 52
     /// Minimum size of anything you tap (HIG).
     static let tapTarget: CGFloat = 44
+    /// The five-colour stripe at the foot of the navy band (web `--d3-h-stripe`).
+    static let stripe: CGFloat = 6
+    /// How far the first card rises over the band (web `--d3-overlap-phone`).
+    static let overlap: CGFloat = 44
 }

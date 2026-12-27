@@ -239,7 +239,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blocked kurums"
+            "value": "Blocked providers"
           }
         },
         "tr": {
@@ -256,7 +256,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have not blocked any kurum."
+            "value": "You have not blocked any provider."
           }
         },
         "tr": {
@@ -460,7 +460,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If you are the only owner of a kurum, delete the kurum or add another owner first."
+            "value": "If you are the only manager of a provider, delete the provider or add another manager first."
           }
         },
         "tr": {
@@ -868,7 +868,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You are the only owner of a kurum. Delete the kurum or add another owner first."
+            "value": "You are the only manager of a provider. Delete the provider or add another manager first."
           }
         },
         "tr": {
@@ -902,13 +902,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ev konumu"
+            "value": "İlgilendiğiniz konum"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Home location"
+            "value": "Your place of interest"
           }
         }
       }
@@ -1004,13 +1004,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "My interests"
+            "value": "Interests"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İlgi alanlarım"
+            "value": "İlgi alanları"
           }
         }
       }
@@ -1259,13 +1259,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Link Google"
+            "value": "Continue with Google"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google ile bağla"
+            "value": "Google ile Devam Et"
           }
         }
       }
@@ -1582,13 +1582,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profile details"
+            "value": "Profile"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profil bilgileri"
+            "value": "Profil"
           }
         }
       }
@@ -1939,7 +1939,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Complete your kurum details before publishing a course."
+            "value": "Complete your provider details before publishing a course."
           }
         },
         "tr": {
@@ -3803,6 +3803,618 @@
         }
       }
     },
+    "appearance.dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koyu"
+          }
+        }
+      }
+    },
+    "appearance.device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihaz"
+          }
+        }
+      }
+    },
+    "appearance.language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dil"
+          }
+        }
+      }
+    },
+    "appearance.language.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes in Settings"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar’da değişir"
+          }
+        }
+      }
+    },
+    "appearance.languageName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Türkçe"
+          }
+        }
+      }
+    },
+    "appearance.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık"
+          }
+        }
+      }
+    },
+    "appearance.theme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema"
+          }
+        }
+      }
+    },
+    "appearance.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görünüm"
+          }
+        }
+      }
+    },
+    "apply.code.age": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The applicant’s age does not fit the age range of this course."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuranın yaşı bu kursun yaş aralığına uymuyor."
+          }
+        }
+      }
+    },
+    "apply.code.bodySports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Height and weight are asked for sports courses only."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boy ve kilo yalnızca spor kurslarında sorulur."
+          }
+        }
+      }
+    },
+    "apply.code.duplicate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have an active application for this person on this course."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kişi için bu kursa zaten etkin bir başvurunuz var."
+          }
+        }
+      }
+    },
+    "apply.code.gender": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The applicant’s gender does not fit this course."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuranın cinsiyeti bu kursa uymuyor."
+          }
+        }
+      }
+    },
+    "apply.code.grade": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The applicant’s grade does not fit the grade range of this course."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuranın sınıfı bu kursun sınıf aralığına uymuyor."
+          }
+        }
+      }
+    },
+    "apply.code.gradeOnlyEducation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The grade is asked for Education courses only."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sınıf yalnızca Eğitim kurslarında sorulur."
+          }
+        }
+      }
+    },
+    "apply.code.guardian": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The applicant is under 18, so the parent or guardian’s first name, last name, phone and relationship are needed."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuran 18 yaşından küçük olduğu için veli adı, soyadı, telefonu ve yakınlığı gerekli."
+          }
+        }
+      }
+    },
+    "apply.code.legal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The legal texts were updated. Read the current texts and tick the boxes again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yasal metinler güncellendi. Güncel metinleri okuyup kutuları yeniden işaretleyin."
+          }
+        }
+      }
+    },
+    "apply.code.limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have sent too many applications today (at most 20 in 24 hours). Try again later."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün çok fazla başvuru gönderdiniz (24 saatte en çok 20). Biraz sonra tekrar deneyin."
+          }
+        }
+      }
+    },
+    "apply.code.self": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For “Me”, the first name, last name and birth date must be the same as on your account. If you are applying for someone else, choose “My child” or “Someone else”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Kendim” için ad, soyad ve doğum tarihi hesabınızdakiyle aynı olmalı. Başka biri için başvuruyorsanız “Çocuğum” ya da “Başka biri”ni seçin."
+          }
+        }
+      }
+    },
+    "apply.code.supportText": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To describe it, turn on “Needs support”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açıklama için “Destek ihtiyacı var” seçeneğini açın."
+          }
+        }
+      }
+    },
+    "apply.err.age": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The age entered does not fit this course."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girilen yaş bu kursa uygun değil."
+          }
+        }
+      }
+    },
+    "apply.err.birthDate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the birth date."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doğum tarihini seçin."
+          }
+        }
+      }
+    },
+    "apply.err.bodyBoth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter height and weight together, or leave both empty."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boy ve kiloyu birlikte yazın ya da ikisini de boş bırakın."
+          }
+        }
+      }
+    },
+    "apply.err.gender": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the gender."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinsiyeti seçin."
+          }
+        }
+      }
+    },
+    "apply.err.grade": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the grade."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sınıfı seçin."
+          }
+        }
+      }
+    },
+    "apply.err.gradeOutside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The grade you chose does not fit this course."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiğiniz sınıf bu kursa uymuyor."
+          }
+        }
+      }
+    },
+    "apply.err.guardianConsent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For an applicant under 18, tick the Guardian Declaration box."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "18 yaşından küçükler için Veli Beyanı kutusunu işaretleyin."
+          }
+        }
+      }
+    },
+    "apply.err.guardianPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the parent or guardian’s phone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veli telefonunu yazın."
+          }
+        }
+      }
+    },
+    "apply.err.guardianRelationship": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the relationship."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yakınlığı seçin."
+          }
+        }
+      }
+    },
+    "apply.err.healthConsent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you entered health information, tick the explicit consent box, or leave the health information empty."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık bilgisi girdiyseniz açık rıza kutusunu işaretleyin ya da sağlık bilgisini boş bırakın."
+          }
+        }
+      }
+    },
+    "apply.err.height": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the height in centimetres, between 50 and 250."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boyu santimetre olarak 50 ile 250 arasında yazın."
+          }
+        }
+      }
+    },
+    "apply.err.onlyFemale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is for girls and women only."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs yalnızca kadınlara açık."
+          }
+        }
+      }
+    },
+    "apply.err.onlyMale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is for boys and men only."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs yalnızca erkeklere açık."
+          }
+        }
+      }
+    },
+    "apply.err.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To go on, tick the Privacy Notice box."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam etmek için Aydınlatma Metni kutusunu işaretleyin."
+          }
+        }
+      }
+    },
+    "apply.err.tooLong %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At most %lld characters."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En fazla %lld karakter olabilir."
+          }
+        }
+      }
+    },
+    "apply.err.warnings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick that you have read the health warnings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık uyarılarını okuduğunuzu işaretleyin."
+          }
+        }
+      }
+    },
+    "apply.err.weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the weight between 10 and 300, with at most one decimal (for example 35.5)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiloyu 10 ile 300 arasında, en çok bir ondalıkla yazın (örneğin 35,5)."
+          }
+        }
+      }
+    },
     "apply.guardian": {
       "extractionState": "manual",
       "localizations": {
@@ -3905,6 +4517,23 @@
         }
       }
     },
+    "apply.healthReport": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course may ask for a health report. Kursbul never asks for or stores the report; you give it to the provider directly."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs sağlık raporu isteyebilir. Kursbul sağlık raporunu istemez ve saklamaz; raporu doğrudan kuruma verirsiniz."
+          }
+        }
+      }
+    },
     "apply.height": {
       "extractionState": "manual",
       "localizations": {
@@ -3918,6 +4547,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Height (cm)"
+          }
+        }
+      }
+    },
+    "apply.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
           }
         }
       }
@@ -3939,6 +4585,23 @@
         }
       }
     },
+    "apply.notesToKurum": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your note to the provider (optional)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuruma notunuz (isteğe bağlı)"
+          }
+        }
+      }
+    },
     "apply.phone": {
       "extractionState": "manual",
       "localizations": {
@@ -3952,6 +4615,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phone"
+          }
+        }
+      }
+    },
+    "apply.phoneOptional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone (optional)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "apply.progress %lld %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld of %2$lld: %3$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adım %1$lld / %2$lld: %3$@"
           }
         }
       }
@@ -3973,19 +4670,172 @@
         }
       }
     },
-    "apply.sendsHealth": {
+    "apply.review": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sağlık bilgisi ekle"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add health details"
+            "value": "Your details"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgileriniz"
+          }
+        }
+      }
+    },
+    "apply.review.edit %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenle: %@"
+          }
+        }
+      }
+    },
+    "apply.review.healthGiven": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health information given"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık bilgisi girildi"
+          }
+        }
+      }
+    },
+    "apply.review.healthNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not given (optional)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girilmedi (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "apply.rule.ages %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is open to ages %1$lld to %2$lld."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs %1$lld ile %2$lld yaş arasındakilere açık."
+          }
+        }
+      }
+    },
+    "apply.rule.agesFrom %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is open to ages %lld and over."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs %lld yaş ve üzerine açık."
+          }
+        }
+      }
+    },
+    "apply.rule.agesTo %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is open to ages up to %lld."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs en çok %lld yaşındakilere açık."
+          }
+        }
+      }
+    },
+    "apply.rule.grades %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is open to %1$@ to %2$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs %1$@ ile %2$@ arasındaki sınıflara açık."
+          }
+        }
+      }
+    },
+    "apply.rule.gradesFrom %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is open to %@ and above."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs %@ ve üstündeki sınıflara açık."
+          }
+        }
+      }
+    },
+    "apply.rule.gradesTo %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is open to %@ and below."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs %@ ve altındaki sınıflara açık."
           }
         }
       }
@@ -4003,6 +4853,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your application was sent"
+          }
+        }
+      }
+    },
+    "apply.sent.text %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ will review your application. You get a notification when it answers."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ başvurunuzu inceleyecek. Yanıt verdiğinde size bildirim gelir."
+          }
+        }
+      }
+    },
+    "apply.step.consent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onay"
+          }
+        }
+      }
+    },
+    "apply.step.health": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık"
+          }
+        }
+      }
+    },
+    "apply.step.person": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Participant"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kursiyer"
+          }
+        }
+      }
+    },
+    "apply.step.who": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who for"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kim için"
           }
         }
       }
@@ -4058,6 +4993,40 @@
         }
       }
     },
+    "apply.toApplications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to My applications"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurularım’a git"
+          }
+        }
+      }
+    },
+    "apply.tryout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course has a tryout: the provider may invite you to it first, and decides on acceptance after that."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kursta seçme var: kurum sizi önce seçmeye çağırabilir, kabul kararı ondan sonra verilir."
+          }
+        }
+      }
+    },
     "apply.warningsAck": {
       "extractionState": "manual",
       "localizations": {
@@ -4092,19 +5061,70 @@
         }
       }
     },
-    "apply.who": {
+    "apply.who.child.text": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Katılımcı"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Participant"
+            "value": "As a parent, for your child."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veli olarak çocuğunuz için."
+          }
+        }
+      }
+    },
+    "apply.who.other.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for someone you are entitled to act for."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca adına başvurma hakkınız olan biri için."
+          }
+        }
+      }
+    },
+    "apply.who.self.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The details come from your account."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgiler hesabınızdan gelir."
+          }
+        }
+      }
+    },
+    "apply.whoTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who is applying?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kim için başvuruyorsunuz?"
           }
         }
       }
@@ -4262,6 +5282,23 @@
         }
       }
     },
+    "apps.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have no applications yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz başvurunuz yok."
+          }
+        }
+      }
+    },
     "apps.filter.all": {
       "extractionState": "manual",
       "localizations": {
@@ -4292,6 +5329,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sonuç tarihi"
+          }
+        }
+      }
+    },
+    "apps.find": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a course"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs ara"
           }
         }
       }
@@ -4415,6 +5469,23 @@
         }
       }
     },
+    "apps.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süreç"
+          }
+        }
+      }
+    },
     "apps.invite": {
       "extractionState": "manual",
       "localizations": {
@@ -4496,6 +5567,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ad soyad"
+          }
+        }
+      }
+    },
+    "apps.noMatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No application found."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuru bulunamadı."
           }
         }
       }
@@ -4836,6 +5924,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seçme"
+          }
+        }
+      }
+    },
+    "apps.tryoutLine %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryout: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçme: %@"
           }
         }
       }
@@ -5214,6 +6319,23 @@
         }
       }
     },
+    "auth.resendIn %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait %lld s to send again"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar göndermek için %lld sn bekleyin"
+          }
+        }
+      }
+    },
     "billing.MONTHLY": {
       "extractionState": "manual",
       "localizations": {
@@ -5295,6 +6417,159 @@
           "stringUnit": {
             "state": "translated",
             "value": "yıllık"
+          }
+        }
+      }
+    },
+    "chat.step.ACCEPTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application was accepted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz kabul edildi"
+          }
+        }
+      }
+    },
+    "chat.step.COURSE_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The course was removed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs kaldırıldı"
+          }
+        }
+      }
+    },
+    "chat.step.IN_REVIEW": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application is being reviewed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz incelemeye alındı"
+          }
+        }
+      }
+    },
+    "chat.step.LEFT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You left the course"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurstan ayrıldınız"
+          }
+        }
+      }
+    },
+    "chat.step.REJECTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application was not accepted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz kabul edilmedi"
+          }
+        }
+      }
+    },
+    "chat.step.REMOVED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You were removed from the course"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurstan çıkarıldınız"
+          }
+        }
+      }
+    },
+    "chat.step.SUBMITTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application was sent"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz gönderildi"
+          }
+        }
+      }
+    },
+    "chat.step.TRYOUT_PENDING": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You were invited to a tryout"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçmeye çağrıldınız"
+          }
+        }
+      }
+    },
+    "chat.step.WITHDRAWN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You withdrew your application"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuzu geri çektiniz"
           }
         }
       }
@@ -6349,6 +7624,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Durum"
+          }
+        }
+      }
+    },
+    "day.today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün"
+          }
+        }
+      }
+    },
+    "day.yesterday": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dün"
           }
         }
       }
@@ -7872,7 +9181,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çevrim içi"
+            "value": "Online"
           }
         },
         "en": {
@@ -8501,13 +9810,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ada göre (A–Z)"
+            "value": "Ad: A–Z"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name (A–Z)"
+            "value": "Name: A–Z"
           }
         }
       }
@@ -8518,13 +9827,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ada göre (Z–A)"
+            "value": "Ad: Z–A"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name (Z–A)"
+            "value": "Name: Z–A"
           }
         }
       }
@@ -8569,13 +9878,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En ucuz"
+            "value": "Ücret: artan"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lowest price"
+            "value": "Price: low to high"
           }
         }
       }
@@ -8586,13 +9895,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En pahalı"
+            "value": "Ücret: azalan"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Highest price"
+            "value": "Price: high to low"
           }
         }
       }
@@ -8637,13 +9946,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Katılım kodu"
+            "value": "Kodla katıldı"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Join code"
+            "value": "Joined with a code"
           }
         }
       }
@@ -8654,13 +9963,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elle eklendi"
+            "value": "Kurum tarafından eklendi"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Added by hand"
+            "value": "Added by the provider"
           }
         }
       }
@@ -10184,7 +11493,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başvuru alanlar"
+            "value": "Başvuru alıyor"
           }
         },
         "en": {
@@ -10212,6 +11521,23 @@
         }
       }
     },
+    "filter.ageGrade": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Age or grade"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaş ya da sınıf"
+          }
+        }
+      }
+    },
     "filter.apply": {
       "extractionState": "manual",
       "localizations": {
@@ -10225,6 +11551,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apply"
+          }
+        }
+      }
+    },
+    "filter.approach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approach"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaklaşım"
+          }
+        }
+      }
+    },
+    "filter.branch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branş"
+          }
+        }
+      }
+    },
+    "filter.branchSearch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search branches"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branş ara"
+          }
+        }
+      }
+    },
+    "filter.branches %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld selected"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld branş"
           }
         }
       }
@@ -10263,6 +11657,40 @@
         }
       }
     },
+    "filter.dateFrom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earliest date"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En erken tarih"
+          }
+        }
+      }
+    },
+    "filter.dateTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest date"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En geç tarih"
+          }
+        }
+      }
+    },
     "filter.days": {
       "extractionState": "manual",
       "localizations": {
@@ -10276,6 +11704,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Days"
+          }
+        }
+      }
+    },
+    "filter.delivery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In person or online"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüz yüze ya da online"
+          }
+        }
+      }
+    },
+    "filter.disabilityTypes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disability types supported"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desteklenen engel türleri"
           }
         }
       }
@@ -10310,6 +11772,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "District"
+          }
+        }
+      }
+    },
+    "filter.endBefore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest end"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En geç bitiş"
+          }
+        }
+      }
+    },
+    "filter.equipment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekipman"
+          }
+        }
+      }
+    },
+    "filter.features": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venue accessibility"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mekân erişilebilirliği"
           }
         }
       }
@@ -10399,36 +11912,87 @@
         }
       }
     },
-    "filter.maxPrice": {
+    "filter.hours": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En yüksek ücret"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Max price"
+            "value": "Lesson hours per week"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftada ders saati"
           }
         }
       }
     },
-    "filter.minPrice": {
+    "filter.lesson": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En düşük ücret"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Min price"
+            "value": "Lesson type"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ders türü"
+          }
+        }
+      }
+    },
+    "filter.max": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At most"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En çok"
+          }
+        }
+      }
+    },
+    "filter.min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En az"
+          }
+        }
+      }
+    },
+    "filter.monthlyPrice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly price"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık ücret"
           }
         }
       }
@@ -10439,13 +12003,30 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diğer"
+            "value": "Daha fazla filtre"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "More"
+            "value": "More filters"
+          }
+        }
+      }
+    },
+    "filter.neighborhood": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neighbourhood"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mahalle"
           }
         }
       }
@@ -10467,36 +12048,36 @@
         }
       }
     },
-    "filter.online": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Çevrim içi kursları da göster"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Include online courses"
-          }
-        }
-      }
-    },
     "filter.openToDisabilities": {
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engelli katılımcılara açık"
+            "value": "Engelli bireylere açık kurslar"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open to disabled participants"
+            "value": "Open to people with disabilities"
+          }
+        }
+      }
+    },
+    "filter.paid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretli"
           }
         }
       }
@@ -10507,13 +12088,81 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para spor"
+            "value": "Para spor (uyarlanmış spor)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para sport"
+            "value": "Para sport (adapted sport)"
+          }
+        }
+      }
+    },
+    "filter.participants": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who can join"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kimler katılabilir"
+          }
+        }
+      }
+    },
+    "filter.participants.female": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Women and girls"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kadınlar"
+          }
+        }
+      }
+    },
+    "filter.participants.male": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Men and boys"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkekler"
+          }
+        }
+      }
+    },
+    "filter.period": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dönem"
           }
         }
       }
@@ -10535,19 +12184,138 @@
         }
       }
     },
+    "filter.providerType": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider type"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum türü"
+          }
+        }
+      }
+    },
+    "filter.sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lessons per week"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftada ders sayısı"
+          }
+        }
+      }
+    },
     "filter.sort": {
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sıralama"
+            "value": "Sırala"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Sort"
+          }
+        }
+      }
+    },
+    "filter.sports": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sports courses"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spor kursları"
+          }
+        }
+      }
+    },
+    "filter.startAfter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earliest start"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En erken başlangıç"
+          }
+        }
+      }
+    },
+    "filter.tryout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryout"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçme (deneme)"
+          }
+        }
+      }
+    },
+    "filter.tryout.no": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tryout"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçme gerekmez"
+          }
+        }
+      }
+    },
+    "filter.tryout.yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryout required"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçme gerekir"
           }
         }
       }
@@ -10569,19 +12337,53 @@
         }
       }
     },
+    "filter.typeBranch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course type and branch"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs türü ve branş"
+          }
+        }
+      }
+    },
     "filter.wheelchair": {
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tekerlekli sandalyeye uygun"
+            "value": "Tekerlekli sandalye ile girilebilir"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wheelchair accessible"
+            "value": "Wheelchair accessible entrance"
+          }
+        }
+      }
+    },
+    "filter.when": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days and time"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günler ve saat"
           }
         }
       }
@@ -10592,30 +12394,659 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nerede"
+            "value": "Konum"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Where"
+            "value": "Place"
           }
         }
       }
     },
-    "filter.who": {
+    "finder.age.child": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kim için"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For whom"
+            "value": "How old is your child?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çocuğunuz kaç yaşında?"
+          }
+        }
+      }
+    },
+    "finder.age.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please enter an age from 18 to 99."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lütfen 18 ile 99 arasında bir yaş yazın."
+          }
+        }
+      }
+    },
+    "finder.age.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Age"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaş"
+          }
+        }
+      }
+    },
+    "finder.age.self": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How old are you?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaç yaşındasınız?"
+          }
+        }
+      }
+    },
+    "finder.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri"
+          }
+        }
+      }
+    },
+    "finder.branch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which branch?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi branş?"
+          }
+        }
+      }
+    },
+    "finder.branch.any": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hepsi"
+          }
+        }
+      }
+    },
+    "finder.budget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much can you spend a month?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık ne kadar ayırabilirsiniz?"
+          }
+        }
+      }
+    },
+    "finder.budget.trial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a free trial lesson"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz deneme dersi olsun"
+          }
+        }
+      }
+    },
+    "finder.budget.upTo %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En çok %@"
+          }
+        }
+      }
+    },
+    "finder.card.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başla"
+          }
+        }
+      }
+    },
+    "finder.card.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer a few short questions and we will find courses that suit you."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birkaç kısa soruyu cevaplayın, size uyan kursları biz bulalım."
+          }
+        }
+      }
+    },
+    "finder.card.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sure what to look for?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne arayacağınızı bilmiyor musunuz?"
+          }
+        }
+      }
+    },
+    "finder.days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which days suit you?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi günler size uyar?"
+          }
+        }
+      }
+    },
+    "finder.days.week": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekdays"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta içi"
+          }
+        }
+      }
+    },
+    "finder.days.weekend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekend"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta sonu"
+          }
+        }
+      }
+    },
+    "finder.drop.age": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the age"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaşı kaldır"
+          }
+        }
+      }
+    },
+    "finder.drop.branch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the branches"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalları kaldır"
+          }
+        }
+      }
+    },
+    "finder.drop.budget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the budget"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütçeyi kaldır"
+          }
+        }
+      }
+    },
+    "finder.drop.days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the days"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günleri kaldır"
+          }
+        }
+      }
+    },
+    "finder.drop.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the lesson type"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ders türünü kaldır"
+          }
+        }
+      }
+    },
+    "finder.drop.place": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the place"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeri kaldır"
+          }
+        }
+      }
+    },
+    "finder.drop.trial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the free trial"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneme dersini kaldır"
+          }
+        }
+      }
+    },
+    "finder.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We found no course for these answers."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cevaplarla kurs bulamadık."
+          }
+        }
+      }
+    },
+    "finder.empty.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To widen the search, you can remove one:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aramayı genişletmek için birini kaldırabilirsiniz:"
+          }
+        }
+      }
+    },
+    "finder.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What kind of lessons do you want?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl bir ders istersiniz?"
+          }
+        }
+      }
+    },
+    "finder.found %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courses found: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kurs bulundu"
+          }
+        }
+      }
+    },
+    "finder.interest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What kind of course are you after?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi alanda kurs arıyorsunuz?"
+          }
+        }
+      }
+    },
+    "finder.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show more"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha fazla"
+          }
+        }
+      }
+    },
+    "finder.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
+          }
+        }
+      }
+    },
+    "finder.place": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where should the course be?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kursu nerede arıyorsunuz?"
+          }
+        }
+      }
+    },
+    "finder.progress %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question %1$lld of %2$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soru %1$lld, toplam %2$lld"
+          }
+        }
+      }
+    },
+    "finder.restart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start over"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baştan başla"
+          }
+        }
+      }
+    },
+    "finder.seeAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all results"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm sonuçları gör"
+          }
+        }
+      }
+    },
+    "finder.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a course"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs bul"
+          }
+        }
+      }
+    },
+    "finder.who": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who is the course for?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kursu kim için arıyorsunuz?"
+          }
+        }
+      }
+    },
+    "finder.who.child": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For my child"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çocuğum için"
+          }
+        }
+      }
+    },
+    "finder.who.self": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For me"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendim için"
           }
         }
       }
@@ -11521,6 +13952,40 @@
         }
       }
     },
+    "grade.university": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "University"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üniversite"
+          }
+        }
+      }
+    },
+    "grade.year %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grade %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld. sınıf"
+          }
+        }
+      }
+    },
     "guardian.FATHER": {
       "extractionState": "manual",
       "localizations": {
@@ -12048,6 +14513,23 @@
         }
       }
     },
+    "join.changeCode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the code"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodu değiştir"
+          }
+        }
+      }
+    },
     "join.code": {
       "extractionState": "manual",
       "localizations": {
@@ -12061,6 +14543,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Join code"
+          }
+        }
+      }
+    },
+    "join.code.applied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have an application for this person on this course. See My applications."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kişi için bu kursa zaten bir başvurunuz var. Başvurularım sayfasından bakın."
+          }
+        }
+      }
+    },
+    "join.code.duplicate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have a request waiting for this person on this course."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kişi için bu kursa zaten onay bekleyen bir katılım isteğiniz var."
+          }
+        }
+      }
+    },
+    "join.code.enrolled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This person is already enrolled on this course."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kişi bu kursa zaten kayıtlı."
+          }
+        }
+      }
+    },
+    "join.code.limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can send at most 20 requests a day. Try again tomorrow."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün en çok 20 katılım isteği gönderebilirsiniz. Yarın tekrar deneyin."
+          }
+        }
+      }
+    },
+    "join.code.notFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This code is not valid. Check it, or ask the provider for a new one."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kod geçerli değil. Kodu kontrol edin ya da kurumdan yenisini isteyin."
+          }
+        }
+      }
+    },
+    "join.codeShape": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An invite code has 8 letters or digits. Check the code."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davet kodu 8 harf ya da rakamdan oluşur. Kodu kontrol edin."
           }
         }
       }
@@ -12150,19 +14734,19 @@
         }
       }
     },
-    "join.lookup": {
+    "join.inviteCode": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kursu bul"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Find course"
+            "value": "Join code"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davet kodu"
           }
         }
       }
@@ -12462,7 +15046,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kodla katıl"
+            "value": "Davet kodu ile katıl"
           }
         },
         "en": {
@@ -13238,6 +15822,23 @@
         }
       }
     },
+    "map.cluster.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zooms in to this area"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bölgeye yaklaşır"
+          }
+        }
+      }
+    },
     "map.courses": {
       "extractionState": "manual",
       "localizations": {
@@ -13251,6 +15852,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Courses here"
+          }
+        }
+      }
+    },
+    "map.metres %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m"
+          }
+        }
+      }
+    },
+    "map.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Maps"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haritalar’da aç"
           }
         }
       }
@@ -13612,6 +16247,23 @@
         }
       }
     },
+    "messages.blockedByMe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You blocked this conversation."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu konuşmayı engellediniz."
+          }
+        }
+      }
+    },
     "messages.cannotSend": {
       "extractionState": "manual",
       "localizations": {
@@ -13625,6 +16277,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "You can't send messages here"
+          }
+        }
+      }
+    },
+    "messages.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have no messages yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz mesajınız yok."
           }
         }
       }
@@ -13676,6 +16345,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld okunmamış"
+          }
+        }
+      }
+    },
+    "messages.you %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz: %@"
+          }
+        }
+      }
+    },
+    "myCourses.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are not accepted to any course yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz kabul edildiğiniz bir kurs yok."
+          }
+        }
+      }
+    },
+    "myCourses.provider": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum"
+          }
+        }
+      }
+    },
+    "myCourses.student": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrenci"
           }
         }
       }
@@ -13799,6 +16536,159 @@
         }
       }
     },
+    "notif.app.ACCEPTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application was accepted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz kabul edildi"
+          }
+        }
+      }
+    },
+    "notif.app.COURSE_UNAVAILABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A course you applied to is no longer available"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurduğunuz kurs artık yayında değil"
+          }
+        }
+      }
+    },
+    "notif.app.IN_REVIEW": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application is being reviewed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz inceleniyor"
+          }
+        }
+      }
+    },
+    "notif.app.LEFT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You left the course"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurstan ayrıldınız"
+          }
+        }
+      }
+    },
+    "notif.app.REJECTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application was not accepted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz kabul edilmedi"
+          }
+        }
+      }
+    },
+    "notif.app.REMOVED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You were removed from the course"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurstan çıkarıldınız"
+          }
+        }
+      }
+    },
+    "notif.app.SUBMITTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application was received"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz alındı"
+          }
+        }
+      }
+    },
+    "notif.app.TRYOUT_PENDING": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application is waiting for a tryout"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz için seçme bekleniyor"
+          }
+        }
+      }
+    },
+    "notif.app.WITHDRAWN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your application was withdrawn"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunuz geri çekildi"
+          }
+        }
+      }
+    },
     "notif.badge %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -13812,6 +16702,159 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld unread"
+          }
+        }
+      }
+    },
+    "notif.dues.first %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ fee payment dates: %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ aidat ödeme tarihi: %2$@"
+          }
+        }
+      }
+    },
+    "notif.dues.last %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today is the last day to pay this month’s fee for %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ için bu ayın aidatının son ödeme günü bugün."
+          }
+        }
+      }
+    },
+    "notif.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have no notifications yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz bildiriminiz yok."
+          }
+        }
+      }
+    },
+    "notif.emptyUnread": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have no unread notifications."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okunmamış bildiriminiz yok."
+          }
+        }
+      }
+    },
+    "notif.join.ACCEPTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your join request was accepted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteğiniz kabul edildi"
+          }
+        }
+      }
+    },
+    "notif.join.EXPIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your join request expired"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteğinizin süresi doldu"
+          }
+        }
+      }
+    },
+    "notif.join.PENDING": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your join request was received"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteğiniz alındı"
+          }
+        }
+      }
+    },
+    "notif.join.REJECTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your join request was not accepted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteğiniz kabul edilmedi"
+          }
+        }
+      }
+    },
+    "notif.join.WITHDRAWN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your join request was withdrawn"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteğiniz geri çekildi"
           }
         }
       }
@@ -13833,6 +16876,23 @@
         }
       }
     },
+    "notif.show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Göster"
+          }
+        }
+      }
+    },
     "notif.unread": {
       "extractionState": "manual",
       "localizations": {
@@ -13850,19 +16910,19 @@
         }
       }
     },
-    "notif.unreadOnly": {
+    "notif.unreadShort": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yalnızca okunmamışlar"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unread only"
+            "value": "Unread"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okunmamış"
           }
         }
       }
@@ -13897,6 +16957,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlantı kurulamadı"
+          }
+        }
+      }
+    },
+    "ownList.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search courses, providers or students"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs, kurum veya öğrenci ara"
           }
         }
       }
@@ -14377,6 +17454,159 @@
         }
       }
     },
+    "place.anyCity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All of Turkey"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm Türkiye"
+          }
+        }
+      }
+    },
+    "place.anyDistrict": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All districts"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm ilçeler"
+          }
+        }
+      }
+    },
+    "place.anyNeighborhood": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All neighbourhoods"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm mahalleler"
+          }
+        }
+      }
+    },
+    "place.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location permission was not given. You can choose the city and district yourself."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konum izni verilmedi. İl ve ilçeyi kendiniz seçebilirsiniz."
+          }
+        }
+      }
+    },
+    "place.distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesafe"
+          }
+        }
+      }
+    },
+    "place.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your location could not be found. You can choose the city and district yourself."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konumunuz alınamadı. İl ve ilçeyi kendiniz seçebilirsiniz."
+          }
+        }
+      }
+    },
+    "place.locating": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting your location…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konumunuz alınıyor…"
+          }
+        }
+      }
+    },
+    "place.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove location"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konumu kaldır"
+          }
+        }
+      }
+    },
+    "place.useMine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my location"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konumumu kullan"
+          }
+        }
+      }
+    },
     "placeholder.message": {
       "extractionState": "manual",
       "localizations": {
@@ -14468,7 +17698,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved"
+            "value": "Saved courses"
           }
         },
         "tr": {
@@ -14700,6 +17930,23 @@
         }
       }
     },
+    "provider.otherLink": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other link"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer bağlantı"
+          }
+        }
+      }
+    },
     "provider.phone": {
       "extractionState": "manual",
       "localizations": {
@@ -14713,6 +17960,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phone"
+          }
+        }
+      }
+    },
+    "provider.serviceAreas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service areas"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hizmet bölgeleri"
           }
         }
       }
@@ -15193,6 +18457,74 @@
         }
       }
     },
+    "saved.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have not saved a course yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz kaydettiğiniz bir kurs yok."
+          }
+        }
+      }
+    },
+    "search.clearAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the whole search"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm aramayı temizle"
+          }
+        }
+      }
+    },
+    "search.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No courses found."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs bulunamadı."
+          }
+        }
+      }
+    },
+    "search.filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrele"
+          }
+        }
+      }
+    },
     "search.filters": {
       "extractionState": "manual",
       "localizations": {
@@ -15278,19 +18610,19 @@
         }
       }
     },
-    "search.providers": {
+    "search.sort": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurumlar"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Providers"
+            "value": "Sort"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sırala"
           }
         }
       }
@@ -16060,6 +19392,57 @@
         }
       }
     },
+    "sort.courseAsc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course: A–Z"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs: A–Z"
+          }
+        }
+      }
+    },
+    "sort.courseDesc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course: Z–A"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs: Z–A"
+          }
+        }
+      }
+    },
+    "space.absent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Absent"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılmadı"
+          }
+        }
+      }
+    },
     "space.announcement": {
       "extractionState": "manual",
       "localizations": {
@@ -16094,6 +19477,57 @@
         }
       }
     },
+    "space.attendance.counts %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attended %1$lld, absent %2$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katıldı %1$lld, katılmadı %2$lld"
+          }
+        }
+      }
+    },
+    "space.attendance.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No attendance has been taken yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz yoklama alınmadı."
+          }
+        }
+      }
+    },
+    "space.attendance.rate %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendance %lld%%"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım %%%lld"
+          }
+        }
+      }
+    },
     "space.body": {
       "extractionState": "manual",
       "localizations": {
@@ -16107,6 +19541,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Text"
+          }
+        }
+      }
+    },
+    "space.closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You cannot see this course space"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kursun alanını göremezsiniz"
+          }
+        }
+      }
+    },
+    "space.closed.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The space is closed to you if you were not accepted to the course or you have left it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kursa kabul edilmediyseniz ya da kurstan ayrıldıysanız alan size kapalıdır."
           }
         }
       }
@@ -16141,6 +19609,193 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete?"
+          }
+        }
+      }
+    },
+    "space.dues.by %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due by %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son gün %@"
+          }
+        }
+      }
+    },
+    "space.dues.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course is free."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs ücretsiz."
+          }
+        }
+      }
+    },
+    "space.dues.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past payments"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmiş ödemeler"
+          }
+        }
+      }
+    },
+    "space.dues.noHistory": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments recorded yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz ödeme kaydı yok."
+          }
+        }
+      }
+    },
+    "space.dues.noPrice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The provider has not entered a fee yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum henüz bir ücret girmedi."
+          }
+        }
+      }
+    },
+    "space.dues.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No unpaid dues"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödenmemiş aidat yok"
+          }
+        }
+      }
+    },
+    "space.dues.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The provider records payments; Kursbul does not take payments."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödemeleri kurum kaydeder; Kursbul ödeme almaz."
+          }
+        }
+      }
+    },
+    "space.dues.paidOn %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödendi %@"
+          }
+        }
+      }
+    },
+    "space.dues.period": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment period"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme dönemi"
+          }
+        }
+      }
+    },
+    "space.dues.toPay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To pay"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödenecekler"
+          }
+        }
+      }
+    },
+    "space.dues.window %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid between day %1$lld and day %2$lld of each month."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her ayın %1$lld–%2$lld. günleri arasında ödenir."
           }
         }
       }
@@ -16213,6 +19868,57 @@
         }
       }
     },
+    "space.leaveContact": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To leave this course, contact the provider."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurstan ayrılmak için kurumla iletişime geçin."
+          }
+        }
+      }
+    },
+    "space.leaveWho": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who is leaving?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kim ayrılıyor?"
+          }
+        }
+      }
+    },
+    "space.lesson": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesson"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ders"
+          }
+        }
+      }
+    },
     "space.link": {
       "extractionState": "manual",
       "localizations": {
@@ -16247,6 +19953,108 @@
         }
       }
     },
+    "space.noAnnouncements": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No announcements yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz duyuru yok."
+          }
+        }
+      }
+    },
+    "space.noLessons": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lessons"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ders yok"
+          }
+        }
+      }
+    },
+    "space.noPast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No past events."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmiş etkinlik yok."
+          }
+        }
+      }
+    },
+    "space.noSchedule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The provider has not added a lesson schedule yet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum henüz ders programı eklemedi."
+          }
+        }
+      }
+    },
+    "space.noStudent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The provider has not added you as a student yet, so attendance and dues cannot be shown."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum sizi henüz öğrenci olarak eklemedi; bu yüzden yoklama ve aidat gösterilemiyor."
+          }
+        }
+      }
+    },
+    "space.noUpcoming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No upcoming events."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaklaşan etkinlik yok."
+          }
+        }
+      }
+    },
     "space.past": {
       "extractionState": "manual",
       "localizations": {
@@ -16260,6 +20068,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Past events"
+          }
+        }
+      }
+    },
+    "space.pastShort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmiş"
           }
         }
       }
@@ -16294,6 +20119,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Place"
+          }
+        }
+      }
+    },
+    "space.present": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attended"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katıldı"
+          }
+        }
+      }
+    },
+    "space.program": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Program"
           }
         }
       }
@@ -16362,6 +20221,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Title"
+          }
+        }
+      }
+    },
+    "space.title.page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course space"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs alanı"
+          }
+        }
+      }
+    },
+    "space.upcoming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upcoming"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaklaşan"
+          }
+        }
+      }
+    },
+    "space.week.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hafta"
+          }
+        }
+      }
+    },
+    "space.week.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next week"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki hafta"
+          }
+        }
+      }
+    },
+    "space.week.previous": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous week"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki hafta"
+          }
+        }
+      }
+    },
+    "space.when": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaman"
           }
         }
       }
@@ -16695,13 +20656,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Course deleted"
+            "value": "Course removed"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurs silindi"
+            "value": "Kurs kaldırıldı"
           }
         }
       }
@@ -16718,7 +20679,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İncelemede"
+            "value": "İnceleniyor"
           }
         }
       }
@@ -16746,13 +20707,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rejected"
+            "value": "Not accepted"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reddedildi"
+            "value": "Kabul edilmedi"
           }
         }
       }
@@ -16763,13 +20724,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Removed"
+            "value": "Removed from the course"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çıkarıldı"
+            "value": "Kurstan çıkarıldı"
           }
         }
       }
@@ -16786,7 +20747,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başvuruldu"
+            "value": "Gönderildi"
           }
         }
       }
@@ -16797,13 +20758,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for tryout result"
+            "value": "Tryout pending"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçme sonucu bekleniyor"
+            "value": "Seçme bekleniyor"
           }
         }
       }
@@ -18266,6 +22227,346 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mesajlaşma"
+          }
+        }
+      }
+    },
+    "transit.credit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© OpenStreetMap contributors"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© OpenStreetMap contributors"
+          }
+        }
+      }
+    },
+    "course.extraEquipment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekipman"
+          }
+        }
+      }
+    },
+    "course.extraEquipment.needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra equipment is needed."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekstra ekipman gerekir."
+          }
+        }
+      }
+    },
+    "course.extraEquipment.provided": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provided by the course"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs sağlar"
+          }
+        }
+      }
+    },
+    "course.extraEquipment.buy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Participants buy it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılımcı satın alır"
+          }
+        }
+      }
+    },
+    "course.extraEquipment.rent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Participants can rent it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılımcı kiralayabilir"
+          }
+        }
+      }
+    },
+    "course.extraEquipment.what": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which equipment"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi ekipman"
+          }
+        }
+      }
+    },
+    "course.extraEquipment.cost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approximate cost"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaklaşık maliyet"
+          }
+        }
+      }
+    },
+    "course.access.approach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approach"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaklaşım"
+          }
+        }
+      }
+    },
+    "course.access.types": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disability types supported"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desteklenen engel türleri"
+          }
+        }
+      }
+    },
+    "course.access.adaptations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaptations and equipment"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uyarlamalar ve ekipman"
+          }
+        }
+      }
+    },
+    "course.access.companionYes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A companion can join the lessons"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refakatçi derslere katılabilir"
+          }
+        }
+      }
+    },
+    "course.access.companionNo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A companion cannot join the lessons"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refakatçi derslere katılamaz"
+          }
+        }
+      }
+    },
+    "course.access.yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Var"
+          }
+        }
+      }
+    },
+    "course.access.no": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yok"
+          }
+        }
+      }
+    },
+    "course.access.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other measures"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer önlemler"
+          }
+        }
+      }
+    },
+    "course.healthReport": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A health report is needed. Please contact the provider."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık raporu gerekir. Kurum ile iletişime geçiniz."
+          }
+        }
+      }
+    },
+    "course.venuePhotos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos of the venue"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mekân fotoğrafları"
+          }
+        }
+      }
+    },
+    "course.otherFees": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other fees"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer ücretler"
+          }
+        }
+      }
+    },
+    "course.instructorCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number of instructors"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eğitmen sayısı"
           }
         }
       }

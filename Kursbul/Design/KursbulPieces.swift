@@ -62,32 +62,57 @@ struct LogoSquare: View {
 /// The one main action of a page, over its whole width. While `isBusy` it shows a spinner and cannot be pressed.
 struct FilledButton: View {
     let title: LocalizedStringKey
+    let symbol: String?
     let isBusy: Bool
+    let look: Look
     let action: () -> Void
 
-    init(_ title: LocalizedStringKey, isBusy: Bool = false, action: @escaping () -> Void) {
+    /// Green is "Mesaj gönder", as on the web.
+    enum Look { case blue, green }
+
+    init(_ title: LocalizedStringKey, symbol: String? = nil, isBusy: Bool = false, look: Look = .blue, action: @escaping () -> Void) {
         self.title = title
+        self.symbol = symbol
         self.isBusy = isBusy
+        self.look = look
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
             Group {
-                if isBusy { ProgressView() } else { Text(title).font(KursbulFont.button) }
+                if isBusy {
+                    ProgressView()
+                } else {
+                    HStack(spacing: KursbulSpacing.s2) {
+                        if let symbol { Image(systemName: symbol).accessibilityHidden(true) }
+                        Text(title)
+                    }
+                    .font(KursbulFont.button)
+                }
             }
+            .foregroundStyle(look == .green ? KursbulColor.onType : KursbulColor.onPrimary)
             .frame(maxWidth: .infinity, minHeight: KursbulSpacing.s6)
         }
-        .filledStyle()
+        .filledStyle(look == .green ? CourseType.sports.color : KursbulColor.action)
         .disabled(isBusy)
     }
 }
 
+/// "Mesaj gönder": green, with the paper plane of the web and Android.
+struct MessageButton: View {
+    var title: LocalizedStringKey = "course.message"
+    var isBusy = false
+    let action: () -> Void
+
+    var body: some View { FilledButton(title, symbol: "paperplane", isBusy: isBusy, look: .green, action: action) }
+}
+
 extension View {
-    func filledStyle() -> some View {
+    func filledStyle(_ fill: Color = KursbulColor.action) -> some View {
         buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(KursbulColor.action)
+            .tint(fill)
             .padding(.vertical, KursbulSpacing.s1)
             // A line right under a filled button would start at its text.
             .listRowSeparator(.hidden)

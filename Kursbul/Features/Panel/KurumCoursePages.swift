@@ -953,7 +953,9 @@ struct KurumDuesPage: View {
             }
             KursbulSection("dues.status") {
                 IndexedPagedRows(fetch: { page in
-                    try await api.send(DuesProviderEndpoints.status(providerId: p, overdueOnly: overdue, page: page, size: 30))
+                    let answer = try await api.send(DuesProviderEndpoints.status(providerId: p, overdueOnly: overdue, page: page, size: 30))
+                    return PagedResponse(items: answer.items ?? [], page: answer.page, size: answer.size,
+                                         totalElements: answer.totalElements, totalPages: answer.totalPages)
                 }) { row in
                     TitledRow(fullName(row.firstName, row.lastName), row.courseName,
                               row.paidUntil.map { String(localized: "dues.paidUntil \(dayText($0))") }) {

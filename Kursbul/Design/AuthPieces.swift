@@ -11,7 +11,7 @@ struct AuthPage<Card: View, Footer: View>: View {
     @ViewBuilder let footer: Footer
 
     /// How far the card rises over the navy head.
-    private let overlap = KursbulSpacing.s6
+    private let overlap = KursbulSpacing.overlap
 
     var body: some View {
         GeometryReader { geometry in
@@ -47,6 +47,7 @@ struct AuthPage<Card: View, Footer: View>: View {
         .padding(.horizontal, KursbulSpacing.s5)
         .padding(.top, isStart ? KursbulSpacing.s4 : KursbulSpacing.s2)
         .padding(.bottom, overlap + KursbulSpacing.s5)
+        .overlay(alignment: .bottom) { TypeStripe() }
         // Goes on far above, so pulling the page down shows no gap under the navigation bar.
         .background(KursbulColor.band.padding(.top, -1000))
     }
@@ -86,7 +87,8 @@ struct FieldProblem: View {
 
     var body: some View {
         if let text {
-            Text(text)
+            // As plain text: an example address in a message must not turn into a link.
+            Text(verbatim: String(localized: text))
                 .font(KursbulFont.small)
                 .foregroundStyle(KursbulColor.error)
                 .padding(.horizontal, KursbulSpacing.s4)

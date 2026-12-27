@@ -168,6 +168,20 @@ public enum AccountCourseSpaceEndpoints {
     }
 }
 
+public enum AccountCourseSpaceDataEndpoints {
+    /// `GET /api/v1/accounts/{accountId}/courses/{courseId}/attendance` (AccountCourseSpaceDataController.attendance)
+    public static func attendance(accountId: UUID, courseId: UUID, size: Int? = nil) -> Endpoint<MemberAttendanceResponse> {
+        var query: [QueryItem] = []
+        if let value = size { query.append(QueryItem("size", String(value))) }
+        return Endpoint(.get, ["accounts", accountId.pathSegment, "courses", courseId.pathSegment, "attendance"], query: query)
+    }
+
+    /// `GET /api/v1/accounts/{accountId}/courses/{courseId}/dues` (AccountCourseSpaceDataController.dues)
+    public static func dues(accountId: UUID, courseId: UUID) -> Endpoint<MemberDuesResponse> {
+        Endpoint(.get, ["accounts", accountId.pathSegment, "courses", courseId.pathSegment, "dues"])
+    }
+}
+
 public enum AccountReportEndpoints {
     /// `POST /api/v1/accounts/{accountId}/reports` (AccountReportController.create)
     public static func create(accountId: UUID, _ body: CreateReportRequest) -> Endpoint<ReportResponse> {
@@ -312,12 +326,31 @@ public enum CourseImageEndpoints {
     }
 }
 
+public enum DeviceEndpoints {
+    /// `POST /api/v1/accounts/{accountId}/devices` (DeviceController.register)
+    public static func register(accountId: UUID, _ body: DeviceRequest) -> Endpoint<DeviceResponse> {
+        Endpoint(.post, ["accounts", accountId.pathSegment, "devices"], body: RequestBody(body))
+    }
+
+    /// `DELETE /api/v1/accounts/{accountId}/devices/{deviceId}` (DeviceController.remove)
+    public static func remove(accountId: UUID, deviceId: UUID) -> Endpoint<EmptyResponse> {
+        Endpoint(.delete, ["accounts", accountId.pathSegment, "devices", deviceId.pathSegment])
+    }
+}
+
 public enum DuesEndpoints {
     /// `GET /api/v1/providers/{providerId}/courses/{courseId}/dues` (DuesController.list)
     public static func list(providerId: UUID, courseId: UUID, period: LocalDate? = nil) -> Endpoint<DuesCourseResponse> {
         var query: [QueryItem] = []
         if let value = period { query.append(QueryItem("period", value.isoString)) }
         return Endpoint(.get, ["providers", providerId.pathSegment, "courses", courseId.pathSegment, "dues"], query: query)
+    }
+
+    /// `GET /api/v1/providers/{providerId}/courses/{courseId}/dues/students` (DuesController.students)
+    public static func students(providerId: UUID, courseId: UUID, period: LocalDate? = nil) -> Endpoint<DuesStudentsResponse> {
+        var query: [QueryItem] = []
+        if let value = period { query.append(QueryItem("period", value.isoString)) }
+        return Endpoint(.get, ["providers", providerId.pathSegment, "courses", courseId.pathSegment, "dues", "students"], query: query)
     }
 
     /// `POST /api/v1/providers/{providerId}/courses/{courseId}/dues` (DuesController.record)
@@ -381,13 +414,28 @@ public enum DuesProviderEndpoints {
     }
 
     /// `GET /api/v1/providers/{providerId}/dues/status` (DuesProviderController.status)
-    public static func status(providerId: UUID, courseId: UUID? = nil, overdueOnly: Bool? = nil, page: Int? = nil, size: Int? = nil) -> Endpoint<PagedResponse<DuesStatusResponse>> {
+    public static func status(providerId: UUID, courseId: UUID? = nil, q: String? = nil, overdueOnly: Bool? = nil, sort: DuesStatusSort? = nil, page: Int? = nil, size: Int? = nil) -> Endpoint<DuesStatusPageResponse> {
         var query: [QueryItem] = []
         if let value = courseId { query.append(QueryItem("courseId", value.pathSegment)) }
+        if let value = q { query.append(QueryItem("q", value)) }
         if let value = overdueOnly { query.append(QueryItem("overdueOnly", (value ? "true" : "false"))) }
+        if let value = sort { query.append(QueryItem("sort", value.rawValue)) }
         if let value = page { query.append(QueryItem("page", String(value))) }
         if let value = size { query.append(QueryItem("size", String(value))) }
         return Endpoint(.get, ["providers", providerId.pathSegment, "dues", "status"], query: query)
+    }
+
+    /// `GET /api/v1/providers/{providerId}/dues/records` (DuesProviderController.records)
+    public static func records(providerId: UUID, courseId: UUID? = nil, q: String? = nil, from: LocalDate? = nil, to: LocalDate? = nil, sort: DuesRecordSort? = nil, page: Int? = nil, size: Int? = nil) -> Endpoint<DuesRecordPageResponse> {
+        var query: [QueryItem] = []
+        if let value = courseId { query.append(QueryItem("courseId", value.pathSegment)) }
+        if let value = q { query.append(QueryItem("q", value)) }
+        if let value = from { query.append(QueryItem("from", value.isoString)) }
+        if let value = to { query.append(QueryItem("to", value.isoString)) }
+        if let value = sort { query.append(QueryItem("sort", value.rawValue)) }
+        if let value = page { query.append(QueryItem("page", String(value))) }
+        if let value = size { query.append(QueryItem("size", String(value))) }
+        return Endpoint(.get, ["providers", providerId.pathSegment, "dues", "records"], query: query)
     }
 
     /// `GET /api/v1/providers/{providerId}/dues/totals` (DuesProviderController.totals)
@@ -417,11 +465,29 @@ public enum DuesReminderEndpoints {
     }
 }
 
+public enum DuesWindowEndpoints {
+    /// `GET /api/v1/providers/{providerId}/courses/{courseId}/dues/payment-window` (DuesWindowController.get)
+    public static func get(providerId: UUID, courseId: UUID) -> Endpoint<DuesWindowResponse> {
+        Endpoint(.get, ["providers", providerId.pathSegment, "courses", courseId.pathSegment, "dues", "payment-window"])
+    }
+
+    /// `PUT /api/v1/providers/{providerId}/courses/{courseId}/dues/payment-window` (DuesWindowController.put)
+    public static func put(providerId: UUID, courseId: UUID, _ body: DuesWindowRequest) -> Endpoint<DuesWindowResponse> {
+        Endpoint(.put, ["providers", providerId.pathSegment, "courses", courseId.pathSegment, "dues", "payment-window"], body: RequestBody(body))
+    }
+
+    /// `DELETE /api/v1/providers/{providerId}/courses/{courseId}/dues/payment-window` (DuesWindowController.delete)
+    public static func delete(providerId: UUID, courseId: UUID) -> Endpoint<EmptyResponse> {
+        Endpoint(.delete, ["providers", providerId.pathSegment, "courses", courseId.pathSegment, "dues", "payment-window"])
+    }
+}
+
 public enum EquipmentEndpoints {
     /// `GET /api/v1/providers/{providerId}/equipment` (EquipmentController.list)
-    public static func list(providerId: UUID, q: String? = nil, page: Int? = nil, size: Int? = nil) -> Endpoint<PagedResponse<EquipmentItemResponse>> {
+    public static func list(providerId: UUID, q: String? = nil, sort: EquipmentListSort? = nil, page: Int? = nil, size: Int? = nil) -> Endpoint<PagedResponse<EquipmentItemResponse>> {
         var query: [QueryItem] = []
         if let value = q { query.append(QueryItem("q", value)) }
+        if let value = sort { query.append(QueryItem("sort", value.rawValue)) }
         if let value = page { query.append(QueryItem("page", String(value))) }
         if let value = size { query.append(QueryItem("size", String(value))) }
         return Endpoint(.get, ["providers", providerId.pathSegment, "equipment"], query: query)
@@ -522,6 +588,19 @@ public enum EquipmentLoanEndpoints {
         if let value = page { query.append(QueryItem("page", String(value))) }
         if let value = size { query.append(QueryItem("size", String(value))) }
         return Endpoint(.get, ["providers", providerId.pathSegment, "equipment", itemId.pathSegment, "loans"], query: query)
+    }
+
+    /// `GET /api/v1/providers/{providerId}/equipment/loans` (EquipmentLoanController.allLoans)
+    public static func allLoans(providerId: UUID, itemId: UUID? = nil, q: String? = nil, status: LoanStatusFilter? = nil, overdueOnly: Bool? = nil, sort: EquipmentLoanSort? = nil, page: Int? = nil, size: Int? = nil) -> Endpoint<PagedResponse<EquipmentLoanResponse>> {
+        var query: [QueryItem] = []
+        if let value = itemId { query.append(QueryItem("itemId", value.pathSegment)) }
+        if let value = q { query.append(QueryItem("q", value)) }
+        if let value = status { query.append(QueryItem("status", value.rawValue)) }
+        if let value = overdueOnly { query.append(QueryItem("overdueOnly", (value ? "true" : "false"))) }
+        if let value = sort { query.append(QueryItem("sort", value.rawValue)) }
+        if let value = page { query.append(QueryItem("page", String(value))) }
+        if let value = size { query.append(QueryItem("size", String(value))) }
+        return Endpoint(.get, ["providers", providerId.pathSegment, "equipment", "loans"], query: query)
     }
 
     /// `GET /api/v1/providers/{providerId}/equipment/overdue` (EquipmentLoanController.overdue)
@@ -845,6 +924,11 @@ public enum ProviderMembershipEndpoints {
     /// `POST /api/v1/providers/{providerId}/membership/apple` (ProviderMembershipController.attachApple)
     public static func attachApple(providerId: UUID, _ body: AppleAttachRequest) -> Endpoint<MembershipResponse> {
         Endpoint(.post, ["providers", providerId.pathSegment, "membership", "apple"], body: RequestBody(body))
+    }
+
+    /// `POST /api/v1/providers/{providerId}/membership/google` (ProviderMembershipController.attachGoogle)
+    public static func attachGoogle(providerId: UUID, _ body: GoogleAttachRequest) -> Endpoint<MembershipResponse> {
+        Endpoint(.post, ["providers", providerId.pathSegment, "membership", "google"], body: RequestBody(body))
     }
 }
 
