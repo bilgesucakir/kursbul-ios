@@ -96,6 +96,17 @@ struct PagedRows<Item: Decodable & Sendable & Identifiable, Row: View>: View {
     }
 }
 
+/// A list is read again when its query or its reload number changes.
+struct ListKey<Query: Hashable>: Hashable {
+    let query: Query
+    let reload: Int
+
+    init(_ query: Query, _ reload: Int) {
+        self.query = query
+        self.reload = reload
+    }
+}
+
 func shortDate(_ date: Date?) -> String {
     date?.formatted(date: .abbreviated, time: .omitted) ?? ""
 }
@@ -123,19 +134,6 @@ struct ValueRow: View {
             label.foregroundStyle(KursbulColor.muted)
         }
         .font(KursbulFont.body)
-    }
-}
-
-/// A count that may be hidden (fewer than 5 people, doc 10).
-struct PrivateCountText: View {
-    let count: PrivateCount
-
-    var body: some View {
-        if let value = count.count, !count.suppressed {
-            Text(value.formatted())
-        } else {
-            Text("stats.suppressed").foregroundStyle(KursbulColor.muted)
-        }
     }
 }
 

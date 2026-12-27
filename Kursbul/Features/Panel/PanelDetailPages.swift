@@ -150,7 +150,7 @@ struct CourseDetailPage: View {
             }
         }
 
-        CourseToolsSection(provider: provider, courseId: course.id)
+        CourseToolsSection(provider: provider, course: course)
 
         if let text = course.description, !text.isEmpty { KursbulSection("course.about") { Text(text) } }
 
@@ -229,34 +229,12 @@ struct CourseDetailPage: View {
     private func priceText(_ amount: Double, _ currency: String?, _ period: String?) -> String {
         let money = shortMoney(amount, currency)
         guard let period else { return money }
-        return "\(money) · \(localizedValue("billing." + period))"
+        return "\(money), \(localizedValue("billing." + period))"
     }
 
     private func weekdayKey(_ day: Int) -> LocalizedStringKey {
         let names = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
         return LocalizedStringKey("weekday." + names[min(max(day, 1), 7) - 1])
-    }
-}
-
-struct CourseApplicationsPage: View {
-    let provider: ProviderSummary
-    let courseId: UUID
-    let api: APIClient
-    @State private var reload = 0
-
-    var body: some View {
-        let id = provider.id
-        let course = courseId
-        let api = api
-        KursbulList {
-            PagedRows(fetch: { page in try await api.send(PanelDetailsAPI.courseApplications(id, course, page: page)) }) { application in
-                NavigationLink(value: PanelRoute.application(application.id)) { ApplicationRowView(application: application) }
-            }
-            .id(reload)
-        }
-        .navigationTitle("course.applications")
-        .refreshable { reload += 1 }
-        .reloadOnReturn($reload)
     }
 }
 

@@ -33,9 +33,11 @@ struct KvkkExportButton: View {
 /// The links of a course page that lead to the pages in this file.
 struct CourseToolsSection: View {
     let provider: ProviderSummary
-    let courseId: UUID
+    let course: CourseDetail
     @Environment(AppModel.self) private var appModel
     @State private var runner = ActionRunner()
+
+    private var courseId: UUID { course.id }
 
     var body: some View {
         let api = appModel.api
@@ -43,6 +45,7 @@ struct CourseToolsSection: View {
         let c = courseId
         KursbulSection("course.tools") {
             NavigationLink { CourseFormView(provider: provider, courseId: courseId) } label: { Label("course.edit", systemImage: "pencil") }
+            NavigationLink { CourseCalendarPage(provider: provider, course: course) } label: { Label("course.calendar", systemImage: "calendar") }
             NavigationLink { CoursePhotosView(provider: provider, courseId: courseId) } label: { Label("course.photos", systemImage: "photo.on.rectangle") }
             NavigationLink { CourseMembersView(provider: provider, courseId: courseId) } label: { Label("course.members", systemImage: "person.3") }
             NavigationLink { StaffCourseSpaceView(provider: provider, courseId: courseId) } label: { Label("course.space", systemImage: "megaphone") }
@@ -327,6 +330,7 @@ struct CourseMembersView: View {
     @Environment(AppModel.self) private var appModel
     @State private var runner = ActionRunner()
     @State private var token = 0
+    @State private var query = StudentsQuery()
     @State private var codeExpiry = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
 
     var body: some View {
@@ -334,48 +338,45 @@ struct CourseMembersView: View {
         let p = provider.id
         let c = courseId
         KursbulList {
-            ResourceSection(title: "join.codeTitle", fetch: { try? await api.send(ProviderCourseJoinCodeEndpoints.get(providerId: p, courseId: c)) }) { code in
-                if let code, let text = code.code {
-                    Text(text).font(.title2.monospaced().bold()).textSelection(.enabled)
-                    InfoRow(label: "join.expires", value: dateTimeText(code.expiresAt))
-                    Text(code.usable ? "join.usable" : "join.notUsable").foregroundStyle(KursbulColor.muted)
-                    AsyncButton(code.enabled ? "join.disable" : "join.enable", runner: runner) {
-                        _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
-                            JoinCodeRequest(expiresAt: code.expiresAt ?? codeExpiry, enabled: !code.enabled)))
-                        token += 1
+            KursbulSection("att.students") { StudentRows(provider: provider, inCourse: c, query: $query, token: token) }
+            Group {
+                ResourceSection(title: "join.codeTitle", fetch: { try? await api.send(ProviderCourseJoinCodeEndpoints.get(providerId: p, courseId: c)) }) { code in
+                    if let code, let text = code.code {
+                        Text(text).font(.title2.monospaced().bold()).textSelection(.enabled)
+                        InfoRow(label: "join.expires", value: dateTimeText(code.expiresAt))
+                        Text(code.usable ? "join.usable" : "join.notUsable").foregroundStyle(KursbulColor.muted)
+                        AsyncButton(code.enabled ? "join.disable" : "join.enable", runner: runner) {
+                            _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
+                                JoinCodeRequest(expiresAt: code.expiresAt ?? codeExpiry, enabled: !code.enabled)))
+                            token += 1
+                        }
+                        AsyncButton("join.renew", confirm: "join.renew.confirm", runner: runner) {
+                            _ = try await api.send(ProviderCourseJoinCodeEndpoints.renew(providerId: p, courseId: c))
+                            token += 1
+                        }
+                    } else {
+                        DatePicker("join.expires", selection: $codeExpiry, in: Date()..., displayedComponents: .date)
+                        AsyncButton("join.create", runner: runner) {
+                            _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
+                                JoinCodeRequest(expiresAt: codeExpiry, enabled: true)))
+                            token += 1
+                        }
                     }
-                    AsyncButton("join.renew", confirm: "join.renew.confirm", runner: runner) {
-                        _ = try await api.send(ProviderCourseJoinCodeEndpoints.renew(providerId: p, courseId: c))
-                        token += 1
-                    }
-                } else {
-                    DatePicker("join.expires", selection: $codeExpiry, in: Date()..., displayedComponents: .date)
-                    AsyncButton("join.create", runner: runner) {
-                        _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
-                            JoinCodeRequest(expiresAt: codeExpiry, enabled: true)))
-                        token += 1
+                }
+                KursbulSection("join.pending") {
+                    PagedRows(fetch: { page in
+                        try await api.send(ProviderCourseJoinEndpoints.list(providerId: p, courseId: c, status: .pending, page: page, size: 20))
+                    }) { join in
+                        NavigationLink { JoinRequestPage(provider: provider, joinId: join.id) } label: {
+                            TitledRow(nameWithAge(fullName(join.studentFirstName, join.studentLastName), join.studentAge), join.requesterName)
+                        }
                     }
                 }
             }
-            KursbulSection("join.pending") {
-                PagedRows(fetch: { page in
-                    try await api.send(ProviderCourseJoinEndpoints.list(providerId: p, courseId: c, status: .pending, page: page, size: 20))
-                }) { join in
-                    NavigationLink { JoinRequestPage(provider: provider, joinId: join.id) } label: {
-                        TitledRow(nameWithAge(fullName(join.studentFirstName, join.studentLastName), join.studentAge), join.requesterName)
-                    }
-                }
-            }
-            KursbulSection("course.members") {
-                IndexedPagedRows(fetch: { page in
-                    try await api.send(ProviderCourseSpaceEndpoints.listMembers(providerId: p, courseId: c, page: page, size: 50))
-                }) { member in
-                    TitledRow(fullName(member.applicantFirstName, member.applicantLastName), shortDate(member.acceptedAt))
-                }
-            }
+            .id(token)
         }
-        .id(token)
         .navigationTitle("course.members")
+        .studentTools($query, sorts: StudentsQuery.sortsInCourse, courses: nil)
         .actionAlert(runner)
         .refreshable { token += 1 }
         .reloadOnReturn($token)
@@ -643,14 +644,21 @@ struct AttendanceListView: View {
     let courseId: UUID
     @Environment(AppModel.self) private var appModel
     @State private var token = 0
+    @State private var students: [StudentSummaryResponse] = []
+    @State private var studentId: UUID?
+    @State private var range: DayRange?
+    @State private var choosesDays = false
     @State private var runner = ActionRunner()
 
     var body: some View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
+        let student = studentId
+        let days = range
         KursbulList {
-            ResourceSection(fetch: { try await api.send(AttendanceEndpoints.summary(providerId: p, courseId: c)) }) { counts in
+            ResourceSection(fetch: { try await api.send(AttendanceEndpoints.summary(providerId: p, courseId: c, studentId: student, from: days?.from, to: days?.to)) }) { counts in
+                if let days { ValueRow(label: "att.range", value: days.text) }
                 ValueRow(label: "att.sessions", value: "\(counts.sessionCount)")
                 ValueRow(label: "att.present", value: "\(counts.presentCount)")
                 ValueRow(label: "att.absent", value: "\(counts.absentCount)")
@@ -664,16 +672,28 @@ struct AttendanceListView: View {
                 }
             }
             KursbulSection("att.sessions") {
-                PagedRows(fetch: { page in try await api.send(AttendanceEndpoints.list(providerId: p, courseId: c, page: page, size: 20)) }) { session in
+                PagedRows(fetch: { page in try await api.send(AttendanceEndpoints.list(providerId: p, courseId: c, studentId: student, from: days?.from, to: days?.to, page: page, size: 20)) }) { session in
                     NavigationLink { AttendanceSessionView(provider: provider, courseId: courseId, sessionId: session.id) } label: {
                         TitledRow(dateTimeText(session.heldAt) ?? dayText(session.heldDate),
-                                  String(localized: "att.counts \(session.presentCount) \(session.absentCount)"))
+                                  session.studentPresent.map { String(localized: $0 ? "att.present" : "att.absent") }
+                                      ?? String(localized: "att.counts \(session.presentCount) \(session.absentCount)"))
                     }
                 }
             }
         }
-        .id(token)
+        .id("\(token)\(student?.uuidString ?? "")\(days?.text ?? "")")
         .navigationTitle("course.attendance")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                ListFilterMenu(isFiltered: student != nil || days != nil, clear: { studentId = nil; range = nil }) {
+                    FilterPicker(title: "att.student", all: "att.allStudents", selection: $studentId,
+                                 options: students.map { ($0.id, fullName($0.firstName, $0.lastName)) })
+                    Button("att.range", systemImage: "calendar") { choosesDays = true }
+                }
+            }
+        }
+        .sheet(isPresented: $choosesDays) { DayRangeSheet(title: "att.range", range: $range) }
+        .task { students = (try? await api.send(StudentEndpoints.list(providerId: p, courseId: c, sort: .nameAsc, size: 100)).items) ?? [] }
         .refreshable { token += 1 }
         .reloadOnReturn($token)
         .actionAlert(runner)
@@ -765,24 +785,32 @@ struct CourseDuesView: View {
     let courseId: UUID
     @Environment(AppModel.self) private var appModel
     @State private var period = LocalDate.today
+    /// How the course is paid; known once the first answer is there. Only a per-term course has `term`.
+    @State private var billing: BillingPeriod?
+    @State private var term: TermMonths?
     @State private var token = 0
     @State private var runner = ActionRunner()
     @State private var selected: Set<UUID> = []
+    @State private var query = NameQuery()
 
     var body: some View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
-        let chosen = period
+        let chosen = term?.start ?? period
+        let end = term?.end
+        let q = query
         KursbulList {
             Section {
-                DatePicker("dues.period", selection: $period.asDate, displayedComponents: .date)
-                NavigationLink { DuesReminderView(provider: provider, courseId: courseId) } label: { Label("dues.reminder", systemImage: "bell") }
+                periodChoice
+                if billing == .monthly {
+                    NavigationLink { DuesReminderView(provider: provider, courseId: courseId) } label: { Label("dues.reminder", systemImage: "bell") }
+                }
                 KvkkExportButton(title: "dues.export", runner: runner) {
                     try await api.send(DuesExportEndpoints.exportCourse(providerId: p, courseId: c, acknowledgeKvkk: true))
                 }
             }
-            ResourceSection(fetch: { try await api.send(DuesEndpoints.list(providerId: p, courseId: c, period: chosen)) }) { dues in
+            ResourceSection(fetch: { try await load(chosen, end) }) { dues in
                 if dues.courseFree {
                     Section { Text("dues.free").foregroundStyle(KursbulColor.muted) }
                 } else {
@@ -791,7 +819,7 @@ struct CourseDuesView: View {
                     }
                     KursbulSection("dues.notRecorded") {
                         if (dues.notRecorded ?? []).isEmpty { Text("page.empty").foregroundStyle(KursbulColor.muted) }
-                        ForEach(Array((dues.notRecorded ?? []).enumerated()), id: \.offset) { _, row in
+                        ForEach(Array(q.apply(to: dues.notRecorded ?? []) { fullName($0.firstName, $0.lastName) }.enumerated()), id: \.element.studentId) { _, row in
                             if let student = row.studentId {
                                 HStack {
                                     Toggle(isOn: Binding(get: { selected.contains(student) },
@@ -805,30 +833,80 @@ struct CourseDuesView: View {
                         if !selected.isEmpty {
                             AsyncButton("dues.recordSelected \(selected.count)", prominent: true, runner: runner) {
                                 _ = try await api.send(DuesEndpoints.bulk(providerId: p, courseId: c,
-                                    DuesBulkRequest(studentIds: Array(selected), period: chosen, paidOn: .today)))
+                                    DuesBulkRequest(studentIds: Array(selected), period: chosen, periodEnd: end, paidOn: .today)))
                                 selected = []
                                 token += 1
                             }
                         }
                     }
-                    KursbulSection("dues.records") {
-                        ForEach(dues.records ?? []) { record in
-                            NavigationLink { DuesRecordView(provider: provider, courseId: courseId, record: record) } label: {
-                                TitledRow(fullName(record.firstName, record.lastName),
-                                          "\(moneyText(record.amount, currency: dues.currency)) · \(dayText(record.paidOn))") {
-                                    if record.status == .cancelled { StatusLabel(text: String(localized: "dues.cancelled"), tone: .bad) }
+                    if !q.onlyUnpaid {
+                        KursbulSection("dues.records") {
+                            ForEach(q.apply(to: dues.records ?? []) { fullName($0.firstName, $0.lastName) }) { record in
+                                NavigationLink { DuesRecordView(provider: provider, courseId: courseId, record: record) } label: {
+                                    TitledRow(fullName(record.firstName, record.lastName),
+                                              "\(moneyText(record.amount, currency: dues.currency)), \(dayText(record.paidOn))") {
+                                        if record.status == .cancelled { StatusLabel(text: String(localized: "dues.cancelled"), tone: .bad) }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-            .id("\(chosen.isoString)-\(token)")
+            .id("\(chosen.isoString)-\(end?.isoString ?? "")-\(token)")
         }
+        .onChange(of: term) { selected = [] }
+        .onChange(of: period) { selected = [] }
         .navigationTitle("course.dues")
+        .listTools(isFiltered: q.onlyUnpaid, clear: { query.onlyUnpaid = false }, sort: $query.sort, sorts: NameQuery.Order.allCases) {
+            Picker("dues.show", selection: $query.onlyUnpaid) {
+                Text("att.allStudents").tag(false)
+                Text("dues.onlyUnpaid").tag(true)
+            }
+        }
+        .listSearch($query.text, prompt: "dues.search")
         .actionAlert(runner)
         .refreshable { token += 1 }
         .reloadOnReturn($token)
+    }
+
+    /// The months of a term, one month, a lesson day, or nothing for a one-time price.
+    @ViewBuilder private var periodChoice: some View {
+        switch billing {
+        case .perTerm:
+            if let term {
+                monthPicker("dues.termStart", TermMonths.starts(around: .today, chosen: term.start), term.start) { self.term?.move(to: $0) }
+                monthPicker("dues.termEnd", term.ends, term.end.monthStart) { self.term?.finish(in: $0) }
+            }
+        case .monthly:
+            monthPicker("dues.period", TermMonths.starts(around: .today, chosen: period), period.monthStart) { period = $0 }
+        case .oneTime, nil:
+            EmptyView()
+        default:
+            DatePicker("dues.period", selection: $period.asDate, displayedComponents: .date)
+        }
+    }
+
+    private func monthPicker(_ title: LocalizedStringKey, _ months: [LocalDate], _ chosen: LocalDate, pick: @escaping @MainActor @Sendable (LocalDate) -> Void) -> some View {
+        Picker(title, selection: Binding(get: { chosen }, set: pick)) {
+            ForEach(months, id: \.self) { Text(verbatim: periodText(.monthly, $0)).tag($0) }
+        }
+    }
+
+    /// The first answer says how the course is paid. A per-term course then opens on the term that is running, else on this month.
+    private func load(_ start: LocalDate, _ end: LocalDate?) async throws -> DuesCourseResponse {
+        let api = appModel.api
+        let answer = try await api.send(DuesEndpoints.list(providerId: provider.id, courseId: courseId, period: start, periodEnd: end))
+        if billing != answer.billingPeriod { billing = answer.billingPeriod }
+        guard answer.billingPeriod == .perTerm, !answer.courseFree, end == nil else { return answer }
+        let month = TermMonths(monthOf: .today)
+        let now = try await api.send(DuesEndpoints.list(providerId: provider.id, courseId: courseId, period: month.start, periodEnd: month.end))
+        let running = (now.records ?? []).lazy.compactMap { record -> TermMonths? in
+            guard record.status != .cancelled, let from = record.periodStart, let to = record.periodEnd, from == from.monthStart, to == to.monthEnd else { return nil }
+            return TermMonths(from: from, to: to)
+        }.first
+        term = running ?? month
+        return now
     }
 }
 
@@ -848,7 +926,7 @@ struct DuesRecordView: View {
         KursbulForm {
             Section {
                 Text(fullName(record.firstName, record.lastName)).font(KursbulFont.item)
-                InfoRow(label: "dues.period", value: record.periodLabel ?? dayText(record.periodStart))
+                InfoRow(label: "dues.period", value: periodText(record.billingPeriod, record.periodStart, record.periodEnd, label: record.periodLabel))
                 InfoRow(label: "dues.recordedBy", value: record.recordedByName)
                 Text(enumText(record.status)).foregroundStyle(KursbulColor.muted)
             }
@@ -927,45 +1005,131 @@ struct DuesReminderView: View {
     }
 }
 
-/// Aidat for the whole kurum (the panel page): who is overdue, totals, the export.
+/// Aidat for the whole kurum: who has not paid the period of today, and every payment.
 struct KurumDuesPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
-    @State private var overdueOnly = true
+    @State private var query = DuesQuery()
+    @State private var courses: [CourseRow] = []
+    @State private var sum: Sum?
+    @State private var choosesDays = false
+    @State private var token = 0
     @State private var runner = ActionRunner()
+
+    /// Over every match, not only what is on screen.
+    private struct Sum {
+        let count: Int
+        let amount: Decimal?
+        let currency: String?
+    }
 
     var body: some View {
         let api = appModel.api
         let p = provider.id
-        let overdue = overdueOnly
+        let isUnpaid = query.list == .unpaid
         KursbulList {
-            ResourceSection(title: "dues.totals", fetch: { try await api.send(DuesProviderEndpoints.totals(providerId: p)) }) { totals in
-                ValueRow(label: "dues.recorded", value: moneyText(totals.totalAmount, currency: totals.currency))
-                ForEach(Array((totals.courses ?? []).enumerated()), id: \.offset) { _, row in
-                    ValueRow(verbatim: row.courseName ?? "", value: moneyText(row.total, currency: totals.currency))
+            Section {
+                Picker("dues.lists", selection: $query.list) {
+                    Text("dues.unpaid").tag(DuesQuery.List.unpaid)
+                    Text("dues.payments").tag(DuesQuery.List.payments)
+                }
+                .pickerStyle(.segmented)
+                .listSwitch()
+            }
+            .listSectionSpacing(.compact)
+            if let sum, sum.count > 0 {
+                Section {
+                    if let days = query.paidOn { ValueRow(label: "dues.paidOn", value: days.text) }
+                    ValueRow(label: isUnpaid ? "att.student" : "dues.paymentCount", value: sum.count.formatted())
+                    ValueRow(label: isUnpaid ? "dues.unpaidTotal" : "equip.total", value: moneyText(sum.amount, currency: sum.currency))
                 }
             }
+            Section { if isUnpaid { unpaidRows } else { paymentRows } }
             Section {
                 KvkkExportButton(title: "dues.export", runner: runner) {
                     try await api.send(DuesExportEndpoints.exportProvider(providerId: p, acknowledgeKvkk: true))
                 }
-                Toggle("dues.overdueOnly", isOn: $overdueOnly)
-            }
-            KursbulSection("dues.status") {
-                IndexedPagedRows(fetch: { page in
-                    let answer = try await api.send(DuesProviderEndpoints.status(providerId: p, overdueOnly: overdue, page: page, size: 30))
-                    return PagedResponse(items: answer.items ?? [], page: answer.page, size: answer.size,
-                                         totalElements: answer.totalElements, totalPages: answer.totalPages)
-                }) { row in
-                    TitledRow(fullName(row.firstName, row.lastName), row.courseName,
-                              row.paidUntil.map { String(localized: "dues.paidUntil \(dayText($0))") }) {
-                        if row.overdue == true && !overdue { StatusLabel(text: String(localized: "dues.overdue"), tone: .bad) }
-                    }
-                }
-                .id(overdue)
             }
         }
         .navigationTitle("kurum.dues")
+        .listSearch($query.text, prompt: "dues.search")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                ListFilterMenu(isFiltered: query.isFiltered, clear: { query.clear() }) {
+                    FilterPicker(title: "students.course", all: "stats.allCourses", selection: $query.courseId, options: courses.map { ($0.id, $0.name) })
+                    if !isUnpaid { Button("dues.paidRange", systemImage: "calendar") { choosesDays = true } }
+                }
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                if isUnpaid {
+                    ListSortMenu(sort: $query.unpaidSort, sorts: DuesQuery.unpaidSorts)
+                } else {
+                    ListSortMenu(sort: $query.paymentSort, sorts: DuesQuery.paymentSorts)
+                }
+            }
+        }
+        .sheet(isPresented: $choosesDays) { DayRangeSheet(title: "dues.paidRange", range: $query.paidOn) }
+        // Free courses have no aidat.
+        .task {
+            let all = (try? await api.send(ProviderPagesAPI.courses(p, status: nil, sort: .nameAsc, page: 0, size: 100)).items) ?? []
+            courses = all.filter { $0.free != true && $0.billingPeriod != nil }
+        }
+        .refreshable { token += 1 }
+        .reloadOnReturn($token)
         .actionAlert(runner)
+    }
+
+    private var emptyText: LocalizedStringKey {
+        if query.isNarrowed { return "list.noMatch" }
+        return query.list == .unpaid ? "dues.noUnpaid" : "dues.noPayments"
+    }
+
+    private var emptyAction: (LocalizedStringKey, () -> Void)? {
+        query.isNarrowed ? ("search.clearAll", { query.clear(); query.text = "" }) : nil
+    }
+
+    private var unpaidRows: some View {
+        let api = appModel.api, p = provider.id, q = query
+        return IndexedPagedRows(empty: emptyText, action: emptyAction, fetch: { page in
+            let answer = try await api.send(DuesProviderEndpoints.status(providerId: p, courseId: q.courseId, q: q.text.isEmpty ? nil : q.text, overdueOnly: true,
+                                                                         sort: q.unpaidSort, page: page, size: 30))
+            await show(Sum(count: answer.overdueStudentCount, amount: answer.overdueAmount, currency: answer.currency), for: q)
+            return PagedResponse(items: answer.items ?? [], page: answer.page, size: answer.size, totalElements: answer.totalElements, totalPages: answer.totalPages)
+        }) { row in
+            if let course = row.courseId {
+                NavigationLink { CourseDuesView(provider: provider, courseId: course) } label: {
+                    TitledRow(fullName(row.firstName, row.lastName), row.courseName,
+                              [periodText(row.billingPeriod, row.currentPeriodStart, row.currentPeriodEnd), moneyText(row.amount)].filter { !$0.isEmpty }.joined(separator: ", "))
+                }
+            }
+        }
+        .id(ListKey(q, token))
+    }
+
+    private var paymentRows: some View {
+        let api = appModel.api, p = provider.id, q = query
+        return PagedRows(empty: emptyText, action: emptyAction, fetch: { page in
+            let answer = try await api.send(DuesProviderEndpoints.records(providerId: p, courseId: q.courseId, q: q.text.isEmpty ? nil : q.text, from: q.paidOn?.from,
+                                                                          to: q.paidOn?.to, sort: q.paymentSort, page: page, size: 30))
+            await show(Sum(count: answer.totalElements, amount: answer.totalAmount, currency: answer.currency), for: q)
+            return PagedResponse(items: answer.items ?? [], page: answer.page, size: answer.size, totalElements: answer.totalElements, totalPages: answer.totalPages)
+        }) { record in
+            if let course = record.courseId {
+                NavigationLink { DuesRecordView(provider: provider, courseId: course, record: record) } label: {
+                    TitledRow(fullName(record.firstName, record.lastName), record.courseName,
+                              "\(periodText(record.billingPeriod, record.periodStart, record.periodEnd, label: record.periodLabel)), \(moneyText(record.amount))") {
+                        HStack {
+                            Text(verbatim: dayText(record.paidOn)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                            if record.paidLate == true { StatusLabel(text: String(localized: "dues.paidLate"), tone: .bad) }
+                        }
+                    }
+                }
+            }
+        }
+        .id(ListKey(q, token))
+    }
+
+    private func show(_ new: Sum, for asked: DuesQuery) {
+        if asked == query { sum = new }
     }
 }

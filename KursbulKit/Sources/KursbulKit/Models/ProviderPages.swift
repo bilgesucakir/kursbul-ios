@@ -221,6 +221,20 @@ public struct FunnelStats: Decodable, Sendable, Equatable {
     public let period: StatsPeriod
     public let total: FunnelNumbers
     public let previousTotal: FunnelNumbers
+    public let courses: [Course]?
+    public let series: [Point]?
+
+    public struct Course: Decodable, Sendable, Equatable {
+        public let courseId: UUID
+        public let name: String
+        public let current: FunnelNumbers
+    }
+
+    /// One week (its Monday) or one month (its first day).
+    public struct Point: Decodable, Sendable, Equatable {
+        public let bucketStart: LocalDate
+        public let numbers: FunnelNumbers
+    }
 }
 
 public struct ApplicationStats: Decodable, Sendable, Equatable {
@@ -246,8 +260,10 @@ public struct StatsBucket: Decodable, Sendable, Equatable {
 
 public struct WhoApplies: Decodable, Sendable, Equatable {
     public let period: StatsPeriod
-    public let ageDistribution: Distribution
-    public let genderSplit: Gender
+    /// Null when no course in the answer has ages, grades (Eğitim) or genders (Spor).
+    public let ageDistribution: Distribution?
+    public let gradeDistribution: Distribution?
+    public let genderSplit: Gender?
     public let supportNeeds: SupportNeeds
 
     public struct Distribution: Decodable, Sendable, Equatable {
@@ -269,8 +285,19 @@ public struct WhoApplies: Decodable, Sendable, Equatable {
 
 public struct DemandStats: Decodable, Sendable, Equatable {
     public let period: StatsPeriod
+    public let districts: [District]?
     public let topBranches: [Branch]
     public let peakDays: [Day]
+    public let accessibility: Accessibility?
+
+    public struct District: Decodable, Sendable, Equatable {
+        public let name: String
+    }
+
+    public struct Accessibility: Decodable, Sendable, Equatable {
+        public let searchesWithDisabilityFilter: PrivateCount
+        public let sharePercent: Double?
+    }
 
     public struct Branch: Decodable, Sendable, Equatable {
         public let name: String
@@ -282,6 +309,19 @@ public struct DemandStats: Decodable, Sendable, Equatable {
         public let dayOfWeek: Int
         public let searches: PrivateCount
     }
+}
+
+/// The orders of the kurum's lists (docs 16, 19, 21).
+public enum CourseSort: String, Sendable, CaseIterable {
+    case newest = "NEWEST", oldest = "OLDEST", nameAsc = "NAME_ASC", nameDesc = "NAME_DESC"
+}
+
+public enum ApplicationSort: String, Sendable, CaseIterable {
+    case newest = "NEWEST", oldest = "OLDEST", nameAsc = "NAME_ASC", nameDesc = "NAME_DESC", status = "STATUS"
+}
+
+public enum ConversationSort: String, Sendable, CaseIterable {
+    case newest = "NEWEST", oldest = "OLDEST", nameAsc = "NAME_ASC", nameDesc = "NAME_DESC"
 }
 
 public enum ProviderPagesAPI {
@@ -296,41 +336,47 @@ public enum ProviderPagesAPI {
     public static func membership(_ id: UUID) -> Endpoint<MembershipDetail> { Endpoint(.get, base(id, "membership")) }
     public static func courseCounts(_ id: UUID) -> Endpoint<CourseCounts> { Endpoint(.get, base(id, "courses", "counts")) }
 
-    public static func courses(_ id: UUID, status: CourseStatus?, page: Int, size: Int = 20) -> Endpoint<PagedResponse<CourseRow>> {
-        var query: [QueryItem] = []
-        if let status { query.append(QueryItem("status", status.rawValue)) }
-        query += [QueryItem("sort", "NEWEST"), QueryItem("page", String(page)), QueryItem("size", String(size))]
-        return Endpoint(.get, base(id, "courses"), query: query)
+    public static func courses(_ id: UUID, status: CourseStatus?, q: String = "", sort: CourseSort = .newest, page: Int, size: Int = 20)
+        -> Endpoint<PagedResponse<CourseRow>> {
+        Endpoint(.get, base(id, "courses"), query: list(["status": status?.rawValue, "q": q], sort.rawValue, page, size))
     }
 
-    public static func applications(_ id: UUID, status: ApplicationStatus?, unseenOnly: Bool, page: Int, size: Int = 20)
-        -> Endpoint<PagedResponse<ApplicationRow>> {
-        var query: [QueryItem] = []
-        if let status { query.append(QueryItem("status", status.rawValue)) }
-        if unseenOnly { query.append(QueryItem("unseen", "true")) }
-        query += [QueryItem("sort", "NEWEST"), QueryItem("page", String(page)), QueryItem("size", String(size))]
-        return Endpoint(.get, base(id, "applications"), query: query)
+    /// `courseId` nil: of all courses.
+    public static func applications(_ id: UUID, courseId: UUID? = nil, status: ApplicationStatus?, unseenOnly: Bool, q: String = "",
+                                    sort: ApplicationSort = .newest, page: Int, size: Int = 20) -> Endpoint<PagedResponse<ApplicationRow>> {
+        Endpoint(.get, base(id, "applications"),
+                 query: list(["courseId": courseId?.pathSegment, "status": status?.rawValue, "unseen": unseenOnly ? "true" : nil, "q": q], sort.rawValue, page, size))
     }
 
-    public static func conversations(_ id: UUID, page: Int, size: Int = 20) -> Endpoint<PagedResponse<ConversationRow>> {
-        Endpoint(.get, base(id, "conversations"),
-                 query: [QueryItem("sort", "NEWEST"), QueryItem("page", String(page)), QueryItem("size", String(size))])
+    public static func conversations(_ id: UUID, sort: ConversationSort = .newest, page: Int, size: Int = 20) -> Endpoint<PagedResponse<ConversationRow>> {
+        Endpoint(.get, base(id, "conversations"), query: list([:], sort.rawValue, page, size))
+    }
+
+    /// Empty filters are left out.
+    private static func list(_ filters: KeyValuePairs<String, String?>, _ sort: String, _ page: Int, _ size: Int) -> [QueryItem] {
+        filters.compactMap { name, value in value.flatMap { $0.isEmpty ? nil : QueryItem(name, $0) } }
+            + [QueryItem("sort", sort), QueryItem("page", String(page)), QueryItem("size", String(size))]
     }
 
     /// `from` and `to` are dates (`yyyy-MM-dd`). Funnel and demand need a plan feature: 403 `PLAN_FEATURE_NOT_INCLUDED`.
-    public static func funnel(_ id: UUID, from: String, to: String) -> Endpoint<FunnelStats> {
-        Endpoint(.get, base(id, "stats", "funnel"), query: [QueryItem("from", from), QueryItem("to", to), QueryItem("granularity", "WEEK")])
+    public static func funnel(_ id: UUID, from: String, to: String, courseId: UUID? = nil, byMonth: Bool = false) -> Endpoint<FunnelStats> {
+        Endpoint(.get, base(id, "stats", "funnel"), query: period(from, to, courseId) + [QueryItem("granularity", byMonth ? "MONTH" : "WEEK")])
     }
 
-    public static func applicationStats(_ id: UUID, from: String, to: String) -> Endpoint<ApplicationStats> {
-        Endpoint(.get, base(id, "stats", "applications"), query: [QueryItem("from", from), QueryItem("to", to)])
+    public static func applicationStats(_ id: UUID, from: String, to: String, courseId: UUID? = nil) -> Endpoint<ApplicationStats> {
+        Endpoint(.get, base(id, "stats", "applications"), query: period(from, to, courseId))
     }
 
-    public static func whoApplies(_ id: UUID, from: String, to: String) -> Endpoint<WhoApplies> {
-        Endpoint(.get, base(id, "stats", "who-applies"), query: [QueryItem("from", from), QueryItem("to", to)])
+    public static func whoApplies(_ id: UUID, from: String, to: String, courseId: UUID? = nil) -> Endpoint<WhoApplies> {
+        Endpoint(.get, base(id, "stats", "who-applies"), query: period(from, to, courseId))
     }
 
+    /// About the kurum's districts, so it has no course.
     public static func demand(_ id: UUID, from: String, to: String) -> Endpoint<DemandStats> {
-        Endpoint(.get, base(id, "stats", "demand"), query: [QueryItem("from", from), QueryItem("to", to)])
+        Endpoint(.get, base(id, "stats", "demand"), query: period(from, to, nil))
+    }
+
+    private static func period(_ from: String, _ to: String, _ courseId: UUID?) -> [QueryItem] {
+        [QueryItem("from", from), QueryItem("to", to)] + (courseId.map { [QueryItem("courseId", $0.pathSegment)] } ?? [])
     }
 }

@@ -29,3 +29,6 @@ The screens and words come from the web spec (`kursbul-vue-ui/docs/sides/` and `
 | Course card price | "₺600,00 · Ders başına" | whole amounts without kuruş; with a slash: "₺600/ders", "₺1.800/ay", "₺9.000/dönem", "₺15.000/yıl" (EN /lesson, /month, /term, /year); one-time stays "₺500 · tek sefer" | owner 2026-12-13 |
 | Guest actions | Save, apply and message send a signed-out person to sign-in | a popup: "Bu kursu kaydetmek için giriş yapmanız gerekiyor." (and the apply and message forms) with Giriş yap and Vazgeç; Giriş yap closes the sheet back to sign-in; course and kurum pages stay open to guests; Şikayet et is hidden | owner 2026-12-13 |
 | Kurum cover photo | upload on Bilgiler | not built | owner decision 2026-12-13: not shown anywhere, so not collected |
+| Course › Takvim | a month | one week in rows; of the dues period only the first and last day | small screen, as on Android |
+| İstatistikler | a filter panel | period and course menus at the top left; charts with Swift Charts | the same place as the other filters |
+| Course › Aidat, paid by term | Başlangıç ayı and Bitiş ayı as two selects above a table with a column per term | the same two months as native menus; below them one term at a time | small screen |

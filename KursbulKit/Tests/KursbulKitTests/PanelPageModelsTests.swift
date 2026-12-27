@@ -77,6 +77,15 @@ final class LoadOnceTests: XCTestCase {
         XCTAssertEqual(model.items.count, 1)
     }
 
+    func testListQueriesLeaveOutEmptyFilters() {
+        func text<T>(_ endpoint: Endpoint<T>) -> String { endpoint.query.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&") }
+        let id = UUID()
+        XCTAssertEqual(text(ProviderPagesAPI.courses(id, status: nil, page: 0)), "sort=NEWEST&page=0&size=20")
+        XCTAssertEqual(text(ProviderPagesAPI.courses(id, status: .draft, q: "yüzme", sort: .nameAsc, page: 1)), "status=DRAFT&q=yüzme&sort=NAME_ASC&page=1&size=20")
+        XCTAssertEqual(text(ProviderPagesAPI.applications(id, status: nil, unseenOnly: true, sort: .oldest, page: 0)), "unseen=true&sort=OLDEST&page=0&size=20")
+        XCTAssertEqual(text(ProviderPagesAPI.conversations(id, sort: .nameDesc, page: 0)), "sort=NAME_DESC&page=0&size=20")
+    }
+
     struct Row: Decodable, Sendable, Identifiable { let id: Int }
     actor CallCounter { var value = 0; func bump() { value += 1 } }
 }

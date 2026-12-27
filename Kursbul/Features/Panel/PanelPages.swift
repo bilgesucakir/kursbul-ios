@@ -79,7 +79,7 @@ struct PanelRouteView: View {
         case .page(.equipment): EquipmentPage(provider: provider)
         case .page(.activity): ActivityPage(provider: provider)
         case .course(let id): CourseDetailPage(provider: provider, courseId: id, api: appModel.api)
-        case .courseApplications(let id): CourseApplicationsPage(provider: provider, courseId: id, api: appModel.api)
+        case .courseApplications(let id): ApplicationsPage(provider: provider, courseId: id)
         case .application(let id): ApplicationDetailPage(provider: provider, applicationId: id, api: appModel.api)
         case .thread(let id): ThreadScreen(provider: provider, threadId: id, api: appModel.api)
         }
@@ -104,32 +104,26 @@ extension PanelDestination {
 struct CoursesPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
-    @State private var status: CourseStatus?
+    @State private var query = CoursesQuery()
     @State private var reload = 0
 
     var body: some View {
         let api = appModel.api
         let id = provider.id
-        let selected = status
+        let q = query
         KursbulList {
-            Section {
-                Picker("courses.status", selection: $status) {
-                    Text("apps.filter.all").tag(CourseStatus?.none)
-                    ForEach([CourseStatus.published, .draft, .archived], id: \.self) { item in
-                        Text(item.label).tag(CourseStatus?.some(item))
-                    }
-                }
-                .pickerStyle(.menu)
-                .font(KursbulFont.body)
+            PagedRows(empty: q.isNarrowed ? "list.noMatch" : "page.empty", action: q.isNarrowed ? ("search.clearAll", { query = CoursesQuery(sort: q.sort) }) : nil,
+                      fetch: { page in try await api.send(ProviderPagesAPI.courses(id, status: q.status, q: q.text, sort: q.sort, page: page)) }) { course in
+                NavigationLink(value: PanelRoute.course(course.id)) { CourseRowView(course: course) }
             }
-            Section {
-                PagedRows(fetch: { page in try await api.send(ProviderPagesAPI.courses(id, status: selected, page: page)) }) { course in
-                    NavigationLink(value: PanelRoute.course(course.id)) { CourseRowView(course: course) }
-                }
-            }
-            .id("\(selected?.rawValue ?? "all")-\(reload)")
+            .id(ListKey(q, reload))
         }
         .navigationTitle("panel.group.courses")
+        .listTools(isFiltered: q.isFiltered, clear: { query.status = nil }, sort: $query.sort, sorts: CourseSort.allCases) {
+            FilterPicker(title: "courses.status", selection: $query.status,
+                         options: [CourseStatus.published, .draft, .archived].map { ($0, String(localized: $0.label)) })
+        }
+        .listSearch($query.text, prompt: "courses.search")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink { CourseFormView(provider: provider, courseId: nil) } label: { Label("course.new", systemImage: "plus") }
@@ -184,53 +178,70 @@ struct CourseRowView: View {
         guard let amount = course.hasActiveDiscount == true ? course.discountedPriceAmount ?? course.priceAmount : course.priceAmount else { return nil }
         let money = shortMoney(amount, course.currency)
         guard let period = course.billingPeriod else { return money }
-        return "\(money) · \(localizedValue("billing." + period))"
+        return "\(money), \(localizedValue("billing." + period))"
     }
 }
 
 // MARK: Başvurular
 
+/// Of all courses, or of one.
 struct ApplicationsPage: View {
     let provider: ProviderSummary
+    private let isOneCourse: Bool
     @Environment(AppModel.self) private var appModel
-    @State private var status: ApplicationStatus?
-    @State private var unseenOnly = false
+    @State private var query: ApplicationsQuery
+    @State private var courses: [CourseRefResponse] = []
     @State private var reload = 0
 
     init(provider: ProviderSummary, initialStatus: ApplicationStatus?) {
         self.provider = provider
-        _status = State(initialValue: initialStatus)
+        isOneCourse = false
+        _query = State(initialValue: ApplicationsQuery(status: initialStatus.map(ApplicationsQuery.Status.one)))
+    }
+
+    init(provider: ProviderSummary, courseId: UUID) {
+        self.provider = provider
+        isOneCourse = true
+        _query = State(initialValue: ApplicationsQuery(courseId: courseId))
     }
 
     var body: some View {
         let api = appModel.api
         let id = provider.id
-        let selected = status
-        let unseen = unseenOnly
+        let q = query
+        let isNarrowed = isOneCourse ? q.status != nil || !q.text.isEmpty : q.isNarrowed
         KursbulList {
-            Section {
-                Picker("apps.status", selection: $status) {
-                    Text("apps.filter.all").tag(ApplicationStatus?.none)
-                    ForEach(ApplicationStatus.allCases.filter { $0 != .unknown }, id: \.self) { item in
-                        Text(item.label).tag(ApplicationStatus?.some(item))
-                    }
-                }
-                .pickerStyle(.menu)
-                .font(KursbulFont.body)
-                Toggle("apps.unseenOnly", isOn: $unseenOnly).font(KursbulFont.body)
+            PagedRows(empty: isNarrowed ? "apps.noMatch" : "page.empty", action: isNarrowed ? ("search.clearAll", { clear(); query.text = "" }) : nil, fetch: { page in
+                try await api.send(ProviderPagesAPI.applications(id, courseId: q.courseId, status: q.apiStatus, unseenOnly: q.status == .new, q: q.text,
+                                                                 sort: q.sort, page: page))
+            }) { application in
+                NavigationLink(value: PanelRoute.application(application.id)) { ApplicationRowView(application: application) }
             }
-            Section {
-                PagedRows(fetch: { page in
-                    try await api.send(ProviderPagesAPI.applications(id, status: selected, unseenOnly: unseen, page: page))
-                }) { application in
-                    NavigationLink(value: PanelRoute.application(application.id)) { ApplicationRowView(application: application) }
-                }
-            }
-            .id("\(selected?.rawValue ?? "all")-\(unseen)-\(reload)")
+            .id(ListKey(q, reload))
         }
-        .navigationTitle("panel.tab.applications")
+        .navigationTitle(isOneCourse ? "course.applications" : "panel.tab.applications")
+        .listTools(isFiltered: isOneCourse ? q.status != nil : q.isFiltered, clear: clear, sort: $query.sort, sorts: ApplicationSort.allCases) {
+            FilterPicker(title: "apps.status", selection: $query.status, options: ApplicationsQuery.statuses.map { ($0, name($0)) })
+            if !isOneCourse {
+                FilterPicker(title: "students.course", all: "stats.allCourses", selection: $query.courseId, options: courses.map { ($0.id, $0.name ?? "") })
+            }
+        }
+        .listSearch($query.text, prompt: "apps.search")
+        .task { if !isOneCourse, courses.isEmpty { courses = await loadCourseRefs(api, id) } }
         .refreshable { reload += 1 }
         .reloadOnReturn($reload)
+    }
+
+    private func clear() {
+        query.status = nil
+        if !isOneCourse { query.courseId = nil }
+    }
+
+    private func name(_ status: ApplicationsQuery.Status) -> String {
+        switch status {
+        case .new: String(localized: "apps.new")
+        case .one(let status): localizedValue("status.app." + status.rawValue)
+        }
     }
 }
 
@@ -265,21 +276,24 @@ struct ApplicationRowView: View {
 struct MessagesPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
+    @State private var sort = ConversationSort.newest
     @State private var reload = 0
 
     var body: some View {
         let api = appModel.api
         let id = provider.id
+        let order = sort
         KursbulList {
-            PagedRows(fetch: { page in try await api.send(ProviderPagesAPI.conversations(id, page: page)) }) { row in
+            PagedRows(fetch: { page in try await api.send(ProviderPagesAPI.conversations(id, sort: order, page: page)) }) { row in
                 NavigationLink(value: PanelRoute.thread(row.id)) {
                     ConversationRowView(name: "\(row.userFirstName) \(row.userLastName)", course: row.courseName, preview: row.lastMessage?.preview,
                                         date: row.lastMessageAt, unread: row.unreadCount, blocked: row.blockedByMe == true)
                 }
             }
-            .id(reload)
+            .id(ListKey(order, reload))
         }
         .navigationTitle("tab.messages")
+        .toolbar { ToolbarItem(placement: .topBarLeading) { ListSortMenu(sort: $sort, sorts: ConversationSort.allCases) } }
         .refreshable { reload += 1 }
         .reloadOnReturn($reload)
     }
