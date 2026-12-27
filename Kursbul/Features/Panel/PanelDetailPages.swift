@@ -35,7 +35,7 @@ func panelErrorText(_ error: APIError) -> LocalizedStringResource {
 }
 
 func dateTimeText(_ date: Date?) -> String? {
-    date?.formatted(date: .abbreviated, time: .shortened)
+    date?.appText(date: .abbreviated, time: .shortened)
 }
 
 private struct OptionalRow: View {
@@ -97,7 +97,7 @@ struct CourseDetailPage: View {
                 content(course)
             }
         }
-        .navigationTitle("students.course")
+        .pageTitle("students.course")
         .toolbar {
             if let course = model.course {
                 ToolbarItem(placement: .primaryAction) { menu(course) }
@@ -224,7 +224,7 @@ struct CourseDetailPage: View {
 
     private func branchText(_ course: CourseDetail) -> String? {
         let names = [course.branch].compactMap { $0 } + (course.subBranches ?? [])
-        let local = names.map { Locale.current.language.languageCode?.identifier == "tr" ? $0.nameTr : $0.nameEn }
+        let local = names.map { Locale.app.isTurkish ? $0.nameTr : $0.nameEn }
         let joined = (local + [course.customBranchName].compactMap { $0 }).joined(separator: ", ")
         return joined.isEmpty ? nil : joined
     }
@@ -284,7 +284,7 @@ struct ApplicationDetailPage: View {
                 content(application)
             }
         }
-        .navigationTitle("apps.detail")
+        .pageTitle("apps.detail")
         .task { await model.loadIfNeeded() }
         .refreshable { await model.load() }
         .actionErrorAlert(model.actionError) { model.clearActionError() }
@@ -342,8 +342,8 @@ struct ApplicationDetailPage: View {
 
         if let health = application.health {
             KursbulSection("apps.health") {
-                OptionalRow(label: "apps.height", value: health.heightCm.map { "\($0.formatted()) cm" })
-                OptionalRow(label: "apps.weight", value: health.weightKg.map { "\($0.formatted()) kg" })
+                OptionalRow(label: "apps.height", value: health.heightCm.map { "\($0.formatted(.number.locale(.app))) cm" })
+                OptionalRow(label: "apps.weight", value: health.weightKg.map { "\($0.formatted(.number.locale(.app))) kg" })
                 ValueRow(label: "apps.supportNeeds", value: String(localized: health.hasSupportNeeds ? "detail.yes" : "detail.no"))
                 OptionalRow(label: "apps.supportText", value: health.supportNeedsText)
             }

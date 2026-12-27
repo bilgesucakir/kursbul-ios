@@ -2,7 +2,7 @@ import KursbulKit
 import SwiftUI
 import UIKit
 
-// Görünüm (web and Android: Dil and Tema). The theme is kept on this phone; the language of an app is iOS's own setting.
+// Görünüm (web and Android: Dil and Tema). Both are kept on this phone and change at once.
 
 enum AppTheme: String, CaseIterable {
     case device, dark, light
@@ -30,27 +30,29 @@ enum AppTheme: String, CaseIterable {
     }
 }
 
+extension AppLanguage.Choice {
+    /// A language is written in itself, so it can be found from any other.
+    var title: Text {
+        switch self {
+        case .device: Text("appearance.device")
+        case .tr: Text(verbatim: "Türkçe")
+        case .en: Text(verbatim: "English")
+        }
+    }
+}
+
 struct AppearanceSection: View {
     @AppStorage(AppTheme.key) private var theme: AppTheme = .device
-    @Environment(\.openURL) private var openURL
+    @State private var language = AppLanguage.shared
 
     var body: some View {
         Section {
             Picker(selection: $theme) {
                 ForEach(AppTheme.allCases, id: \.self) { Text($0.title).tag($0) }
             } label: { MenuLabel("appearance.theme", symbol: "circle.lefthalf.filled", color: CourseType.education.color) }
-            Button {
-                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            } label: {
-                HStack {
-                    MenuLabel("appearance.language", symbol: "globe", color: CourseType.sports.color)
-                    Spacer(minLength: KursbulSpacing.s2)
-                    Text("appearance.languageName").foregroundStyle(KursbulColor.muted)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("appearance.language.hint"))
+            Picker(selection: Binding { language.choice } set: { language.choose($0) }) {
+                ForEach(AppLanguage.Choice.allCases, id: \.self) { $0.title.tag($0) }
+            } label: { MenuLabel("appearance.language", symbol: "globe", color: CourseType.sports.color) }
         } header: { SectionHeading("appearance.title") }
     }
 }

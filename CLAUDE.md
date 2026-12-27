@@ -19,7 +19,7 @@ The native iPhone app of **Kursbul** (kursbul.app), a Turkish course platform. O
 ## Stack
 
 - Swift 6 (strict concurrency), SwiftUI, iOS **17.0** minimum, iPhone only (portrait and landscape), `@Observable` view models.
-- Apple frameworks only: URLSession, Security (Keychain), AuthenticationServices (Sign in with Apple), MapKit, StoreKit 2, PhotosUI. **No third-party packages** without the check below (Google Sign-In will need one).
+- Apple frameworks only: URLSession, Security (Keychain), AuthenticationServices (Sign in with Apple), MapKit, StoreKit 2, PhotosUI. The only third-party package is Firebase Messaging (push, statistics off; owner 2026-12-27). **No other package** without the check below.
 - Bundle id `com.kursbul.app` (already in the API's `APPLE_CLIENT_IDS`).
 
 ## Rules

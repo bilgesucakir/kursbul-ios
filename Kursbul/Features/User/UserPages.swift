@@ -50,7 +50,7 @@ struct ApplicationsView: View {
                 .padding(.horizontal)
             }
         }
-        .navigationTitle("tab.myApplications")
+        .pageTitle("tab.myApplications")
         .ownListTools($query, items: applications) { sort in
             // The rows are applications, so the name that is sorted by says whose it is.
             switch sort {
@@ -207,7 +207,7 @@ struct UserApplicationPage: View {
                 }
             }
         }
-        .navigationTitle("apps.detail")
+        .pageTitle("apps.detail")
         .actionAlert(runner)
     }
 }
@@ -261,7 +261,7 @@ struct MyCoursesView: View {
             }
             .padding(.horizontal)
         }
-        .navigationTitle("tab.myCourses")
+        .pageTitle("tab.myCourses")
         .ownListTools($query, items: courses)
         .task(id: token) { await load() }
         .refreshable { token += 1 }
@@ -333,7 +333,7 @@ struct JoinWithCodeView: View {
         }
         .id(found == nil)
         .disabled(isBusy)
-        .navigationTitle("join.withCode")
+        .pageTitle("join.withCode")
         .onChange(of: form) { answered = [:] }
         .alert("join.sent", isPresented: $sent) { Button("action.ok") { dismiss() } }
     }
@@ -466,7 +466,7 @@ struct CourseJoinsView: View {
             }
             .id(token)
         }
-        .navigationTitle("join.requests")
+        .pageTitle("join.requests")
         .actionAlert(runner)
         .refreshable { token += 1 }
     }

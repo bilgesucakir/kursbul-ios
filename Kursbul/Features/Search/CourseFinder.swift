@@ -136,7 +136,7 @@ struct CourseFinderView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { if step != .results { footer } }
         .bandHead { progress }
         .navyBar()
-        .navigationTitle("finder.title")
+        .pageTitle("finder.title")
         .toolbar {
             // Back on the left, close on the right (owner).
             if step != .who, step != .results {
@@ -296,7 +296,7 @@ struct CourseFinderView: View {
             }
             WrapLayout {
                 ForEach(1...7, id: \.self) { day in
-                    chip(Text(verbatim: Calendar.current.weekdaySymbols[day % 7]), on: answers.days.contains(day)) { toggle(&answers.days, [day]) }
+                    chip(Text(verbatim: Calendar.app.weekdaySymbols[day % 7]), on: answers.days.contains(day)) { toggle(&answers.days, [day]) }
                 }
             }
         }

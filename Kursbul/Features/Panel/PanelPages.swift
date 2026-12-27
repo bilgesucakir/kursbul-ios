@@ -118,7 +118,7 @@ struct CoursesPage: View {
             }
             .id(ListKey(q, reload))
         }
-        .navigationTitle("panel.group.courses")
+        .pageTitle("panel.group.courses")
         .listTools(isFiltered: q.isFiltered, clear: { query.status = nil }, sort: $query.sort, sorts: CourseSort.allCases) {
             FilterPicker(title: "courses.status", selection: $query.status,
                          options: [CourseStatus.published, .draft, .archived].map { ($0, String(localized: $0.label)) })
@@ -136,7 +136,7 @@ struct CoursesPage: View {
 
 /// Whole amounts without kuruş ("₺900"), as on the course cards.
 func shortMoney(_ amount: Double, _ currency: String?) -> String {
-    amount.formatted(.currency(code: currency ?? "TRY").precision(.fractionLength(amount == amount.rounded() ? 0 : 2)))
+    amount.formatted(.currency(code: currency ?? "TRY").locale(.app).precision(.fractionLength(amount == amount.rounded() ? 0 : 2)))
 }
 
 /// "Ayşe Örnek (12)", as in the web tables.
@@ -219,7 +219,7 @@ struct ApplicationsPage: View {
             }
             .id(ListKey(q, reload))
         }
-        .navigationTitle(isOneCourse ? "course.applications" : "panel.tab.applications")
+        .pageTitle(isOneCourse ? "course.applications" : "panel.tab.applications")
         .listTools(isFiltered: isOneCourse ? q.status != nil : q.isFiltered, clear: clear, sort: $query.sort, sorts: ApplicationSort.allCases) {
             FilterPicker(title: "apps.status", selection: $query.status, options: ApplicationsQuery.statuses.map { ($0, name($0)) })
             if !isOneCourse {
@@ -292,7 +292,7 @@ struct MessagesPage: View {
             }
             .id(ListKey(order, reload))
         }
-        .navigationTitle("tab.messages")
+        .pageTitle("tab.messages")
         .toolbar { ToolbarItem(placement: .topBarLeading) { ListSortMenu(sort: $sort, sorts: ConversationSort.allCases) } }
         .refreshable { reload += 1 }
         .reloadOnReturn($reload)

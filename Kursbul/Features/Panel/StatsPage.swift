@@ -116,17 +116,17 @@ struct StatsPage: View {
             if !model.hidesDemand {
                 StatsCard("stats.demand", model.demand, isEmpty: { !StatsBar.hasNumbers(branches($0)) }, retry: retry) { demand in
                     if let districts = demand.districts, !districts.isEmpty {
-                        StatsNote(verbatim: districts.map(\.name).formatted(.list(type: .and)))
+                        StatsNote(verbatim: districts.map(\.name).formatted(.list(type: .and).locale(.app)))
                     }
                     BarRows(bars: branches(demand), color: CourseType.education.color)
                     if let access = demand.accessibility, let count = access.searchesWithDisabilityFilter.shown, count > 0, let share = access.sharePercent {
-                        StatsNote("stats.accessibility \(count.formatted()) \(percent(share / 100))")
+                        StatsNote("stats.accessibility \(count.formatted(.number.locale(.app))) \(percent(share / 100))")
                     }
                 }
             }
         }
         .bandHead { filters }
-        .navigationTitle("kurum.stats")
+        .pageTitle("kurum.stats")
         .toolbar {
             ToolbarItem(placement: .primaryAction) { StatsExportMenu(provider: provider, span: query.span) }
         }
@@ -197,7 +197,7 @@ struct StatsPage: View {
     private func branches(_ demand: DemandStats) -> [StatsBar] { demand.topBranches.map { StatsBar(id: $0.name, label: $0.name, value: $0.searches.shown) } }
 }
 
-private func percent(_ share: Double) -> String { share.formatted(.percent.precision(.fractionLength(0...1))) }
+private func percent(_ share: Double) -> String { share.formatted(.percent.locale(.app).precision(.fractionLength(0...1))) }
 
 private extension StatsSpan {
     var name: LocalizedStringKey {
@@ -295,7 +295,7 @@ private struct StatsTiles: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tile.kind.name).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                     HStack(alignment: .firstTextBaseline, spacing: KursbulSpacing.s2) {
-                        Text(tile.count.formatted()).font(KursbulFont.title).foregroundStyle(KursbulColor.ink)
+                        Text(tile.count.formatted(.number.locale(.app))).font(KursbulFont.title).foregroundStyle(KursbulColor.ink)
                         if let change = tile.change {
                             Text(verbatim: change.text).font(KursbulFont.smallStrong)
                                 .foregroundStyle(change.isDown ? KursbulColor.error : KursbulColor.success)
@@ -340,7 +340,7 @@ private struct FunnelSteps: View {
                 HStack {
                     Text(step.kind.name)
                     Spacer()
-                    Text(step.count.formatted()).font(KursbulFont.item)
+                    Text(step.count.formatted(.number.locale(.app))).font(KursbulFont.item)
                 }
                 Track(width: step.width, color: CourseType.education.color)
                 if let rate = step.rate { StatsNote("stats.rate \(percent(rate))") }
@@ -363,7 +363,7 @@ private struct ApplicationsChart: View {
                 .cornerRadius(4)
                 .annotation(position: .top, spacing: 2) {
                     if point.numbers.applications > 0 {
-                        Text(point.numbers.applications.formatted()).font(KursbulFont.label).foregroundStyle(KursbulColor.ink)
+                        Text(point.numbers.applications.formatted(.number.locale(.app))).font(KursbulFont.label).foregroundStyle(KursbulColor.ink)
                     }
                 }
         }
@@ -382,7 +382,7 @@ private struct ApplicationsChart: View {
     }
 
     private func name(_ point: FunnelStats.Point) -> String {
-        point.bucketStart.date.formatted(byMonth ? .dateTime.month(.abbreviated).year(.twoDigits) : .dateTime.day().month(.abbreviated))
+        point.bucketStart.date.formatted(byMonth ? .dateTime.locale(.app).month(.abbreviated).year(.twoDigits) : .dateTime.locale(.app).day().month(.abbreviated))
     }
 
     /// At most five dates under the bars, the newest always.
@@ -417,7 +417,7 @@ private struct CourseBars: View {
             HStack {
                 Text(title).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 Spacer()
-                Text(count.formatted()).font(KursbulFont.smallStrong).foregroundStyle(KursbulColor.ink)
+                Text(count.formatted(.number.locale(.app))).font(KursbulFont.smallStrong).foregroundStyle(KursbulColor.ink)
             }
             Track(width: StatsBar.width(count, of: most), color: color)
         }
@@ -436,7 +436,7 @@ private struct BarRows: View {
                     Text(verbatim: bar.label).foregroundStyle(KursbulColor.ink)
                     Spacer()
                     if let value = bar.value {
-                        Text(value.formatted()).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
+                        Text(value.formatted(.number.locale(.app))).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
                     } else {
                         StatsNote("stats.notEnough")
                     }
@@ -468,7 +468,7 @@ private struct StatsRing: View {
                     .cornerRadius(3)
             }
             .chartLegend(.hidden)
-            .overlay { Text(total.formatted()).font(KursbulFont.section).foregroundStyle(KursbulColor.ink) }
+            .overlay { Text(total.formatted(.number.locale(.app))).font(KursbulFont.section).foregroundStyle(KursbulColor.ink) }
             .frame(width: 120, height: 120)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
@@ -477,7 +477,7 @@ private struct StatsRing: View {
                         RoundedRectangle(cornerRadius: 3).fill(slice.color).frame(width: 12, height: 12).accessibilityHidden(true)
                         Text(verbatim: slice.name)
                         Spacer(minLength: 0)
-                        Text(verbatim: "\(slice.count.formatted()), \((Double(slice.count) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
+                        Text(verbatim: "\(slice.count.formatted(.number.locale(.app))), \((Double(slice.count) / Double(total)).formatted(.percent.locale(.app).precision(.fractionLength(0))))")
                             .font(KursbulFont.smallStrong)
                             .fixedSize()
                     }

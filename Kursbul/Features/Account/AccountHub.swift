@@ -115,7 +115,7 @@ private struct AccountHub: View {
             list
         }
         .background(KursbulColor.background)
-        .navigationTitle("tab.profile")
+        .pageTitle("tab.profile")
         .task { await model.loadIfNeeded() }
         .onAppear {
             // Back from a page that may have changed the account (name, email).

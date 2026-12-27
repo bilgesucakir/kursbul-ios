@@ -3,7 +3,7 @@ import MapKit
 import SwiftUI
 
 // Kurum paneli: Öğrenciler (doc 30), Malzeme (doc 34), kurum info edit and logo (docs 15, 25; no cover photo,
-// owner decision 2026-12-13), Lokasyonlar edit with stops and photos (doc 15), Ekip (doc 15), deleting the kurum
+// owner decision 2026-12-13), Lokasyonlar edit with stops (doc 15; no photos, owner 2026-12-27), Ekip (doc 15), deleting the kurum
 // (doc 15 "Deleting a provider"), creating a kurum and accepting an invitation (doc 15).
 
 /// The kurum's courses for pickers (id and name).
@@ -29,7 +29,7 @@ struct StudentsPage: View {
             }
             Section { StudentRows(provider: provider, query: $query, token: token) }
         }
-        .navigationTitle("kurum.students")
+        .pageTitle("kurum.students")
         .studentTools($query, sorts: StudentsQuery.sorts, courses: courses)
         .toolbar {
             ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("students.new", systemImage: "plus") } }
@@ -157,7 +157,7 @@ struct StudentFormView: View {
                 }
             }
         }
-        .navigationTitle(student == nil ? "students.new" : "students.edit")
+        .pageTitle(student == nil ? "students.new" : "students.edit")
         .toolbar {
             CloseToolbarItem()
             ToolbarItem(placement: .confirmationAction) {
@@ -270,7 +270,7 @@ struct StudentPage: View {
                 NavigationStack { EnrolView(provider: provider, studentId: id) }
             }
         }
-        .navigationTitle("kurum.student")
+        .pageTitle("kurum.student")
         .actionAlert(runner)
     }
 
@@ -309,7 +309,7 @@ private struct EnrolView: View {
             }
             .disabled(courseId == nil)
         }
-        .navigationTitle("students.enrol")
+        .pageTitle("students.enrol")
         .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
         .task { courses = await loadCourseRefs(appModel.api, provider.id) }
@@ -363,7 +363,7 @@ private struct StudentHistoryView: View {
                 }
             }
         }
-        .navigationTitle("students.history")
+        .pageTitle("students.history")
         .toolbar {
             if tab == 0 {
                 ToolbarItem(placement: .topBarLeading) {
@@ -410,7 +410,7 @@ struct EquipmentPage: View {
                 }
             }
         }
-        .navigationTitle("kurum.equipment")
+        .pageTitle("kurum.equipment")
         .listSearch($query.text, prompt: query.list == .items ? "equip.search" : "equip.searchLoans")
         .toolbar {
             if query.list == .loans {
@@ -486,7 +486,7 @@ private struct NewEquipmentView: View {
             }
             .disabled(request.name.isEmpty || !(1...EquipmentRules.mostPieces).contains(quantity ?? 0))
         }
-        .navigationTitle("equip.new")
+        .pageTitle("equip.new")
         .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
     }
@@ -558,7 +558,7 @@ struct EquipmentItemPage: View {
                 NavigationStack { EquipmentActionView(provider: provider, itemId: id, action: which) }
             }
         }
-        .navigationTitle("kurum.equipment")
+        .pageTitle("kurum.equipment")
         .actionAlert(runner)
     }
 }
@@ -622,7 +622,7 @@ private struct TakeBackView: View {
                 .disabled(condition == nil)
             } footer: { if condition == .hasarli || condition == .kayip { Text("equip.leavesTotal") } }
         }
-        .navigationTitle("equip.takeBack")
+        .pageTitle("equip.takeBack")
         .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
         .onAppear { quantity = max(1, loan.outstandingQuantity) }
@@ -735,7 +735,7 @@ private struct EquipmentActionView: View {
                 .disabled(courseId == nil || returnable == nil)
             }
         }
-        .navigationTitle("kurum.equipment")
+        .pageTitle("kurum.equipment")
         .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
         .task(id: search) {
@@ -784,7 +784,7 @@ private struct EquipmentImportView: View {
     @State private var check: EquipmentCheckResponse?
     @State private var result: EquipmentConfirmResponse?
 
-    private var lang: String { Locale.current.language.languageCode?.identifier == "en" ? "en" : "tr" }
+    private var lang: String { !Locale.app.isTurkish ? "en" : "tr" }
 
     var body: some View {
         let api = appModel.api
@@ -828,7 +828,7 @@ private struct EquipmentImportView: View {
                 }
             }
         }
-        .navigationTitle("equip.import")
+        .pageTitle("equip.import")
         .actionAlert(runner)
     }
 }
@@ -920,7 +920,7 @@ struct ProviderFormView: View {
                 Toggle("settings.summaryEmail", isOn: $form.monthlySummaryEmail.orFalse)
             }
         }
-        .navigationTitle(provider == nil ? "provider.create" : "kurum.info")
+        .pageTitle(provider == nil ? "provider.create" : "kurum.info")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("action.save") {
@@ -1076,22 +1076,6 @@ struct LocationFormView: View {
                     }
                     .disabled(newStop.stopName.isEmpty)
                 }
-                KursbulSection("course.photos") {
-                    ForEach(location.photos ?? []) { photo in
-                        HStack {
-                            RemoteImage(url: photo.urls?.small).frame(width: 96, height: 72).clipShape(RoundedRectangle(cornerRadius: KursbulSpacing.s3))
-                            Spacer()
-                            AsyncButton("photos.delete", role: .destructive, confirm: "photos.delete.confirm", runner: runner) {
-                                _ = try await appModel.api.send(LocationImageEndpoints.delete(providerId: provider.id, locationId: location.id, imageId: photo.id))
-                                await reloadLocation()
-                            }
-                        }
-                    }
-                    PhotoUploadButton(title: "photos.add", runner: runner) { file in
-                        _ = try await appModel.api.send(LocationImageEndpoints.add(providerId: provider.id, locationId: location.id, file: file))
-                        await reloadLocation()
-                    }
-                }
                 Section {
                     AsyncButton("loc.delete", role: .destructive, confirm: "loc.delete.confirm", runner: runner) {
                         _ = try await appModel.api.send(LocationEndpoints.delete(providerId: provider.id, locationId: location.id))
@@ -1100,7 +1084,7 @@ struct LocationFormView: View {
                 }
             }
         }
-        .navigationTitle(locationId == nil ? "loc.new" : "loc.edit")
+        .pageTitle(locationId == nil ? "loc.new" : "loc.edit")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("action.save") { Task { if await runner.run({ try await save() }) { dismiss() } } }
@@ -1272,7 +1256,7 @@ struct DeleteProviderView: View {
                 .disabled(password.isEmpty && code.count < 6)
             }
         }
-        .navigationTitle("deleteProvider.title")
+        .pageTitle("deleteProvider.title")
         .actionAlert(runner)
     }
 }
@@ -1300,7 +1284,7 @@ struct ActivityPage: View {
                           entry.actor?.name, dateTimeText(entry.occurredAt))
             }
         }
-        .navigationTitle("kurum.activity")
+        .pageTitle("kurum.activity")
     }
 }
 
@@ -1356,7 +1340,7 @@ struct ServiceAreasEditView: View {
                 }
             }
         }
-        .navigationTitle("info.serviceAreas")
+        .pageTitle("info.serviceAreas")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("acct.save") {

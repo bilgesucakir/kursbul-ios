@@ -75,7 +75,7 @@ struct RegisterView: View {
             FieldProblem(text: error.map(authErrorText))
             AuthSubmitButton("register.submit", isWorking: isWorking) { await submit() }
         } footer: {}
-        .navigationTitle("register.title")
+        .pageTitle("register.title")
         .task { versions = try? await appModel.api.send(LegalAPI.versions()) }
     }
 
@@ -152,7 +152,7 @@ struct LegalToggle: View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading) {
                 Text(title).font(KursbulFont.small).fixedSize(horizontal: false, vertical: true)
-                if let document, let url = safeURL(Locale.current.language.languageCode?.identifier == "tr" ? document.urlTr : document.urlEn) {
+                if let document, let url = safeURL(Locale.app.isTurkish ? document.urlTr : document.urlEn) {
                     Link("legal.read", destination: url).font(KursbulFont.small)
                 }
             }
@@ -196,7 +196,7 @@ struct ForgotPasswordView: View {
                 AuthSubmitButton("forgot.sendCode", isWorking: runner.isBusy) { await sendCode() }
             }
         } footer: {}
-        .navigationTitle("forgot.title")
+        .pageTitle("forgot.title")
         .actionAlert(runner)
         .alert("forgot.done", isPresented: $done) { Button("action.ok") { dismiss() } }
     }
@@ -292,7 +292,7 @@ struct VerifyEmailView: View {
         } footer: {
             signOutButton(appModel)
         }
-        .navigationTitle("verify.title")
+        .pageTitle("verify.title")
         .actionAlert(runner)
         .alert("verify.resent", isPresented: $resent) { Button("action.ok") {} }
     }
@@ -323,7 +323,7 @@ struct LegalUpdateView: View {
         } footer: {
             signOutButton(appModel)
         }
-        .navigationTitle("legalUpdate.title")
+        .pageTitle("legalUpdate.title")
         .actionAlert(runner)
         .task { versions = try? await appModel.api.send(LegalAPI.versions()) }
     }

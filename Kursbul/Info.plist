@@ -37,6 +37,16 @@
 	<string>Yakınınızdaki kursları göstermek için yaklaşık konumunuz kullanılır.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- Firebase: this phone is registered only while someone is signed in (PushRegistration), by installation id (API doc 35);
+	     nothing is measured and no method is swapped. -->
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
+	<key>FirebaseMessagingInstallationIdEnabled</key>
+	<true/>
+	<key>FirebaseDataCollectionDefaultEnabled</key>
+	<false/>
+	<key>FirebaseAppDelegateProxyEnabled</key>
+	<false/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Figtree.ttf</string>

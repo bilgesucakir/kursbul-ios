@@ -108,7 +108,7 @@ struct ListKey<Query: Hashable>: Hashable {
 }
 
 func shortDate(_ date: Date?) -> String {
-    date?.formatted(date: .abbreviated, time: .omitted) ?? ""
+    date?.appText(date: .abbreviated, time: .omitted) ?? ""
 }
 
 /// "label  value" row.

@@ -31,6 +31,7 @@ struct UserTabView: View {
                 .tabItem { TabLabel("tab.profile", symbol: "person", selected: selection == .profile) }
                 .tag(Tab.profile)
         }
+        .opensPushes(manager: false, badge: badge, destination: userDestination)
         .environment(saved)
         .environment(badge)
         .environment(\.publicActions, PublicActions(canSaveAndApply: true))

@@ -33,7 +33,7 @@ struct SearchFiltersView: View {
                 MultiChoiceRow(title: "filter.lesson", options: knownCases(LessonFormat.self), name: enumText, selection: $draft.lessonFormat)
             }
             KursbulSection("filter.when") {
-                MultiChoiceRow(title: "filter.days", options: Array(1...7), name: { Calendar.current.weekdaySymbols[$0 % 7] }, selection: $draft.days)
+                MultiChoiceRow(title: "filter.days", options: Array(1...7), name: { Calendar.app.weekdaySymbols[$0 % 7] }, selection: $draft.days)
                 TimePicker(title: "filter.startAfter", selection: $draft.startAfter)
                 TimePicker(title: "filter.endBefore", selection: $draft.endBefore)
             }
@@ -76,7 +76,7 @@ struct SearchFiltersView: View {
             }
             Section { Button("filter.clear") { draft = draft.cleared }.compactRow() }
         }
-        .navigationTitle("search.filters")
+        .pageTitle("search.filters")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("action.cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
@@ -195,8 +195,8 @@ private struct BranchChoicePage: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle("filter.branch")
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("filter.branchSearch"))
+        .pageTitle("filter.branch")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(verbatim: String(localized: "filter.branchSearch")))
         .task {
             var loaded: [(CourseType, [ReferenceBranch])] = []
             for type in types.isEmpty ? knownCases(CourseType.self) : types {
@@ -226,7 +226,7 @@ private struct BranchChoicePage: View {
 }
 
 extension ReferenceBranch {
-    var localizedName: String { Locale.current.language.languageCode?.identifier == "tr" || nameEn.isEmpty ? nameTr : nameEn }
+    var localizedName: String { Locale.app.isTurkish || nameEn.isEmpty ? nameTr : nameEn }
 }
 
 extension [ReferenceBranch] {
@@ -307,7 +307,7 @@ private struct NumberBox: View {
     }
 
     private var parsed: Decimal? { Decimal(string: text.replacingOccurrences(of: ",", with: ".")) }
-    private func show() { text = value.map { $0.formatted(.number.grouping(.never)) } ?? "" }
+    private func show() { text = value.map { $0.formatted(.number.locale(.app).grouping(.never)) } ?? "" }
 }
 
 /// A day that may stay empty.

@@ -47,4 +47,4 @@ struct DecimalField: View {
     }
 }
 
-func amountInputText(_ amount: Decimal?) -> String { AmountInput.text(amount, decimalMark: Locale.current.decimalSeparator ?? ",") }
+func amountInputText(_ amount: Decimal?) -> String { AmountInput.text(amount, decimalMark: Locale.app.decimalSeparator ?? ",") }

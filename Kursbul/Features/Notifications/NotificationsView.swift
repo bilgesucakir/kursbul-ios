@@ -71,7 +71,7 @@ struct NotificationsView: View {
             NotificationDays(unreadOnly: unreadOnly, api: appModel.api) { item in row(item) }
                 .id("\(token)-\(unreadOnly)")
         }
-        .navigationTitle("tab.notifications")
+        .pageTitle("tab.notifications")
         .refreshable { token += 1; await badge.refresh(appModel.api) }
         .actionAlert(runner)
         .task { if lively, names.isEmpty { names = await NotificationNames.load(appModel.api) } }

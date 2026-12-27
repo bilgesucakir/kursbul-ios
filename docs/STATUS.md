@@ -8,6 +8,7 @@
 
 | Date | What | Where |
 |---|---|---|
+| 2026-12-27 | **Push, language in the app, no course photos (owner).** Push with Firebase Messaging 13.3.0, statistics off (`PushRegistration.swift`, `FirebasePush.swift`, `PushTap.swift`, tested): the phone is registered after sign-in and removed at sign-out, a tap opens the page. Tried with simulated pushes; **no real push yet**. The rows of Bildirimler on the kurum side open their page (they did nothing before). Dil in Profilim changes the whole app at once (`AppLanguage.swift`, tested): code that makes text, dates or numbers uses `.app` in place of `.current`, and page titles use `pageTitle`. A kurum adds only its logo; the photo pages of courses and locations are gone | `Kursbul/Platform`, `Features/Notifications`, `Features/Panel` |
 | 2026-12-27 | **Kurum side, rest of part B, and Malzeme from part A (owner).** Aidat: a course's page shows each student with their **own** period, so a yearly course no longer records the wrong 12 months; tick one, several or all, then Tutar, Ödeme tarihi and Not per student and one Kaydet. A student page lists every period, several can be paid at once; Ödenmeyenler opens it. A one-time course has Ödeme tarihleri. An amount is read as Turkish or English ("1.250" was read as 1,25). Bilgiler has a working-hours editor, Konumlar a pin picker; **a location without a pin no longer saves the middle of the district as its exact place.** Malzeme forms start empty: quantity, İade, reason and Durum must be chosen. More error texts. The clock in the status bar stays white on the navy bar. The generator took `Period` inside a type for a string; fixed. Tried on the simulator against a local API: aidat for all five kinds of price (saved for yearly, monthly and one-time), hours, moving a pin; the Malzeme forms were opened, not saved. **Not tried:** a real iPhone, a new pin found by address, refused payments. | `Kursbul/Features/Panel` (`DuesEntry…`, `WorkingHours…`, `PinPicker`, `EquipmentRules`), `Design/AmountField.swift`, `KursbulKit/…/AmountInput.swift` |
 | 2026-12-27 | **Aidat by month range; Malzeme (owner).** A course paid by term asks for Başlangıç ayı and Bitiş ayı (`TermRules.swift`, tested) and shows "Ekim – Aralık 2026"; no name of a term. The page opens on the recorded term that is running, else on this month. **Needs API V41 live before a term can be saved.** Ödeme hatırlatması is only offered on monthly courses, as the API allows. The hint "Sağlık bilgisi yazmayın." is gone. The switch Malzemeler / Verilenler (and Ödenmeyenler / Ödemeler) stands on the page colour without a card; no dots between values in the panel lists. Checked in the simulator against a local API, one term recorded there. |
 | 2026-12-27 | **Kurum side, part B, first piece: every search, filter and sort of the web** on the panel lists (`Design/ListTools.swift`, `PanelListQueries.swift`, tested). Seen in the simulator: Kurslar, Öğrenciler, Başvurular, Aidat, course Aidat and Malzeme; the other lists are only compiled. Still open in B: single aidat record, a payment date per student in bulk aidat, working-hours editor, pin picker. |
@@ -53,7 +54,7 @@ The web and Android went on while this app waited since 2026-12-13. The order no
 
 **Later phases**
 - Visual pass (owner: "later"): Grafit + Figtree from the web `DESIGN.md`, bundle the font, app icon, high-contrast colours.
-- Membership with StoreKit 2 (phase 7), push (needs Firebase and an APNs key, see roadmap phase 7), App Store (phase 9).
+- Membership with StoreKit 2 (phase 7), App Store (phase 9).
 
 **Other repos**
 - API: the cover removal (migration V37) has not run its database tests (no Docker on this Mac); run `./mvnw test` with Docker before merging. API doc 01 still says guests can't search; bring it in line with the public routes.
@@ -70,7 +71,7 @@ The web and Android went on while this app waited since 2026-12-13. The order no
 | iOS 3 | **User side:** Kurs ara (filters, list, map, course page), Kaydedilenler, Başvurularım with the apply flow, Kurslarım and Kurs alanı, Mesajlar, Profilim (Kampanyalar removed 2026-12-27) | iOS 2 | 🟡 Built 2026-12-13, compiled, plain styling; not run |
 | iOS 4 | **Kurum paneli:** same order as web UI 3–10 | iOS 2, web spec | 🟡 Built 2026-12-13, compiled, plain styling; not run; OWNER / STAFF gating still only by the API |
 | iOS 5 | **Membership:** StoreKit 2 products, buy, upgrade, restore, attach to the API | iOS 4, App Store Connect products | ⏳ Open |
-| iOS 6 | **Push** | Firebase iOS app, APNs key | ⏳ Open |
+| iOS 6 | **Push** | Firebase iOS app, APNs key | 🟡 Built 2026-12-27; a real push on an iPhone is open |
 | iOS 7 | **App Store:** privacy answers, review notes, demo accounts for both sides, screenshots, TestFlight | all above | ⏳ Open |
 
 ## 4. Open decisions

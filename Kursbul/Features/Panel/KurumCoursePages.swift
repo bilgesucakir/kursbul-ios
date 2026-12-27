@@ -1,7 +1,7 @@
 import KursbulKit
 import SwiftUI
 
-// Kurum paneli, one course: the course form (doc 16), photos (doc 25), Üyeler with the join code and join
+// Kurum paneli, one course: the course form (doc 16; no photos, owner 2026-12-27), Üyeler with the join code and join
 // requests (doc 31), Kurs alanı for staff (doc 20), Yoklama (doc 32) and Aidat (doc 33).
 
 /// Exports carry personal data: the person confirms the KVKK note first (doc 24), then the file opens in the
@@ -46,7 +46,6 @@ struct CourseToolsSection: View {
         KursbulSection("course.tools") {
             NavigationLink { CourseFormView(provider: provider, courseId: courseId) } label: { Label("course.edit", systemImage: "pencil") }
             NavigationLink { CourseCalendarPage(provider: provider, course: course) } label: { Label("course.calendar", systemImage: "calendar") }
-            NavigationLink { CoursePhotosView(provider: provider, courseId: courseId) } label: { Label("course.photos", systemImage: "photo.on.rectangle") }
             NavigationLink { CourseMembersView(provider: provider, courseId: courseId) } label: { Label("course.members", systemImage: "person.3") }
             NavigationLink { StaffCourseSpaceView(provider: provider, courseId: courseId) } label: { Label("course.space", systemImage: "megaphone") }
             NavigationLink { AttendanceListView(provider: provider, courseId: courseId) } label: { Label("course.attendance", systemImage: "checklist") }
@@ -117,7 +116,7 @@ struct CourseFormView: View {
                 fields
             }
         }
-        .navigationTitle(courseId == nil ? "course.new" : "course.edit")
+        .pageTitle(courseId == nil ? "course.new" : "course.edit")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("action.save") { Task { await save() } }
@@ -139,7 +138,7 @@ struct CourseFormView: View {
             EnumPicker(title: "form.lessonFormat", selection: $form.lessonFormat)
             Picker("form.branch", selection: $form.branchId) {
                 Text("form.branch.custom").tag(Int?.none)
-                ForEach(branches) { Text(Locale.current.language.languageCode?.identifier == "tr" ? $0.nameTr : $0.nameEn).tag(Int?.some($0.id)) }
+                ForEach(branches) { Text(Locale.app.isTurkish ? $0.nameTr : $0.nameEn).tag(Int?.some($0.id)) }
             }
             if form.branchId == nil { TextField("form.customBranch", text: $form.customBranchName.orEmpty) }
             OptionalEnumPicker(title: "course.level", selection: $form.level)
@@ -261,7 +260,7 @@ private struct ScheduleSlotEditor: View {
     var body: some View {
         VStack(alignment: .leading) {
             Picker("form.day", selection: $slot.dayOfWeek) {
-                ForEach(1...7, id: \.self) { Text(Calendar.current.weekdaySymbols[$0 % 7]).tag($0) }
+                ForEach(1...7, id: \.self) { Text(Calendar.app.weekdaySymbols[$0 % 7]).tag($0) }
             }
             HStack(spacing: KursbulSpacing.s4) {
                 DatePicker("form.from", selection: time($slot.startTime), displayedComponents: .hourAndMinute)
@@ -280,45 +279,6 @@ private struct ScheduleSlotEditor: View {
             let c = Calendar.current.dateComponents([.hour, .minute], from: date)
             text.wrappedValue = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
         })
-    }
-}
-
-/// Fotoğraflar of a course (doc 25): add, remove.
-struct CoursePhotosView: View {
-    let provider: ProviderSummary
-    let courseId: UUID
-    @Environment(AppModel.self) private var appModel
-    @State private var runner = ActionRunner()
-    @State private var token = 0
-
-    var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        let c = courseId
-        KursbulList {
-            Section {
-                PhotoUploadButton(title: "photos.add", runner: runner) { file in
-                    _ = try await api.send(CourseImageEndpoints.add(providerId: p, courseId: c, file: file))
-                    token += 1
-                }
-            }
-            ResourceSection(fetch: { try await api.send(FullReadEndpoints.course(p, c)).photos ?? [] }) { photos in
-                if photos.isEmpty { Text("page.empty").foregroundStyle(KursbulColor.muted) }
-                ForEach(photos) { photo in
-                    HStack {
-                        RemoteImage(url: photo.urls?.small).frame(width: 96, height: 72).clipShape(RoundedRectangle(cornerRadius: KursbulSpacing.s3))
-                        Spacer()
-                        AsyncButton("photos.delete", role: .destructive, confirm: "photos.delete.confirm", runner: runner) {
-                            _ = try await api.send(CourseImageEndpoints.delete(providerId: p, courseId: c, imageId: photo.id))
-                            token += 1
-                        }
-                    }
-                }
-            }
-            .id(token)
-        }
-        .navigationTitle("course.photos")
-        .actionAlert(runner)
     }
 }
 
@@ -375,7 +335,7 @@ struct CourseMembersView: View {
             }
             .id(token)
         }
-        .navigationTitle("course.members")
+        .pageTitle("course.members")
         .studentTools($query, sorts: StudentsQuery.sortsInCourse, courses: nil)
         .actionAlert(runner)
         .refreshable { token += 1 }
@@ -436,7 +396,7 @@ struct JoinRequestPage: View {
                 }
             }
         }
-        .navigationTitle("join.request")
+        .pageTitle("join.request")
         .actionAlert(runner)
     }
 }
@@ -460,7 +420,7 @@ struct KurumJoinRequestsPage: View {
             }
             .id(token)
         }
-        .navigationTitle("join.requests")
+        .pageTitle("join.requests")
         .refreshable { token += 1 }
         .reloadOnReturn($token)
     }
@@ -531,7 +491,7 @@ struct StaffCourseSpaceView: View {
                 .id("e\(token)")
             }
         }
-        .navigationTitle("course.space")
+        .pageTitle("course.space")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -594,7 +554,7 @@ private struct AnnouncementForm: View {
             TextField("space.body", text: $edit.request.body, axis: .vertical).lineLimit(4...12)
             Toggle("space.pinned", isOn: $edit.request.pinned.orFalse)
         }
-        .navigationTitle("space.announcement")
+        .pageTitle("space.announcement")
         .toolbar {
             CloseToolbarItem()
             ToolbarItem(placement: .confirmationAction) {
@@ -625,7 +585,7 @@ private struct EventForm: View {
             TextField("space.body", text: $edit.request.description.orEmpty, axis: .vertical).lineLimit(3...8)
             TextField("space.linkUrl", text: $edit.request.linkUrl.orEmpty).keyboardType(.URL).textInputAutocapitalization(.never)
         }
-        .navigationTitle("space.event")
+        .pageTitle("space.event")
         .toolbar {
             CloseToolbarItem()
             ToolbarItem(placement: .confirmationAction) {
@@ -682,7 +642,7 @@ struct AttendanceListView: View {
             }
         }
         .id("\(token)\(student?.uuidString ?? "")\(days?.text ?? "")")
-        .navigationTitle("course.attendance")
+        .pageTitle("course.attendance")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 ListFilterMenu(isFiltered: student != nil || days != nil, clear: { studentId = nil; range = nil }) {
@@ -736,7 +696,7 @@ struct AttendanceSessionView: View {
                 }
             }
         }
-        .navigationTitle(sessionId == nil ? "att.new" : "att.session")
+        .pageTitle(sessionId == nil ? "att.new" : "att.session")
         .actionAlert(runner)
         .task { await load() }
     }
@@ -826,7 +786,7 @@ struct DuesRecordView: View {
                 KursbulSection("dues.cancelReason") { Text(reason) }
             }
         }
-        .navigationTitle("dues.record")
+        .pageTitle("dues.record")
         .actionAlert(runner)
         .onAppear {
             amount = record.amount
@@ -864,7 +824,7 @@ struct DuesReminderView: View {
                 }
             } footer: { Text("dues.reminder.footer") }
         }
-        .navigationTitle("dues.reminder")
+        .pageTitle("dues.reminder")
         .actionAlert(runner)
         .task {
             guard let answer = try? await appModel.api.send(DuesReminderEndpoints.get(providerId: provider.id, courseId: courseId)) else { return }
@@ -910,7 +870,7 @@ struct KurumDuesPage: View {
             if let sum, sum.count > 0 {
                 Section {
                     if let days = query.paidOn { ValueRow(label: "dues.paidOn", value: days.text) }
-                    ValueRow(label: isUnpaid ? "att.student" : "dues.paymentCount", value: sum.count.formatted())
+                    ValueRow(label: isUnpaid ? "att.student" : "dues.paymentCount", value: sum.count.formatted(.number.locale(.app)))
                     ValueRow(label: isUnpaid ? "dues.unpaidTotal" : "equip.total", value: moneyText(sum.amount, currency: sum.currency))
                 }
             }
@@ -921,7 +881,7 @@ struct KurumDuesPage: View {
                 }
             }
         }
-        .navigationTitle("kurum.dues")
+        .pageTitle("kurum.dues")
         .listSearch($query.text, prompt: "dues.search")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

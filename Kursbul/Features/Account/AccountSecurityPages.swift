@@ -45,7 +45,7 @@ struct SecurityPage: View {
             }
         }
         .font(KursbulFont.body)
-        .navigationTitle("acct.security")
+        .pageTitle("acct.security")
         .onChange(of: password.done) { _, done in
             // The API ended every session, this one too.
             if done { Task { await appModel.signOut() } }
@@ -220,7 +220,7 @@ struct SignInMethodsPage: View {
             }
         }
         .font(KursbulFont.body)
-        .navigationTitle("acct.methods")
+        .pageTitle("acct.methods")
         .confirmationDialog("acct.methods.unlink.title", isPresented: Binding(get: { toUnlink != nil }, set: { if !$0 { toUnlink = nil } }),
                             titleVisibility: .visible, presenting: toUnlink) { row in
             Button("acct.methods.unlink", role: .destructive) {
@@ -290,7 +290,7 @@ struct DataPage: View {
             }
         }
         .font(KursbulFont.body)
-        .navigationTitle("acct.data")
+        .pageTitle("acct.data")
         .sheet(isPresented: $showDelete) { DeleteAccountSheet(model: delete) }
         .onChange(of: delete.deleted) { _, deleted in
             if deleted { Task { await appModel.signOut() } }
@@ -350,7 +350,7 @@ private struct DeleteAccountSheet: View {
                 }
             }
             .font(KursbulFont.body)
-            .navigationTitle("acct.delete.title")
+            .pageTitle("acct.delete.title")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("action.cancel") { dismiss() } }
             }

@@ -70,14 +70,15 @@ The new look (Design 3.0 colours, Figtree) is on every page; the app icon is sti
 | Mesajlar (user) | List, thread, both refresh by themselves, block, unblock, report | – |
 | Bildirimler | List by day, badge, aidat reminder dates, opens pages | – |
 | Profil | All account pages, saved courses, Görünüm (theme, language) | – |
-| Kurum: Kurslar | List, create, edit, publish, photos, Takvim | Tab counts, warning before losing changes |
+| Kurum: Kurslar | List, create, edit, publish, Takvim (no photos, owner 2026-12-27) | Tab counts, warning before losing changes |
 | Kurum: Üyeler, Yoklama, Aidat | All tabs, aidat per student, date filters | Web's Yoklama flow |
 | Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | Editing an enrolment, attendance Excel for all courses |
 | Kurum: Bilgiler, Konumlar, Ekip | Forms, geocoding, stops, team | Stop suggestions |
 | Kurum: İstatistikler | Tiles and charts per question, period and course menus | – |
 | Kurum: Üyelik | State and limits | Plan name, free month, comparison, buying |
 | Plan rules (Başlangıç / Profesyonel) | none | Everything is shown to every plan |
-| Push, buying | none | Phases 7 and 8 |
+| Push | Register, remove, open the page on tap | A real push on an iPhone; weekly digest opens the search |
+| Buying | none | Phase 8 |
 
 ## 3. Phases
 
@@ -128,8 +129,9 @@ Use kursbul-android `docs/comparison-investigation-kurum.md` as the checklist fo
 ### Phase 7. Push (M)
 - **App:** register after sign-in, remove at sign-out, ask permission after the first application or message, open the right page on tap.
 - **API, small change likely:** the server addresses phones by Firebase installation ID and sends only an Android block. iOS probably needs its own block for sound and grouping. The API doc says no change is needed; test this first.
-- **Library:** this needs Firebase Messaging, the app's first third-party package. It needs a vulnerability check and the owner's yes.
-- **Owner:** iOS app in Firebase, APNs key, push capability.
+- **Library:** Firebase Messaging 13.3.0, approved by the owner 2026-12-27, statistics off.
+- **Owner:** iOS app in Firebase, APNs key and push capability are done (2026-12-27).
+- **Built 2026-12-27**, tried with simulated pushes. Open: a real push on an iPhone, sound and grouping, the weekly digest.
 
 ### Phase 8. Buying the membership (M)
 - **App:** StoreKit 2 buy, upgrade, downgrade, restore, and hand in unfinished purchases again. A Google Play membership is shown, without buy buttons.
@@ -152,7 +154,7 @@ Real iPhone test of both sides, Larger Text, VoiceOver, privacy answers, demo ac
 | 1 | Long lists: numbered pages as on Android, or load while scrolling? | Load while scrolling; it is the iOS habit and already built | Phase 2 |
 | 2 | Kampanyalar: iOS has it, Android dropped it, the web has no user page | **Decided 2026-12-27 (owner): removed from the app** | Done |
 | 3 | Geçmiş (activity log) is in the iOS panel but not in the Android menu | Keep it out of the first release | Phase 5 |
-| 4 | Firebase Messaging as the first third-party package? | Yes, the server already uses Firebase | Phase 7 |
+| 4 | Firebase Messaging as the first third-party package? | **Decided 2026-12-27 (owner): yes, without statistics** | Done |
 | 5 | Final logo and app icon | Use the wordmark until then; an icon is needed for TestFlight | Phase 9 |
 
 ## 6. Not planned

@@ -221,8 +221,8 @@ struct DateBlock: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(date.formatted(.dateTime.day())).font(KursbulFont.section)
-            Text(date.formatted(.dateTime.month(.abbreviated))).font(KursbulFont.label)
+            Text(date.formatted(.dateTime.locale(.app).day())).font(KursbulFont.section)
+            Text(date.formatted(.dateTime.locale(.app).month(.abbreviated))).font(KursbulFont.label)
         }
         .foregroundStyle(.white)
         .frame(width: size, height: size)

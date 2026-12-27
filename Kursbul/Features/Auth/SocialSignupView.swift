@@ -33,7 +33,7 @@ struct SocialSignupView: View {
                     .accessibilityIdentifier("social.error")
                 AuthSubmitButton("social.submit", isWorking: model.isWorking) { await model.submit() }
             } footer: {}
-            .navigationTitle("social.title")
+            .pageTitle("social.title")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { appModel.cancelSocialSignup() } }
             }
