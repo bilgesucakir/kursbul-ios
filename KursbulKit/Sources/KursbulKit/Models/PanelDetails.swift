@@ -242,11 +242,6 @@ public enum PanelDetailsAPI {
     public static func setAccepting(_ p: UUID, _ c: UUID, accepting: Bool, version: Int) -> Endpoint<CourseDetail> {
         Endpoint(.put, course(p, c, "accepting-applications"), body: RequestBody(AcceptingBody(accepting: accepting, version: version)))
     }
-    public static func courseApplications(_ p: UUID, _ c: UUID, page: Int, size: Int = 20) -> Endpoint<PagedResponse<ApplicationRow>> {
-        Endpoint(.get, course(p, c, "applications"),
-                 query: [QueryItem("sort", "NEWEST"), QueryItem("page", String(page)), QueryItem("size", String(size))])
-    }
-
     // Applications (doc 19)
     public static func application(_ p: UUID, _ a: UUID) -> Endpoint<ApplicationFull> { Endpoint(.get, application(p, a)) }
     public static func review(_ p: UUID, _ a: UUID, version: Int) -> Endpoint<ApplicationFull> {

@@ -1344,13 +1344,15 @@ public struct DistrictResponseCentroid: Codable, Sendable, Equatable {
 public struct DuesBulkRequest: Codable, Sendable, Equatable {
     public var studentIds: [UUID]
     public var period: LocalDate?
+    public var periodEnd: LocalDate?
     public var periodLabel: String?
     public var paidOn: LocalDate?
     public var note: String?
 
-    public init(studentIds: [UUID], period: LocalDate? = nil, periodLabel: String? = nil, paidOn: LocalDate? = nil, note: String? = nil) {
+    public init(studentIds: [UUID], period: LocalDate? = nil, periodEnd: LocalDate? = nil, periodLabel: String? = nil, paidOn: LocalDate? = nil, note: String? = nil) {
         self.studentIds = studentIds
         self.period = period
+        self.periodEnd = periodEnd
         self.periodLabel = periodLabel
         self.paidOn = paidOn
         self.note = note
@@ -1442,14 +1444,16 @@ public struct DuesCourseResponse: Codable, Sendable, Equatable {
 public struct DuesMultiPeriodRequest: Codable, Sendable, Equatable {
     public var studentId: UUID
     public var periods: [LocalDate]
+    public var periodEnds: [LocalDate]?
     public var periodLabels: [String]?
     public var amount: Decimal?
     public var paidOn: LocalDate?
     public var note: String?
 
-    public init(studentId: UUID, periods: [LocalDate], periodLabels: [String]? = nil, amount: Decimal? = nil, paidOn: LocalDate? = nil, note: String? = nil) {
+    public init(studentId: UUID, periods: [LocalDate], periodEnds: [LocalDate]? = nil, periodLabels: [String]? = nil, amount: Decimal? = nil, paidOn: LocalDate? = nil, note: String? = nil) {
         self.studentId = studentId
         self.periods = periods
+        self.periodEnds = periodEnds
         self.periodLabels = periodLabels
         self.amount = amount
         self.paidOn = paidOn
@@ -1507,14 +1511,16 @@ public struct DuesRecordPageResponse: Codable, Sendable, Equatable {
 public struct DuesRecordRequest: Codable, Sendable, Equatable {
     public var studentId: UUID
     public var period: LocalDate?
+    public var periodEnd: LocalDate?
     public var periodLabel: String?
     public var amount: Decimal?
     public var paidOn: LocalDate?
     public var note: String?
 
-    public init(studentId: UUID, period: LocalDate? = nil, periodLabel: String? = nil, amount: Decimal? = nil, paidOn: LocalDate? = nil, note: String? = nil) {
+    public init(studentId: UUID, period: LocalDate? = nil, periodEnd: LocalDate? = nil, periodLabel: String? = nil, amount: Decimal? = nil, paidOn: LocalDate? = nil, note: String? = nil) {
         self.studentId = studentId
         self.period = period
+        self.periodEnd = periodEnd
         self.periodLabel = periodLabel
         self.amount = amount
         self.paidOn = paidOn
@@ -3240,6 +3246,47 @@ public struct PromotionResponse: Codable, Sendable, Equatable, Identifiable {
         self.code = code
         self.url = url
         self.endsAt = endsAt
+    }
+}
+
+/// `dto.application.ProviderApplicationSummaryResponse`
+public struct ProviderApplicationSummaryResponse: Codable, Sendable, Equatable, Identifiable {
+    public var id: UUID
+    public var version: Int?
+    public var status: ApplicationStatus?
+    public var courseId: UUID?
+    public var courseType: CourseType?
+    public var courseName: String?
+    public var providerName: String?
+    public var applicantFirstName: String?
+    public var applicantLastName: String?
+    public var applicantAge: Int
+    public var applicantGrade: Int?
+    public var relationship: ApplicantRelationship?
+    public var submittedAt: Date?
+    public var updatedAt: Date?
+    public var providerSeenAt: Date?
+    public var unseen: Bool
+    public var conversationId: UUID?
+
+    public init(id: UUID, version: Int? = nil, status: ApplicationStatus? = nil, courseId: UUID? = nil, courseType: CourseType? = nil, courseName: String? = nil, providerName: String? = nil, applicantFirstName: String? = nil, applicantLastName: String? = nil, applicantAge: Int, applicantGrade: Int? = nil, relationship: ApplicantRelationship? = nil, submittedAt: Date? = nil, updatedAt: Date? = nil, providerSeenAt: Date? = nil, unseen: Bool, conversationId: UUID? = nil) {
+        self.id = id
+        self.version = version
+        self.status = status
+        self.courseId = courseId
+        self.courseType = courseType
+        self.courseName = courseName
+        self.providerName = providerName
+        self.applicantFirstName = applicantFirstName
+        self.applicantLastName = applicantLastName
+        self.applicantAge = applicantAge
+        self.applicantGrade = applicantGrade
+        self.relationship = relationship
+        self.submittedAt = submittedAt
+        self.updatedAt = updatedAt
+        self.providerSeenAt = providerSeenAt
+        self.unseen = unseen
+        self.conversationId = conversationId
     }
 }
 

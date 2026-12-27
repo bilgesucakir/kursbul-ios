@@ -1,6 +1,6 @@
 # Names of filters and sorts
 
-One wording for iOS, web and Android (owner 2026-12-27). The user side of iOS, the web and Android follow it; the kurum side of iOS has no sorts yet.
+One wording for iOS, web and Android (owner 2026-12-27). iOS (both sides), the web and the user side of Android follow it.
 
 ## Rules
 

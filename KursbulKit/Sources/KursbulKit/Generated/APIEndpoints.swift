@@ -340,16 +340,18 @@ public enum DeviceEndpoints {
 
 public enum DuesEndpoints {
     /// `GET /api/v1/providers/{providerId}/courses/{courseId}/dues` (DuesController.list)
-    public static func list(providerId: UUID, courseId: UUID, period: LocalDate? = nil) -> Endpoint<DuesCourseResponse> {
+    public static func list(providerId: UUID, courseId: UUID, period: LocalDate? = nil, periodEnd: LocalDate? = nil) -> Endpoint<DuesCourseResponse> {
         var query: [QueryItem] = []
         if let value = period { query.append(QueryItem("period", value.isoString)) }
+        if let value = periodEnd { query.append(QueryItem("periodEnd", value.isoString)) }
         return Endpoint(.get, ["providers", providerId.pathSegment, "courses", courseId.pathSegment, "dues"], query: query)
     }
 
     /// `GET /api/v1/providers/{providerId}/courses/{courseId}/dues/students` (DuesController.students)
-    public static func students(providerId: UUID, courseId: UUID, period: LocalDate? = nil) -> Endpoint<DuesStudentsResponse> {
+    public static func students(providerId: UUID, courseId: UUID, period: LocalDate? = nil, periodEnd: LocalDate? = nil) -> Endpoint<DuesStudentsResponse> {
         var query: [QueryItem] = []
         if let value = period { query.append(QueryItem("period", value.isoString)) }
+        if let value = periodEnd { query.append(QueryItem("periodEnd", value.isoString)) }
         return Endpoint(.get, ["providers", providerId.pathSegment, "courses", courseId.pathSegment, "dues", "students"], query: query)
     }
 
@@ -710,6 +712,20 @@ public enum PromotionEndpoints {
     /// `GET /api/v1/promotions` (PromotionController.list)
     public static func list() -> Endpoint<[PromotionResponse]> {
         Endpoint(.get, ["promotions"])
+    }
+}
+
+public enum ProviderApplicationEndpoints {
+    /// `GET /api/v1/providers/{providerId}/courses/{courseId}/applications` (ProviderApplicationController.listOfCourse)
+    public static func listOfCourse(providerId: UUID, courseId: UUID, status: ApplicationStatus? = nil, unseen: Bool? = nil, q: String? = nil, sort: ApplicationListSort? = nil, page: Int? = nil, size: Int? = nil) -> Endpoint<PagedResponse<ProviderApplicationSummaryResponse>> {
+        var query: [QueryItem] = []
+        if let value = status { query.append(QueryItem("status", value.rawValue)) }
+        if let value = unseen { query.append(QueryItem("unseen", (value ? "true" : "false"))) }
+        if let value = q { query.append(QueryItem("q", value)) }
+        if let value = sort { query.append(QueryItem("sort", value.rawValue)) }
+        if let value = page { query.append(QueryItem("page", String(value))) }
+        if let value = size { query.append(QueryItem("size", String(value))) }
+        return Endpoint(.get, ["providers", providerId.pathSegment, "courses", courseId.pathSegment, "applications"], query: query)
     }
 }
 

@@ -34,6 +34,7 @@ targets:
       - path: Kursbul
         excludes:
           - "**/*.md"
+          - "**/* 2.*"   # copies that iCloud Drive makes of files on the Desktop
     dependencies:
       - package: KursbulKit
     entitlements:
@@ -77,6 +78,7 @@ targets:
     platform: iOS
     sources:
       - path: KursbulTests
+        excludes: ["**/* 2.*"]
     dependencies:
       - target: Kursbul
       - package: KursbulKit

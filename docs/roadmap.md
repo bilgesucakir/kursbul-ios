@@ -50,7 +50,7 @@ User side first, then the kurum side with the same steps. The web is the referen
 | 2. Add missing functions (user) | All web filters and Sırala in Ara; Program, Yoklama, Aidat in the course space; location and notification questions | Written, on the simulator; waits for the owner |
 | 3. New page (user) | Course finder, "Ne arayacağınızı bilmiyor musunuz?" | Written, on the simulator; waits for the owner |
 | 4. Rest of the user side | Başvur in steps with empty defaults, status history, messages that refresh by themselves, unblock in the thread, map clusters, venue maps, contact links, notification days, resend countdown, Görünüm | Written, tried on the simulator (light and dark) with a local account; waits for the owner |
-| 5. Kurum side | Compare each page with the web, then: fix, add missing functions, new pages (phases 1, 5 and 6); bulk aidat with a payment date per student, as on the web | Next |
+| 5. Kurum side | Compare each page with the web, then: fix, add missing functions, new pages (phases 1, 5 and 6); bulk aidat with a payment date per student, as on the web. Order (owner): C new pages, B missing functions, A wrong-data fixes | In progress: C done (Takvim, İstatistikler); B: filters, sorts and search done, aidat by month range done |
 | 6. Push, buying, release | Phases 7, 8, 9 | Needs the owner's accounts |
 
 The phases below keep the details; where a phase and this table differ, the table is right.
@@ -68,7 +68,7 @@ The new look (Design 3.0 colours, Figtree) is on every page; the app icon is sti
 | Mesajlar (user) | List, thread, both refresh by themselves, block, unblock, report | – |
 | Bildirimler | List by day, badge, aidat reminder dates, opens pages | – |
 | Profil | All account pages, saved courses, Görünüm (theme, language) | – |
-| Kurum: Kurslar | List, create, edit, publish, photos | Takvim tab, tab counts, warning before losing changes |
+| Kurum: Kurslar | List, create, edit, publish, photos, Takvim | Tab counts, warning before losing changes |
 | Kurum: Üyeler, Yoklama, Aidat | All tabs exist | Wrong data (Phase 1), single and multi-period aidat, date filter |
 | Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | Editing an enrolment, attendance Excel for all courses, forms start pre-answered |
 | Kurum: Bilgiler, Konumlar, Ekip | Forms, geocoding, stops, team | Working-hours editor, pin picker, stop suggestions |

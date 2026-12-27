@@ -212,44 +212,27 @@ extension LocalDate {
     }
 }
 
-private struct WeekSection: View {
-    let courseId: UUID
-    let type: CourseType
-    @Environment(AppModel.self) private var appModel
-    @State private var monday = CourseWeekData.monday(of: .todayInIstanbul())
-    @State private var data: CourseWeekData?
-    @State private var failed = false
+/// "22 Ara – 28 Ara" with a week back and forward.
+struct WeekSwitch: View {
+    @Binding var monday: LocalDate
 
     var body: some View {
-        let today = LocalDate.todayInIstanbul()
-        let thisWeek = CourseWeekData.monday(of: today)
-        Section {
-            HStack {
-                step("chevron.left", "space.week.previous", by: -7)
-                Spacer()
-                VStack(spacing: 0) {
-                    Text(verbatim: weekText).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
-                    if monday != thisWeek {
-                        Button("space.week.current") { monday = thisWeek }
-                            .font(KursbulFont.smallStrong)
-                            .buttonStyle(.borderless)
-                    }
+        let thisWeek = CourseWeekData.monday(of: .todayInIstanbul())
+        HStack {
+            step("chevron.left", "space.week.previous", by: -7)
+            Spacer()
+            VStack(spacing: 0) {
+                Text(verbatim: weekText).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
+                if monday != thisWeek {
+                    Button("space.week.current") { monday = thisWeek }
+                        .font(KursbulFont.smallStrong)
+                        .buttonStyle(.borderless)
                 }
-                Spacer()
-                step("chevron.right", "space.week.next", by: 7)
             }
-            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-            if let data {
-                if data.schedule.isEmpty { Text("space.noSchedule").foregroundStyle(KursbulColor.muted) }
-                ForEach(data.days(from: monday, today: today)) { row($0, isToday: $0.day == today) }
-            } else if failed {
-                Text("page.failed")
-                Button("action.retry") { Task { await load() } }
-            } else {
-                ProgressView().frame(maxWidth: .infinity)
-            }
+            Spacer()
+            step("chevron.right", "space.week.next", by: 7)
         }
-        .task { if data == nil { await load() } }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 
     private func step(_ symbol: String, _ label: LocalizedStringKey, by days: Int) -> some View {
@@ -264,16 +247,52 @@ private struct WeekSection: View {
         let format = Date.FormatStyle().day().month(.abbreviated)
         return "\(monday.date.formatted(format)) – \(monday.adding(days: 6).date.formatted(format))"
     }
+}
+
+/// "Pzt 22", filled when it is today.
+struct WeekDayTile: View {
+    let day: LocalDate
+    let isToday: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(day.date.formatted(.dateTime.weekday(.abbreviated))).font(KursbulFont.label)
+            Text(verbatim: "\(day.day)").font(KursbulFont.item)
+        }
+        .foregroundStyle(isToday ? KursbulColor.onPrimary : KursbulColor.ink)
+        .frame(minWidth: KursbulSpacing.tapTarget, minHeight: KursbulSpacing.tapTarget)
+        .background(isToday ? KursbulColor.action : .clear, in: RoundedRectangle(cornerRadius: KursbulSpacing.s3, style: .continuous))
+    }
+}
+
+private struct WeekSection: View {
+    let courseId: UUID
+    let type: CourseType
+    @Environment(AppModel.self) private var appModel
+    @State private var monday = CourseWeekData.monday(of: .todayInIstanbul())
+    @State private var data: CourseWeekData?
+    @State private var failed = false
+
+    var body: some View {
+        let today = LocalDate.todayInIstanbul()
+        Section {
+            WeekSwitch(monday: $monday)
+            if let data {
+                if data.schedule.isEmpty { Text("space.noSchedule").foregroundStyle(KursbulColor.muted) }
+                ForEach(data.days(from: monday, today: today)) { row($0, isToday: $0.day == today) }
+            } else if failed {
+                Text("page.failed")
+                Button("action.retry") { Task { await load() } }
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .task { if data == nil { await load() } }
+    }
 
     private func row(_ day: WeekDay, isToday: Bool) -> some View {
         HStack(alignment: .top, spacing: KursbulSpacing.s3) {
-            VStack(spacing: 0) {
-                Text(day.day.date.formatted(.dateTime.weekday(.abbreviated))).font(KursbulFont.label)
-                Text(verbatim: "\(day.day.day)").font(KursbulFont.item)
-            }
-            .foregroundStyle(isToday ? KursbulColor.onPrimary : KursbulColor.ink)
-            .frame(minWidth: KursbulSpacing.tapTarget, minHeight: KursbulSpacing.tapTarget)
-            .background(isToday ? KursbulColor.action : .clear, in: RoundedRectangle(cornerRadius: KursbulSpacing.s3, style: .continuous))
+            WeekDayTile(day: day.day, isToday: isToday)
             VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
                 if day.blocks.isEmpty {
                     Text("space.noLessons").font(KursbulFont.small).foregroundStyle(KursbulColor.muted).frame(minHeight: KursbulSpacing.tapTarget)
@@ -449,7 +468,7 @@ private struct DuesSections: View {
                         let due = student.due ?? []
                         if due.isEmpty { StatusLabel(text: String(localized: "space.dues.none"), tone: .good) }
                         ForEach(Array(due.enumerated()), id: \.offset) { _, item in
-                            money(period(dues.billingPeriod, item.periodStart, item.periodEnd), item.dueDate.map { "space.dues.by \(dayText($0))" },
+                            money(periodText(dues.billingPeriod, item.periodStart, item.periodEnd), item.dueDate.map { "space.dues.by \(dayText($0))" },
                                   item.amount, dues.currency) {
                                 if item.overdue { StatusLabel(text: String(localized: "dues.overdue"), tone: .bad) }
                             }
@@ -460,7 +479,7 @@ private struct DuesSections: View {
                     let payments = student.payments ?? []
                     if payments.isEmpty { Text("space.dues.noHistory").foregroundStyle(KursbulColor.muted) }
                     ForEach(payments) { item in
-                        money(item.periodLabel ?? period(item.billingPeriod, item.periodStart, item.periodEnd), item.paidOn.map { "space.dues.paidOn \(dayText($0))" },
+                        money(periodText(item.billingPeriod, item.periodStart, item.periodEnd, label: item.periodLabel), item.paidOn.map { "space.dues.paidOn \(dayText($0))" },
                               item.amount, dues.currency) { EmptyView() }
                     }
                 }
@@ -485,15 +504,4 @@ private struct DuesSections: View {
 
     /// "aylık" stands after a price elsewhere; here it starts the row.
     private func firstCapital(_ text: String) -> String { text.prefix(1).uppercased(with: .current) + text.dropFirst() }
-
-    private func period(_ billing: BillingPeriod?, _ start: LocalDate?, _ end: LocalDate?) -> String {
-        guard let start else { return "" }
-        switch billing {
-        case .monthly: return start.date.formatted(.dateTime.month(.wide).year())
-        case .yearly: return String(start.year)
-        default:
-            guard let end, end != start else { return dayText(start) }
-            return "\(dayText(start)) – \(dayText(end))"
-        }
-    }
 }

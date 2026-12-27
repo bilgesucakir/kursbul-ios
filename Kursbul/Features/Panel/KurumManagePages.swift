@@ -16,45 +16,70 @@ func loadCourseRefs(_ api: APIClient, _ providerId: UUID) async -> [CourseRefRes
 struct StudentsPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
-    @State private var query = ""
-    @State private var submitted: String?
-    @State private var status: StudentStatus? = .active
+    @State private var query = StudentsQuery()
+    @State private var courses: [CourseRefResponse] = []
     @State private var token = 0
     @State private var adding = false
 
     var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        let q = submitted
-        let s = status
         KursbulList {
             Section {
-                OptionalEnumPicker(title: "students.status", selection: $status)
                 NavigationLink { KurumJoinRequestsPage(provider: provider) } label: { Label("join.requests", systemImage: "person.badge.clock") }
             }
-            Section {
-                PagedRows(fetch: { page in
-                    try await api.send(StudentEndpoints.list(providerId: p, status: s, q: q, page: page, size: 30))
-                }) { student in
-                    NavigationLink { StudentPage(provider: provider, studentId: student.id) } label: {
-                        TitledRow(nameWithAge(fullName(student.firstName, student.lastName), student.age),
-                                  (student.openCourses ?? []).compactMap(\.name).joined(separator: ", "))
-                    }
-                }
-                .id("\(q ?? "")-\(s?.rawValue ?? "all")-\(token)")
-            }
+            Section { StudentRows(provider: provider, query: $query, token: token) }
         }
         .navigationTitle("kurum.students")
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
-        .onSubmit(of: .search) { submitted = query.isEmpty ? nil : query }
+        .studentTools($query, sorts: StudentsQuery.sorts, courses: courses)
         .toolbar {
             ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("students.new", systemImage: "plus") } }
         }
         .sheet(isPresented: $adding, onDismiss: { token += 1 }) {
             NavigationStack { StudentFormView(provider: provider, student: nil) }
         }
+        .task { if courses.isEmpty { courses = await loadCourseRefs(appModel.api, provider.id) } }
         .refreshable { token += 1 }
         .reloadOnReturn($token)
+    }
+}
+
+/// The students of the kurum, or of one course (`inCourse`).
+struct StudentRows: View {
+    let provider: ProviderSummary
+    var inCourse: UUID?
+    @Binding var query: StudentsQuery
+    let token: Int
+    @Environment(AppModel.self) private var appModel
+
+    var body: some View {
+        let api = appModel.api
+        let p = provider.id
+        let q = query
+        let course = inCourse ?? q.courseId
+        PagedRows(empty: q.isNarrowed ? "list.noMatch" : "page.empty", action: q.isNarrowed ? ("search.clearAll", { query = StudentsQuery(sort: q.sort) }) : nil, fetch: { page in
+            try await api.send(StudentEndpoints.list(providerId: p, courseId: course, status: q.status, source: q.source, q: q.text.isEmpty ? nil : q.text,
+                                                     sort: q.sort, page: page, size: 30))
+        }) { student in
+            NavigationLink { StudentPage(provider: provider, studentId: student.id) } label: {
+                TitledRow(nameWithAge(fullName(student.firstName, student.lastName), student.age),
+                          inCourse == nil ? (student.openCourses ?? []).compactMap(\.name).joined(separator: ", ") : nil)
+            }
+        }
+        .id(ListKey(q, token))
+    }
+}
+
+extension View {
+    /// `courses` nil: the page is about one course.
+    func studentTools(_ query: Binding<StudentsQuery>, sorts: [StudentListSort], courses: [CourseRefResponse]?) -> some View {
+        listTools(isFiltered: query.wrappedValue.isFiltered, clear: { query.wrappedValue.clear() }, sort: query.sort, sorts: sorts) {
+            FilterPicker(title: "students.status", selection: query.status, options: [StudentStatus.active, .passive].map { ($0, enumText($0)) })
+            if let courses {
+                FilterPicker(title: "students.course", all: "stats.allCourses", selection: query.courseId, options: courses.map { ($0.id, $0.name ?? "") })
+            }
+            FilterPicker(title: "students.source", all: "students.allSources", selection: query.source,
+                         options: [StudentSource.application, .manual, .joinCode].map { ($0, enumText($0)) })
+        }
+        .listSearch(query.text, prompt: "students.search")
     }
 }
 
@@ -218,7 +243,7 @@ struct StudentPage: View {
                     Button("students.enrol") { enrolling = true }
                 }
                 Section {
-                    NavigationLink { StudentHistoryView(provider: provider, studentId: id) } label: { Label("students.history", systemImage: "clock") }
+                    NavigationLink { StudentHistoryView(provider: provider, studentId: id, courses: courses(student)) } label: { Label("students.history", systemImage: "clock") }
                 }
                 Section {
                     AsyncButton(student.status == .active ? "students.makePassive" : "students.makeActive", runner: runner) {
@@ -246,6 +271,13 @@ struct StudentPage: View {
         }
         .navigationTitle("kurum.student")
         .actionAlert(runner)
+    }
+
+    /// Each course once, also when the student came back to it.
+    private func courses(_ student: StudentResponse) -> [(value: UUID, name: String)] {
+        (student.enrolments ?? []).reduce(into: []) { list, enrolment in
+            if let id = enrolment.courseId, !list.contains(where: { $0.value == id }) { list.append((id, enrolment.courseName ?? "")) }
+        }
     }
 }
 
@@ -287,13 +319,19 @@ private struct EnrolView: View {
 private struct StudentHistoryView: View {
     let provider: ProviderSummary
     let studentId: UUID
+    let courses: [(value: UUID, name: String)]
     @Environment(AppModel.self) private var appModel
     @State private var tab = 0
+    @State private var courseId: UUID?
+    @State private var range: DayRange?
+    @State private var choosesDays = false
 
     var body: some View {
         let api = appModel.api
         let p = provider.id
         let id = studentId
+        let course = courseId
+        let days = range
         KursbulList {
             Picker("students.history", selection: $tab) {
                 Text("course.attendance").tag(0)
@@ -303,15 +341,17 @@ private struct StudentHistoryView: View {
             .pickerStyle(.segmented)
             switch tab {
             case 0:
-                ResourceSection(fetch: { try await api.send(AttendanceStudentEndpoints.list(providerId: p, studentId: id, size: 100)) }) { page in
+                ResourceSection(fetch: { try await api.send(AttendanceStudentEndpoints.list(providerId: p, studentId: id, courseId: course, from: days?.from, to: days?.to, size: 100)) }) { page in
+                    if let days { ValueRow(label: "att.range", value: days.text) }
                     if let summary = page.summary { Text("att.counts \(summary.presentCount) \(summary.absentCount)") }
                     ForEach(Array((page.items ?? []).enumerated()), id: \.offset) { _, item in
-                        ValueRow(verbatim: item.courseName ?? "", value: "\(dayText(item.heldDate)) · \(String(localized: item.present ? "att.present" : "att.absent"))")
+                        ValueRow(verbatim: item.courseName ?? "", value: "\(dayText(item.heldDate)), \(String(localized: item.present ? "att.present" : "att.absent"))")
                     }
                 }
+                .id("\(course?.uuidString ?? "")\(days?.text ?? "")")
             case 1:
                 PagedRows(fetch: { page in try await api.send(DuesProviderEndpoints.studentHistory(providerId: p, studentId: id, page: page, size: 30)) }) { record in
-                    ValueRow(verbatim: record.courseName ?? "", value: "\(moneyText(record.amount)) · \(dayText(record.paidOn))")
+                    ValueRow(verbatim: record.courseName ?? "", value: "\(moneyText(record.amount)), \(dayText(record.paidOn))")
                 }
             default:
                 ResourceSection(fetch: { try await api.send(EquipmentLoanEndpoints.studentLoans(providerId: p, studentId: id)) }) { answer in
@@ -323,6 +363,17 @@ private struct StudentHistoryView: View {
             }
         }
         .navigationTitle("students.history")
+        .toolbar {
+            if tab == 0 {
+                ToolbarItem(placement: .topBarLeading) {
+                    ListFilterMenu(isFiltered: course != nil || days != nil, clear: { courseId = nil; range = nil }) {
+                        FilterPicker(title: "students.course", all: "stats.allCourses", selection: $courseId, options: courses)
+                        Button("att.range", systemImage: "calendar") { choosesDays = true }
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $choosesDays) { DayRangeSheet(title: "att.range", range: $range) }
     }
 }
 
@@ -331,8 +382,8 @@ private struct StudentHistoryView: View {
 struct EquipmentPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
-    @State private var query = ""
-    @State private var submitted: String?
+    @State private var query = EquipmentQuery()
+    @State private var items: [EquipmentItemResponse] = []
     @State private var token = 0
     @State private var adding = false
     @State private var runner = ActionRunner()
@@ -340,32 +391,77 @@ struct EquipmentPage: View {
     var body: some View {
         let api = appModel.api
         let p = provider.id
-        let q = submitted
         KursbulList {
             Section {
-                NavigationLink { OverdueLoansView(provider: provider) } label: { Label("equip.overdue", systemImage: "exclamationmark.triangle") }
+                Picker("equip.lists", selection: $query.list) {
+                    Text("equip.items").tag(EquipmentQuery.List.items)
+                    Text("equip.loans").tag(EquipmentQuery.List.loans)
+                }
+                .pickerStyle(.segmented)
+                .listSwitch()
+            }
+            .listSectionSpacing(.compact)
+            Section { if query.list == .items { itemRows } else { loanRows } }
+            Section {
                 NavigationLink { EquipmentImportView(provider: provider) } label: { Label("equip.import", systemImage: "square.and.arrow.up") }
                 KvkkExportButton(title: "equip.export", runner: runner) {
                     try await api.send(EquipmentExportEndpoints.export(providerId: p, acknowledgeKvkk: true))
                 }
             }
-            Section {
-                PagedRows(fetch: { page in try await api.send(EquipmentEndpoints.list(providerId: p, q: q, page: page, size: 30)) }) { item in
-                    NavigationLink { EquipmentItemPage(provider: provider, itemId: item.id) } label: {
-                        TitledRow(item.name ?? "", String(localized: "equip.counts \(item.availableQuantity) \(item.outQuantity) \(item.totalQuantity)"))
-                    }
-                }
-                .id("\(q ?? "")\(token)")
-            }
         }
         .navigationTitle("kurum.equipment")
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
-        .onSubmit(of: .search) { submitted = query.isEmpty ? nil : query }
-        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("equip.new", systemImage: "plus") } } }
+        .listSearch($query.text, prompt: query.list == .items ? "equip.search" : "equip.searchLoans")
+        .toolbar {
+            if query.list == .loans {
+                ToolbarItem(placement: .topBarLeading) {
+                    ListFilterMenu(isFiltered: query.isFiltered, clear: { query.clear() }) {
+                        FilterPicker(title: "equip.item", all: "equip.allItems", selection: $query.itemId, options: items.map { ($0.id, $0.name ?? "") })
+                        Picker("equip.condition", selection: $query.loanStatus) {
+                            ForEach(EquipmentQuery.LoanStatus.allCases, id: \.self) { Text(verbatim: catalogText("equip.loanStatus.\($0.rawValue)", fallback: $0.rawValue)).tag($0) }
+                        }
+                    }
+                }
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                if query.list == .items {
+                    ListSortMenu(sort: $query.itemSort, sorts: EquipmentQuery.itemSorts)
+                } else {
+                    ListSortMenu(sort: $query.loanSort, sorts: EquipmentQuery.loanSorts)
+                }
+            }
+            ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("equip.new", systemImage: "plus") } }
+        }
         .sheet(isPresented: $adding, onDismiss: { token += 1 }) { NavigationStack { NewEquipmentView(provider: provider) } }
+        .task(id: token) { items = (try? await api.send(EquipmentEndpoints.list(providerId: p, sort: .nameAsc, page: 0, size: 100)).items) ?? items }
         .refreshable { token += 1 }
         .reloadOnReturn($token)
         .actionAlert(runner)
+    }
+
+    private var search: String? { query.text.isEmpty ? nil : query.text }
+
+    private var itemRows: some View {
+        let api = appModel.api, p = provider.id, q = search, sort = query.itemSort
+        return PagedRows(empty: q == nil ? "page.empty" : "list.noMatch", action: q == nil ? nil : ("search.clearAll", { query.text = "" }), fetch: { page in
+            try await api.send(EquipmentEndpoints.list(providerId: p, q: q, sort: sort, page: page, size: 30))
+        }) { item in
+            NavigationLink { EquipmentItemPage(provider: provider, itemId: item.id) } label: {
+                TitledRow(item.name ?? "", String(localized: "equip.counts \(item.availableQuantity) \(item.outQuantity) \(item.totalQuantity)"))
+            }
+        }
+        .id(ListKey(query, token))
+    }
+
+    private var loanRows: some View {
+        let api = appModel.api, p = provider.id, q = search, chosen = query
+        return PagedRows(empty: chosen.isNarrowed ? "list.noMatch" : "equip.noLoans",
+                         action: chosen.isNarrowed ? ("search.clearAll", { query.clear(); query.text = "" }) : nil, fetch: { page in
+            try await api.send(EquipmentLoanEndpoints.allLoans(providerId: p, itemId: chosen.itemId, q: q, status: chosen.apiLoanStatus,
+                                                               overdueOnly: chosen.loanStatus == .late, sort: chosen.loanSort, page: page, size: 30))
+        }) { loan in
+            LoanRow(provider: provider, loan: loan, showsItem: true, runner: runner) { token += 1 }
+        }
+        .id(ListKey(query, token))
     }
 }
 
@@ -446,7 +542,7 @@ struct EquipmentItemPage: View {
                     PagedRows(fetch: { page in try await api.send(EquipmentEndpoints.history(providerId: p, itemId: id, page: page, size: 20)) }) { entry in
                         TitledRow(entry.type == "LOAN" ? fullName(entry.firstName, entry.lastName) : enumText(entry.reason),
                                   entry.type == "LOAN" ? "\(entry.quantity ?? 0)" : "\(entry.delta ?? 0) → \(entry.totalAfter ?? 0)",
-                                  "\(dateTimeText(entry.at) ?? "") · \(entry.byName ?? "")")
+                                  "\(dateTimeText(entry.at) ?? ""), \(entry.byName ?? "")")
                     }
                 }
             }
@@ -465,6 +561,7 @@ struct EquipmentItemPage: View {
 private struct LoanRow: View {
     let provider: ProviderSummary
     let loan: EquipmentLoanResponse
+    var showsItem = false
     let runner: ActionRunner
     let reload: () async -> Void
     @Environment(AppModel.self) private var appModel
@@ -473,10 +570,12 @@ private struct LoanRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(fullName(loan.firstName, loan.lastName)).font(KursbulFont.item)
+            if showsItem { Text(verbatim: loan.itemName ?? "") }
             Text("equip.outstanding \(loan.outstandingQuantity) \(loan.quantity)")
+            if let given = loan.givenOn { Text("equip.givenOn \(dayText(given))").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
             if let back = loan.expectedBackOn { Text("equip.expectedBack \(dayText(back))").font(KursbulFont.small).foregroundStyle(loan.overdue ? KursbulColor.error : KursbulColor.muted) }
             if loan.returnable && loan.outstandingQuantity > 0, let itemId = loan.itemId {
-                HStack {
+                HStack(spacing: 20) {
                     EnumPicker(title: "equip.condition", selection: $condition)
                     AsyncButton("equip.takeBack", runner: runner) {
                         _ = try await appModel.api.send(EquipmentLoanEndpoints.takeBack(providerId: provider.id, itemId: itemId, loanId: loan.id,
@@ -505,7 +604,8 @@ private struct EquipmentActionView: View {
     @State private var returnable = true
     @State private var expectedBack: LocalDate?
     @State private var students: [StudentSummaryResponse] = []
-    @State private var chosen: Set<UUID> = []
+    @State private var chosen: [StudentSummaryResponse] = []
+    @State private var search = ""
     @State private var courses: [CourseRefResponse] = []
     @State private var courseId: UUID?
 
@@ -542,16 +642,18 @@ private struct EquipmentActionView: View {
             case .give:
                 giveOptions
                 KursbulSection("equip.students") {
-                    ForEach(students) { student in
+                    TextField("students.search", text: $search).autocorrectionDisabled()
+                    // Who is chosen stays on top, whatever is searched next.
+                    ForEach(chosen + students.filter { found in !chosen.contains { $0.id == found.id } }) { student in
                         Toggle(fullName(student.firstName, student.lastName), isOn: Binding(
-                            get: { chosen.contains(student.id) },
-                            set: { if $0 { chosen.insert(student.id) } else { chosen.remove(student.id) } }))
+                            get: { chosen.contains { $0.id == student.id } },
+                            set: { if $0 { chosen.append(student) } else { chosen.removeAll { $0.id == student.id } } }))
                     }
                 }
                 AsyncButton("equip.give", prominent: true, runner: runner) {
                     _ = try await api.send(EquipmentLoanEndpoints.give(providerId: p, itemId: itemId, EquipmentGiveRequest(
                         returnable: returnable, expectedBackOn: returnable ? expectedBack : nil, note: note,
-                        students: chosen.map { EquipmentLoanStudentRequest(studentId: $0, quantity: quantity) })))
+                        students: chosen.map { EquipmentLoanStudentRequest(studentId: $0.id, quantity: quantity) })))
                     dismiss()
                 }
                 .disabled(chosen.isEmpty)
@@ -574,10 +676,16 @@ private struct EquipmentActionView: View {
         .navigationTitle("kurum.equipment")
         .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
+        .task(id: search) {
+            guard case .give = action else { return }
+            if !search.isEmpty { try? await Task.sleep(for: .milliseconds(350)) }
+            // The API sends at most 100 at once; the search finds the rest.
+            guard !Task.isCancelled, let found = try? await api.send(StudentEndpoints.list(providerId: p, status: .active, q: search.isEmpty ? nil : search, size: 100)).items
+            else { return }
+            students = found
+        }
         .task {
             switch action {
-            case .give:
-                students = (try? await api.send(StudentEndpoints.list(providerId: p, status: .active, size: 200)).items) ?? []
             case .giveCourse:
                 courses = await loadCourseRefs(api, p)
             default: break
@@ -598,29 +706,6 @@ private struct EquipmentActionView: View {
             }
         }
         TextField("dues.note", text: $note.orEmpty)
-    }
-}
-
-private struct OverdueLoansView: View {
-    let provider: ProviderSummary
-    @Environment(AppModel.self) private var appModel
-    @State private var runner = ActionRunner()
-    @State private var token = 0
-
-    var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        KursbulList {
-            PagedRows(fetch: { page in try await api.send(EquipmentLoanEndpoints.overdue(providerId: p, page: page, size: 30)) }) { loan in
-                VStack(alignment: .leading) {
-                    Text(loan.itemName ?? "").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
-                    LoanRow(provider: provider, loan: loan, runner: runner) { token += 1 }
-                }
-            }
-            .id(token)
-        }
-        .navigationTitle("equip.overdue")
-        .actionAlert(runner)
     }
 }
 

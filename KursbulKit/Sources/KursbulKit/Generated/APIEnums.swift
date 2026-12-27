@@ -47,6 +47,16 @@ public enum ApplicantRelationship: String, UnknownCaseCodable, CaseIterable {
     case unknown = "UNKNOWN"
 }
 
+/// `dto.application.ApplicationListSort`
+public enum ApplicationListSort: String, UnknownCaseCodable, CaseIterable {
+    case newest = "NEWEST"
+    case oldest = "OLDEST"
+    case nameAsc = "NAME_ASC"
+    case nameDesc = "NAME_DESC"
+    case status = "STATUS"
+    case unknown = "UNKNOWN"
+}
+
 /// `entity.course.enums.BillingPeriod`
 public enum BillingPeriod: String, UnknownCaseCodable, CaseIterable {
     case oneTime = "ONE_TIME"
