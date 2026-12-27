@@ -37,7 +37,7 @@ kursbul-ios/
 
 One feature folder holds its views and their `@Observable` models. Features talk to the API only through `KursbulKit`.
 
-Pages (2026-12-13): `Features/Search` (Ara, course and kurum pages, saved), `Features/User` (apply, Başvurularım, Kurslarım, Kurs alanı, joins, Mesajlar), `Features/Notifications`, `Features/Auth` (sign-in, sign-up, forgot password, gates), `Features/Panel` (`KurumCoursePages`, `KurumManagePages` next to the earlier panel pages); shared plain building blocks in `Design/PageKit.swift`. Regenerate the API layer with `python3 tools/generate-api.py` (reads `../kursbul-api`) after an API change, then run `swift test`. Earlier skeleton note (iOS 0): the empty screens lived together in `Features/Placeholders.swift` (removed), the user tab bar in `Features/UserTabView.swift`, the panel tab bar with Özet and the Kurum list in `Features/Panel/PanelTabView.swift`; each screen moves to its own folder when it is built. `Design/UserFacingText.swift` maps `ValidationIssue` and `APIError` to string-catalog keys. `KursbulKit` has `API/` (APIClient, Endpoint, APIError, JSONCoding, LocalDate, HTTPTransport, UnknownCaseCodable), `Auth/` (TokenStore, AuthSession), `Models/` (Auth, Accounts: doc 13 and 17) and `Validation/`.
+Pages (2026-12-13): `Features/Search` (Ara, course and kurum pages, saved), `Features/User` (`ApplyView` with its rules in `ApplyRules`, Başvurularım, Kurslarım, Kurs alanı, joins, `MessagesView`), `Features/Notifications`, `Features/Auth` (sign-in, sign-up, forgot password, gates), `Features/Panel` (`KurumCoursePages`, `KurumManagePages` next to the earlier panel pages); shared plain building blocks in `Design/PageKit.swift`. Regenerate the API layer with `python3 tools/generate-api.py` (reads `../kursbul-api`) after an API change, then run `swift test`. Earlier skeleton note (iOS 0): the empty screens lived together in `Features/Placeholders.swift` (removed), the user tab bar in `Features/UserTabView.swift`, the panel tab bar with Özet and the Kurum list in `Features/Panel/PanelTabView.swift`; each screen moves to its own folder when it is built. `Design/UserFacingText.swift` maps `ValidationIssue` and `APIError` to string-catalog keys. `KursbulKit` has `API/` (APIClient, Endpoint, APIError, JSONCoding, LocalDate, HTTPTransport, UnknownCaseCodable), `Auth/` (TokenStore, AuthSession), `Models/` (Auth, Accounts: doc 13 and 17) and `Validation/`.
 
 ## 2. Layers
 
@@ -76,7 +76,7 @@ Same screens and words as the web spec (`kursbul-vue-ui/docs/sides/*.md`, `docs/
 
 | Side | Tab bar |
 |---|---|
-| User | **Ara** (search), **Kurslarım**, **Başvurularım**, **Mesajlar**, **Profil** (Kaydettiklerim inside Profil; Bildirimler from the bell on Ara and Kurslarım) |
+| User | **Ara** (search), **Kurslarım**, **Başvurularım**, **Mesajlar**, **Profil** (Kaydettiklerim inside Profil; Bildirimler from the bell at the top right of every tab) |
 | Kurum manager | **Kurs ara**, **Kurum paneli**, **Bildirimler**, **Profil**. Kurum paneli opens on Özet with the page list: Kurslar, Öğrenciler, Aidat, Malzeme, Başvurular, Mesajlar, İstatistikler, Kurum (Bilgiler, Konumlar, Ekip, Üyelik, Ayarlar) |
 
 Owner decision 2026-12-13, same on iOS and Android; written in web `docs/sides/user.md` section 3 and `docs/sides/provider.md` section 7. Details: [roadmap.md](roadmap.md) section 1.
@@ -88,7 +88,7 @@ Owner decision 2026-12-13, same on iOS and Android; written in web `docs/sides/u
 | Map | MapKit (`Map` in SwiftUI) | Apple's map tiles; pins from our API; "© OpenStreetMap contributors" where our OSM data (stops, geocoding) is shown |
 | Photos | PhotosUI picker, upload flow of API doc 25 | Location metadata is removed by the server; no camera permission needed with the picker |
 | Membership | StoreKit 2 | `appAccountToken` = provider id; send the JWS to the attach endpoint (doc 27); restore purchases button |
-| Push | later | the API has no device-token endpoints yet (doc 20); the in-app notification list works without push |
+| Push | permission is asked once after sign-in (user side); sending is later | the API is ready (doc 35, `/accounts/{id}/devices`); needs the Firebase iOS app, an APNs key and the Firebase package (owner) |
 | Exports (xlsx / pdf) | share sheet | download to a temporary file, offer the share sheet, delete the file after |
 
 ## 7. Tests

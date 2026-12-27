@@ -77,6 +77,7 @@ public struct ReferenceBranch: Decodable, Sendable, Equatable, Identifiable {
     public let type: String
     public let nameTr: String
     public let nameEn: String
+    public let featured: Bool?
 }
 
 /// A branch this user follows (doc 17).

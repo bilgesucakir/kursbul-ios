@@ -40,19 +40,34 @@ This page says **what is left and in which order**. Owner decisions: [handover.m
 
 So we do **not** port Android's own bottom bar, pill switch, dialogs or buttons. User pages and sign-in get the full look, Kurum paneli the quiet one.
 
+## Now: the order of work (owner 2026-12-27)
+
+User side first, then the kurum side with the same steps. The web is the reference for functions and wording; the phone may lay them out differently. **Every search, filter and sort the web has must also be in the iOS app** (owner), search under the title, filter and Sırala at the top left. The names are in [filter-names.md](filter-names.md).
+
+| Step | Part | State |
+|---|---|---|
+| 1. Fix existing user pages | Bell at the top right of every tab, filter and Sırala at the top left, "Davet kodu ile katıl", heart at the top right of a course, no separate kurum search, theme colours, green send button, Google and Apple buttons alike | Written, on the simulator; waits for the owner |
+| 2. Add missing functions (user) | All web filters and Sırala in Ara; Program, Yoklama, Aidat in the course space; location and notification questions | Written, on the simulator; waits for the owner |
+| 3. New page (user) | Course finder, "Ne arayacağınızı bilmiyor musunuz?" | Written, on the simulator; waits for the owner |
+| 4. Rest of the user side | Başvur in steps with empty defaults, status history, messages that refresh by themselves, unblock in the thread, map clusters, venue maps, contact links, notification days, resend countdown, Görünüm | Written, tried on the simulator (light and dark) with a local account; waits for the owner |
+| 5. Kurum side | Compare each page with the web, then: fix, add missing functions, new pages (phases 1, 5 and 6); bulk aidat with a payment date per student, as on the web | Next |
+| 6. Push, buying, release | Phases 7, 8, 9 | Needs the owner's accounts |
+
+The phases below keep the details; where a phase and this table differ, the table is right.
+
 ## 2. Where each area stands
 
-"Look" is open everywhere: the app still has the old cobalt colours, no bundled font and no app icon.
+The new look (Design 3.0 colours, Figtree) is on every page; the app icon is still open.
 
 | Area | Works today | Missing or wrong |
 |---|---|---|
-| Sign-in and gates | Email, Apple, Google, sign-up, verify, forgot password, legal update, guest "Kurslara göz at" | Resend countdown; Apple and Google not tried for real |
-| Ara | List, filters, pins, course and kurum page, save, report | Branch, time and near-me filters, filter chips, clusters, venue map, course finder ("Bana kurs bul"), social links and stops on the kurum page |
-| Başvur, Başvurularım | Form, list, detail, withdraw, leave | Wrong defaults (Phase 1), step form, field errors, status history |
-| Kurslarım, Kurs alanı | List, join by code, announcements, events | Weekly Program, own Yoklama and Aidat |
-| Mesajlar (user) | List, thread, block, report | No polling, no unblock in the thread, kurum logo |
-| Bildirimler | List, badge, opens pages | Weekly course digest, aidat reminder dates, day groups |
-| Profil | All account pages, saved courses | Görünüm (theme) |
+| Sign-in and gates | Email, Apple, Google, sign-up, verify, forgot password, legal update, guest "Kurslara göz at" | Apple and Google not tried for real |
+| Ara | List, filters, map with clusters, course and kurum page with venue map, stops and links, save, report, course finder | – |
+| Başvur, Başvurularım | Form in steps, list, detail with Süreç, withdraw, leave | – |
+| Kurslarım, Kurs alanı | List, join by code, Program, Yoklama, Aidat, announcements, events | – |
+| Mesajlar (user) | List, thread, both refresh by themselves, block, unblock, report | – |
+| Bildirimler | List by day, badge, aidat reminder dates, opens pages | – |
+| Profil | All account pages, saved courses, Görünüm (theme, language) | – |
 | Kurum: Kurslar | List, create, edit, publish, photos | Takvim tab, tab counts, warning before losing changes |
 | Kurum: Üyeler, Yoklama, Aidat | All tabs exist | Wrong data (Phase 1), single and multi-period aidat, date filter |
 | Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | Editing an enrolment, attendance Excel for all courses, forms start pre-answered |
@@ -82,7 +97,7 @@ Before the look, because these can save something false. Android had most of the
 | Bulk aidat sends the page's date for everyone, so a **yearly** course can record the wrong 12 months | Send each student's own period |
 | Aidat can only be recorded in bulk, dated today, with no amount or note | Add the single record form |
 | Malzeme starts pre-answered: "returnable", "lost", "good condition" | Start empty and required |
-| Başvur starts with today as birth date and "Kadın" as gender | Start empty and required |
+| Başvur starts with today as birth date and "Kadın" as gender | **Done 2026-12-27:** empty and required |
 | Course form hides "Uyarlamalar" and "Refakatçi" for the standard approach but still sends old values | Always show them |
 | Accepting a join request cannot keep the discounted price | Add the choice |
 | Every kurum sees every page, whatever its plan or role | One `PlanAccess` + role check: hide what the plan lacks, only Üyelik explains Profesyonel |

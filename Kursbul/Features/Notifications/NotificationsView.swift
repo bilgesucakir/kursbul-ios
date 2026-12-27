@@ -9,7 +9,7 @@ import SwiftUI
 enum NotificationTarget: Hashable {
     case application(UUID)
     case conversation(UUID)
-    case courseSpace(UUID)
+    case courseSpace(UUID, UserCourseSpaceView.Tab)
     case course(UUID)
 }
 
@@ -28,7 +28,9 @@ extension NotificationResponse {
         if let id = uuid("conversationId") { return .conversation(id) }
         if let id = uuid("applicationId") { return .application(id) }
         switch type {
-        case .newAnnouncement, .newEvent: return uuid("courseId").map(NotificationTarget.courseSpace)
+        case .newAnnouncement: return uuid("courseId").map { .courseSpace($0, .announcements) }
+        case .newEvent: return uuid("courseId").map { .courseSpace($0, .events) }
+        case .duesReminder: return uuid("courseId").map { .courseSpace($0, .dues) }
         default: return uuid("courseId").map(NotificationTarget.course)
         }
     }
@@ -39,14 +41,20 @@ struct NotificationsView: View {
     let destination: (NotificationTarget) -> AnyView?
     @Environment(AppModel.self) private var appModel
     @Environment(UnreadBadge.self) private var badge
+    @Environment(\.lively) private var lively
     @State private var token = 0
     @State private var unreadOnly = false
     @State private var runner = ActionRunner()
+    @State private var names: [UUID: String] = [:]
 
     var body: some View {
         KursbulList {
             Section {
-                Toggle("notif.unreadOnly", isOn: $unreadOnly)
+                Picker("notif.show", selection: $unreadOnly) {
+                    Text("apps.filter.all").tag(false)
+                    Text("notif.unreadShort").tag(true)
+                }
+                .pickerStyle(.segmented)
                 Button("notif.readAll") {
                     Task {
                         await runner.run {
@@ -58,25 +66,19 @@ struct NotificationsView: View {
                     }
                 }
                 .compactRow()
-                .disabled(runner.isBusy)
+                .disabled(runner.isBusy || badge.count == 0)
             }
-            Section {
-                PagedRows(fetch: { [api = appModel.api, unreadOnly] page in
-                    let id = try await api.accountId()
-                    return try await api.send(NotificationEndpoints.list(accountId: id, unreadOnly: unreadOnly, page: page, size: 20))
-                }) { item in
-                    row(item)
-                }
+            NotificationDays(unreadOnly: unreadOnly, api: appModel.api) { item in row(item) }
                 .id("\(token)-\(unreadOnly)")
-            }
         }
         .navigationTitle("tab.notifications")
         .refreshable { token += 1; await badge.refresh(appModel.api) }
         .actionAlert(runner)
+        .task { if lively, names.isEmpty { names = await NotificationNames.load(appModel.api) } }
     }
 
     @ViewBuilder private func row(_ item: NotificationResponse) -> some View {
-        let label = NotificationRow(item: item)
+        let label = NotificationRow(item: item, course: names)
         if let target = item.target, let view = destination(target) {
             NavigationLink {
                 view.task { await markRead(item) }
@@ -97,26 +99,134 @@ struct NotificationsView: View {
     }
 }
 
+/// The course names a notification does not carry: by course and by conversation, from the person's own lists (as on the web).
+private enum NotificationNames {
+    static func load(_ api: APIClient) async -> [UUID: String] {
+        guard let id = try? await api.accountId() else { return [:] }
+        async let courses = try? api.send(AccountApplicationEndpoints.myCourses(accountId: id, page: 0, size: 100))
+        async let applications = try? api.send(AccountApplicationEndpoints.list(accountId: id, page: 0, size: 100))
+        async let conversations = try? api.send(AccountChatEndpoints.list(accountId: id, page: 0, size: 100))
+        var names: [UUID: String] = [:]
+        for item in await applications?.items ?? [] { if let course = item.courseId { names[course] = item.courseName } }
+        for item in await courses?.items ?? [] { if let course = item.courseId { names[course] = item.courseName } }
+        for item in await conversations?.items ?? [] { names[item.id] = item.courseName }
+        return names
+    }
+}
+
+/// The notifications under the day they came; the next page loads at the end.
+private struct NotificationDays<Row: View>: View {
+    let unreadOnly: Bool
+    @ViewBuilder let row: (NotificationResponse) -> Row
+    @State private var model: PagedListModel<NotificationResponse>
+
+    init(unreadOnly: Bool, api: APIClient, @ViewBuilder row: @escaping (NotificationResponse) -> Row) {
+        self.unreadOnly = unreadOnly
+        self.row = row
+        _model = State(initialValue: PagedListModel { page in
+            let id = try await api.accountId()
+            return try await api.send(NotificationEndpoints.list(accountId: id, unreadOnly: unreadOnly, page: page, size: 20))
+        })
+    }
+
+    var body: some View {
+        ForEach(DayGroup.groups(model.items, date: \.createdAt)) { day in
+            Section {
+                ForEach(day.items) { item in
+                    row(item).task { if item.id == model.items.last?.id { await model.loadMore() } }
+                }
+            } header: { SectionHeading(verbatim: day.title) }
+        }
+        if model.failed || model.isLoading || model.items.isEmpty {
+            Section {
+                if model.failed {
+                    Text("page.failed")
+                    Button("action.retry") { Task { await model.loadMore() } }
+                } else if model.isLoading {
+                    ProgressView().frame(maxWidth: .infinity)
+                } else {
+                    Text(unreadOnly ? "notif.emptyUnread" : "notif.empty").foregroundStyle(KursbulColor.muted)
+                }
+            }
+            // Not `.task`: the row is replaced as soon as the load starts, and that would cancel it.
+            .onAppear { Task { await model.loadIfNeeded() } }
+        }
+    }
+}
+
 private struct NotificationRow: View {
     let item: NotificationResponse
+    let course: [UUID: String]
+    @Environment(\.lively) private var lively
 
     var body: some View {
         HStack(alignment: .top, spacing: KursbulSpacing.s3) {
-            Image(systemName: item.read ? "bell" : "bell.badge.fill")
-                .foregroundStyle(item.read ? KursbulColor.muted : KursbulColor.primary)
-                .accessibilityHidden(true)
+            if lively {
+                let look = item.look
+                ColorSymbol(symbol: look.symbol, color: look.color, size: KursbulSpacing.tapTarget, ink: look.ink)
+            } else {
+                Image(systemName: item.read ? "bell" : "bell.badge.fill")
+                    .foregroundStyle(item.read ? KursbulColor.muted : KursbulColor.primary)
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 4) {
-                Text(enumText(item.type)).font(item.read ? KursbulFont.body : KursbulFont.item).foregroundStyle(KursbulColor.ink)
-                if let course = item.text("courseName") { Text(course).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
-                if let status = item.text("status").flatMap(ApplicationStatus.init(rawValue:)) { status.statusLabel }
+                Text(lively ? item.userSentence : enumText(item.type)).font(item.read ? KursbulFont.body : KursbulFont.item).foregroundStyle(KursbulColor.ink)
+                if let course = courseName { Text(course).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
+                if !lively, let status = item.text("status").flatMap(ApplicationStatus.init(rawValue:)) { status.statusLabel }
                 if let date = item.createdAt {
-                    Text(date.formatted(date: .abbreviated, time: .shortened)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                    Text(DayText.clock(date)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 }
             }
         }
         .frame(minHeight: KursbulSpacing.tapTarget, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityHint(item.read ? Text("") : Text("notif.unread"))
+    }
+
+    /// The sentence of a dues reminder names the course itself.
+    private var courseName: String? {
+        if lively, item.type == .duesReminder { return nil }
+        return item.text("courseName") ?? (item.uuid("conversationId") ?? item.uuid("courseId")).flatMap { course[$0] }
+    }
+}
+
+extension NotificationResponse {
+    /// The colour says what it is about (web `notificationKind`).
+    var look: (symbol: String, color: Color, ink: Color) {
+        let ended = ["REJECTED", "REMOVED", "WITHDRAWN", "LEFT", "COURSE_UNAVAILABLE"].contains(text("status") ?? "")
+        switch type {
+        case .newMessage: return ("bubble.left", CourseType.sports.color, KursbulColor.onType)
+        case .newAnnouncement: return ("megaphone", CourseType.music.color, KursbulColor.onType)
+        case .newEvent: return ("calendar", CourseType.music.color, KursbulColor.onType)
+        case .duesReminder: return ("turkishlirasign", CourseType.craftsHobbies.color, KursbulColor.onType)
+        case .newCourseMatch: return ("star", CourseType.education.color, KursbulColor.onType)
+        case .unknown, nil: return ("bell", KursbulColor.sunk, KursbulColor.ink)
+        default:
+            return ended ? ("xmark", CourseType.art.color, KursbulColor.onType) : ("doc.text", KursbulColor.action, KursbulColor.onPrimary)
+        }
+    }
+
+    /// The sentence of the web's list for the user side.
+    var userSentence: String {
+        let status = text("status") ?? ""
+        if type == .duesReminder { return duesSentence ?? enumText(type) }
+        if text("kind") == "COURSE_JOIN" { return catalogText("notif.join.\(status)", fallback: enumText(type)) }
+        if type == .applicationStatus { return catalogText("notif.app.\(status)", fallback: enumText(type)) }
+        return enumText(type)
+    }
+
+    private func number(_ key: String) -> Int? {
+        if case .number(let value)? = payload?[key] { return Int(value) }
+        return nil
+    }
+
+    /// "Piyano aidat ödeme tarihi: 1-5 Aralık", then a reminder on the last day.
+    private var duesSentence: String? {
+        guard let course = text("courseName") else { return nil }
+        if text("kind") == "LAST" { return String(localized: "notif.dues.last \(course)") }
+        guard text("kind") == "FIRST", let start = number("startDay"), let end = number("endDay") else { return nil }
+        let days = DayText.duesDays(from: start, to: end, periodStart: text("periodStart").flatMap(LocalDate.init(isoString:)))
+        return String(localized: "notif.dues.first \(course) \(days)")
     }
 }
 
@@ -151,6 +261,7 @@ struct NotificationBell: View {
             NotificationsView(destination: destination)
         } label: {
             Image(systemName: badge.count > 0 ? "bell.badge" : "bell")
+                .foregroundStyle(.white)
                 .accessibilityLabel(Text("tab.notifications"))
                 .accessibilityValue(badge.count > 0 ? Text("notif.badge \(badge.count)") : Text(""))
         }

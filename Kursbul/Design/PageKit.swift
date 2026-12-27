@@ -148,15 +148,20 @@ struct LoadingView<Value: Sendable, Content: View>: View {
 struct IndexedPagedRows<Item: Decodable & Sendable, Row: View>: View {
     private let fetch: @Sendable (Int) async throws -> PagedResponse<Item>
     private let row: (Item) -> Row
+    private let empty: LocalizedStringKey
+    private let action: (LocalizedStringKey, () -> Void)?
 
-    init(fetch: @escaping @Sendable (Int) async throws -> PagedResponse<Item>, @ViewBuilder row: @escaping (Item) -> Row) {
+    init(empty: LocalizedStringKey = "page.empty", action: (LocalizedStringKey, () -> Void)? = nil,
+         fetch: @escaping @Sendable (Int) async throws -> PagedResponse<Item>, @ViewBuilder row: @escaping (Item) -> Row) {
+        self.empty = empty
+        self.action = action
         self.fetch = fetch
         self.row = row
     }
 
     var body: some View {
         let fetch = self.fetch
-        PagedRows(fetch: { page in
+        PagedRows(empty: empty, action: action, fetch: { page in
             let answer = try await fetch(page)
             let items = answer.items.enumerated().map { Indexed(id: page * 1000 + $0.offset, value: $0.element) }
             return PagedResponse(items: items, page: answer.page, size: answer.size,

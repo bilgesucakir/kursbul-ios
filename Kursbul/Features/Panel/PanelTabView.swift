@@ -48,7 +48,7 @@ private struct KurumNotificationsView: View {
             switch target {
             case .application(let id): return AnyView(PanelRouteView(route: .application(id), provider: provider))
             case .conversation(let id): return AnyView(PanelRouteView(route: .thread(id), provider: provider))
-            case .course(let id), .courseSpace(let id): return AnyView(PanelRouteView(route: .course(id), provider: provider))
+            case .course(let id), .courseSpace(let id, _): return AnyView(PanelRouteView(route: .course(id), provider: provider))
             }
         }
         .task {
@@ -227,8 +227,10 @@ private struct CloseButton: View {
 }
 
 struct CloseToolbarItem: ToolbarContent {
+    var placement: ToolbarItemPlacement = .cancellationAction
+
     var body: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+        ToolbarItem(placement: placement) {
             CloseButton()
         }
     }

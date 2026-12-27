@@ -31,6 +31,10 @@
 	<string>$(KURSBUL_API_BASE_URL)</string>
 	<key>KursbulGoogleClientID</key>
 	<string>$(KURSBUL_GOOGLE_CLIENT_ID)</string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Yakınınızdaki kursları göstermek için yaklaşık konumunuz kullanılır.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIAppFonts</key>

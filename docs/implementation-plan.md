@@ -13,7 +13,7 @@ Built from `web-screens.md` (what is on the screen) and `web-api-interactions.md
 
 Merges on a phone: the account frame + its 7 pages become one Profilim list with detail pages; the course frame's tabs (`Course Info/Schedule/Applications/Members/Attendance/Dues/Space`) become one course screen with a segmented or list navigation; list + detail messages become a `NavigationStack`.
 
-Not yet in the API for iOS: push device tokens, Google Play. Out of scope: App Store Connect work, signing, real-device tests (the owner).
+Not yet in the API for iOS: Google Play. Out of scope: App Store Connect work, signing, real-device tests (the owner).
 
 ## 2. Rules for the whole plan
 
@@ -104,7 +104,7 @@ StoreKit 2 products, purchase with `appAccountToken` = provider id, send the JWS
 
 ### iOS 6. Push
 
-Blocked on a device-token endpoint in the API. Until then, the in-app notification list and header badge (3f) work by polling.
+The API is ready (doc 35); blocked on the Firebase iOS app, the APNs key and the Firebase package. Until then, the in-app notification list and header badge (3f) work by polling.
 
 ### iOS 7. App Store
 
@@ -149,7 +149,7 @@ Measured against the controllers of `kursbul-api` (243 non-admin endpoints) and 
 | iOS 2 Auth and entry | 1 of 8 screens (sign-in with email + password); `AuthAPI` and account endpoints are wrapped | Sign-up (consents, birth date, 18+), verify email (gate when `emailVerified == false`), forgot password (request + confirm), legal viewer and accept screen (gate when `legalUpdateRequired`), account-blocked handling (Apple and Google sign-in and social sign-up completion are built; real browser flow not yet run) |
 | iOS 3a to 3h User side | Not started (only `LegalAPI.versions` and `ReferenceAPI.cities`) | Everything: see 7.2 |
 | iOS 4a to 4i Kurum paneli | Not started | Everything |
-| iOS 5, 6, 7 | Not started | StoreKit, push (API has no device-token endpoint), store assets |
+| iOS 5, 6, 7 | Not started | StoreKit, push (needs Firebase and an APNs key), store assets |
 
 ### 7.2 Endpoint coverage by API area
 

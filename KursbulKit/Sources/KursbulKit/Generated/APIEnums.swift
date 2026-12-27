@@ -136,6 +136,14 @@ public enum DeliveryMode: String, UnknownCaseCodable, CaseIterable {
     case unknown = "UNKNOWN"
 }
 
+/// `entity.account.enums.DevicePlatform`
+public enum DevicePlatform: String, UnknownCaseCodable, CaseIterable {
+    case ios = "IOS"
+    case android = "ANDROID"
+    case web = "WEB"
+    case unknown = "UNKNOWN"
+}
+
 /// `entity.common.enums.DisabilityType`
 public enum DisabilityType: String, UnknownCaseCodable, CaseIterable {
     case physical = "PHYSICAL"
@@ -154,6 +162,17 @@ public enum DiscountType: String, UnknownCaseCodable, CaseIterable {
     case unknown = "UNKNOWN"
 }
 
+/// `dto.dues.DuesRecordSort`
+public enum DuesRecordSort: String, UnknownCaseCodable, CaseIterable {
+    case paidOnDesc = "PAID_ON_DESC"
+    case paidOnAsc = "PAID_ON_ASC"
+    case amountAsc = "AMOUNT_ASC"
+    case amountDesc = "AMOUNT_DESC"
+    case nameAsc = "NAME_ASC"
+    case nameDesc = "NAME_DESC"
+    case unknown = "UNKNOWN"
+}
+
 /// `entity.dues.enums.DuesSkipReason`
 public enum DuesSkipReason: String, UnknownCaseCodable, CaseIterable {
     case alreadyRecorded = "ALREADY_RECORDED"
@@ -164,6 +183,19 @@ public enum DuesSkipReason: String, UnknownCaseCodable, CaseIterable {
 public enum DuesStatus: String, UnknownCaseCodable, CaseIterable {
     case recorded = "RECORDED"
     case cancelled = "CANCELLED"
+    case unknown = "UNKNOWN"
+}
+
+/// `dto.dues.DuesStatusSort`
+public enum DuesStatusSort: String, UnknownCaseCodable, CaseIterable {
+    case courseAsc = "COURSE_ASC"
+    case courseDesc = "COURSE_DESC"
+    case nameAsc = "NAME_ASC"
+    case nameDesc = "NAME_DESC"
+    case paidUntilAsc = "PAID_UNTIL_ASC"
+    case paidUntilDesc = "PAID_UNTIL_DESC"
+    case amountAsc = "AMOUNT_ASC"
+    case amountDesc = "AMOUNT_DESC"
     case unknown = "UNKNOWN"
 }
 
@@ -180,6 +212,30 @@ public enum EquipmentFilter: String, UnknownCaseCodable, CaseIterable {
     case noneNeeded = "NONE_NEEDED"
     case provided = "PROVIDED"
     case rental = "RENTAL"
+    case unknown = "UNKNOWN"
+}
+
+/// `dto.equipment.EquipmentListSort`
+public enum EquipmentListSort: String, UnknownCaseCodable, CaseIterable {
+    case nameAsc = "NAME_ASC"
+    case nameDesc = "NAME_DESC"
+    case totalAsc = "TOTAL_ASC"
+    case totalDesc = "TOTAL_DESC"
+    case unknown = "UNKNOWN"
+}
+
+/// `dto.equipment.EquipmentLoanSort`
+public enum EquipmentLoanSort: String, UnknownCaseCodable, CaseIterable {
+    case givenDesc = "GIVEN_DESC"
+    case givenAsc = "GIVEN_ASC"
+    case expectedAsc = "EXPECTED_ASC"
+    case expectedDesc = "EXPECTED_DESC"
+    case itemAsc = "ITEM_ASC"
+    case itemDesc = "ITEM_DESC"
+    case studentAsc = "STUDENT_ASC"
+    case studentDesc = "STUDENT_DESC"
+    case quantityAsc = "QUANTITY_ASC"
+    case quantityDesc = "QUANTITY_DESC"
     case unknown = "UNKNOWN"
 }
 
@@ -347,6 +403,10 @@ public enum StudentListSort: String, UnknownCaseCodable, CaseIterable {
     case nameAsc = "NAME_ASC"
     case nameDesc = "NAME_DESC"
     case newest = "NEWEST"
+    case ageAsc = "AGE_ASC"
+    case ageDesc = "AGE_DESC"
+    case courseAsc = "COURSE_ASC"
+    case courseDesc = "COURSE_DESC"
     case unknown = "UNKNOWN"
 }
 

@@ -134,24 +134,21 @@ extension SignInFailure {
 }
 
 /// Google's "Sign in with Google" button in its light theme (white, grey border, #1F1F1F text, the "G" logo
-/// on the left and the text centred). Same height and round shape as the Apple button under it. The logo is `GoogleLogo` (Google's official "G").
+/// beside the text, both centred like Apple's; owner, 2026-12-27). Same height and round shape as the Apple button under it. The logo is `GoogleLogo` (Google's official "G").
 struct GoogleSignInButton: View {
+    var title: LocalizedStringKey = "signIn.google"
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: action) {
-            ZStack {
-                Text("signIn.google")
+            HStack(spacing: KursbulSpacing.s2) {
+                GoogleLogo().frame(width: 18, height: 18)
+                Text(title)
                     .font(.system(size: 19, weight: .medium))
                     .foregroundStyle(Color(red: 0.12, green: 0.12, blue: 0.12))
-                    .padding(.horizontal, 44)
-                HStack {
-                    GoogleLogo().frame(width: 20, height: 20)
-                    Spacer()
-                }
-                .padding(.leading, KursbulSpacing.s4)
             }
+            .padding(.horizontal, KursbulSpacing.s4)
             .frame(maxWidth: .infinity, minHeight: AuthShape.height)
             .background(Color.white)
             .providerButton()

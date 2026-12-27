@@ -1381,4 +1381,4 @@ Found by comparing the controllers of `kursbul-api` with the web API layer. Admi
 
 Web calls that no screen reaches: `authApi.login/refresh/logout` and `twoFactorApi.verify` (called by the session store, section 2), `reportApi.list`, `courseJoinUserApi.get`, `spaceStaffApi.members`.
 
-Not in the API for iOS yet: push device tokens (no endpoint; doc 20), Google Play purchase attach (TODO in doc 27).
+Not used by iOS yet: push devices (`/accounts/{id}/devices`, doc 35). Not in the API: Google Play purchase attach (TODO in doc 27).

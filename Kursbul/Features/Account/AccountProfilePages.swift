@@ -125,7 +125,7 @@ struct NotificationSwitchesPage: View {
                     Button("action.retry") { Task { await model.load() } }
                 }
             case .loaded:
-                KursbulSection("acct.notif.email") {
+                KursbulSection("acct.notif.email", isFirst: true) {
                     ForEach(model.types, id: \.self) { type in
                         Toggle(isOn: Binding(get: { model.enabled[type] ?? true }, set: { model.enabled[type] = $0 })) {
                             Text(verbatim: localizedValue("notif." + type + (manager ? ".manager" : ".user")))

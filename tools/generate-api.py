@@ -27,7 +27,7 @@ API = os.path.join(API_REPO, 'src/main/java/com/kursbul/api')
 KIT = os.path.join(REPO, 'KursbulKit/Sources/KursbulKit')
 OUT = os.path.join(KIT, 'Generated')
 
-SKIP_CONTROLLERS = {'AppleAndroidController', 'TwoFactorController', 'StoreNotificationController'}
+SKIP_CONTROLLERS = {'AppleAndroidController', 'TwoFactorController', 'StoreNotificationController', 'RobotsController'}
 SKIP_PATHS = [r'^admin', r'^auth/2fa', r'^auth/apple/notifications$']
 PUBLIC = [r'^reference/', r'^legal/versions$', r'^courses/search$', r'^courses/map', r'^courses/\{[^}]+\}/public$',
           r'^providers/search$', r'^providers/\{[^}]+\}/public$', r'^courses/\{[^}]+\}/events/']

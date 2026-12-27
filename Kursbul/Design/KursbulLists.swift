@@ -30,6 +30,7 @@ private extension View {
     func kursbulPage() -> some View {
         font(KursbulFont.body)
             .contentMargins(.top, KursbulSpacing.s4, for: .scrollContent)
+            .bandFoot()
             .kursbulList()
             .navyBar()
     }
@@ -38,26 +39,30 @@ private extension View {
 /// A section with our heading.
 struct KursbulSection<Content: View>: View {
     let title: LocalizedStringKey
+    /// The first thing on its page.
+    let isFirst: Bool
     @ViewBuilder let content: Content
 
-    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+    init(_ title: LocalizedStringKey, isFirst: Bool = false, @ViewBuilder content: () -> Content) {
         self.title = title
+        self.isFirst = isFirst
         self.content = content()
     }
 
     var body: some View {
-        Section { content } header: { SectionHeading(title) }
+        Section { content } header: { SectionHeading(title, isFirst: isFirst) }
     }
 }
 
 struct SectionHeading: View {
     private let text: Text
+    private let isFirst: Bool
 
-    init(_ title: LocalizedStringKey) { text = Text(title) }
-    init(verbatim title: String) { text = Text(verbatim: title) }
+    init(_ title: LocalizedStringKey, isFirst: Bool = false) { text = Text(title); self.isFirst = isFirst }
+    init(verbatim title: String, isFirst: Bool = false) { text = Text(verbatim: title); self.isFirst = isFirst }
 
     var body: some View {
-        text.font(KursbulFont.item).foregroundStyle(KursbulColor.ink).textCase(nil)
+        text.font(KursbulFont.item).textCase(nil).modifier(OnBandHeading(isFirst: isFirst))
     }
 }
 
@@ -88,11 +93,55 @@ enum StatusTone {
 struct StatusLabel: View {
     let text: String
     let tone: StatusTone
+    /// The full colour of the user side (web `.d3-theme .pill`); nil takes the one of the tone.
+    var lively: LivelyFill?
+    @Environment(\.lively) private var isLively
 
-    var body: some View { TintLabel(text: text, fill: tone.fill, ink: tone.ink) }
+    enum LivelyFill { case sky, blue, yellow, green, coral, orange }
+
+    var body: some View {
+        if isLively, let fill = lively ?? tone.lively {
+            TintLabel(text: text, fill: fill.color, ink: fill == .blue ? KursbulColor.onPrimary : KursbulColor.onType)
+        } else {
+            TintLabel(text: text, fill: tone.fill, ink: tone.ink)
+        }
+    }
+}
+
+extension StatusTone {
+    var lively: StatusLabel.LivelyFill? {
+        switch self {
+        case .good: .green
+        case .bad: .coral
+        case .waiting: .yellow
+        case .neutral: nil
+        }
+    }
+}
+
+extension StatusLabel.LivelyFill {
+    var color: Color {
+        switch self {
+        case .sky: CourseType.education.color
+        case .blue: KursbulColor.action
+        case .yellow: CourseType.music.color
+        case .green: CourseType.sports.color
+        case .coral: CourseType.art.color
+        case .orange: CourseType.craftsHobbies.color
+        }
+    }
 }
 
 extension ApplicationStatus {
+    private var livelyFill: StatusLabel.LivelyFill? {
+        switch self {
+        case .submitted: .sky
+        case .inReview: .blue
+        case .left: .orange
+        default: nil
+        }
+    }
+
     var tone: StatusTone {
         switch self {
         case .accepted: .good
@@ -102,7 +151,7 @@ extension ApplicationStatus {
         }
     }
 
-    var statusLabel: StatusLabel { StatusLabel(text: localizedValue("status.app." + rawValue), tone: tone) }
+    var statusLabel: StatusLabel { StatusLabel(text: localizedValue("status.app." + rawValue), tone: tone, lively: livelyFill) }
 }
 
 extension CourseStatus {
@@ -116,7 +165,7 @@ extension CourseJoinStatus {
         case .rejected, .withdrawn, .expired: .bad
         case .pending, .unknown: .neutral
         }
-        return StatusLabel(text: enumText(self), tone: tone)
+        return StatusLabel(text: enumText(self), tone: tone, lively: self == .pending ? .yellow : nil)
     }
 }
 
@@ -154,15 +203,20 @@ struct ConversationRowView: View {
     let date: Date?
     let unread: Int
     let blocked: Bool
+    var color: Color = CourseType.education.color
+    var logo: String?
+    /// Instead of the date: "14:05", "Dün", "9 Ara".
+    var time: String?
+    @Environment(\.lively) private var lively
 
     var body: some View {
         HStack(alignment: .top, spacing: KursbulSpacing.s3) {
-            LogoSquare(name: name)
+            LogoSquare(name: name, url: logo, color: color)
             VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(name).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
                     Spacer(minLength: KursbulSpacing.s2)
-                    Text(shortDate(date)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                    Text(time ?? shortDate(date)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 }
                 if let course { Text(course).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
                 if let preview {
@@ -170,7 +224,10 @@ struct ConversationRowView: View {
                         .font(unread > 0 ? KursbulFont.smallStrong : KursbulFont.small)
                         .foregroundStyle(KursbulColor.ink)
                 }
-                if unread > 0 { TintLabel(text: String(localized: "messages.unread \(unread)")) }
+                if unread > 0 {
+                    TintLabel(text: String(localized: "messages.unread \(unread)"), fill: lively ? CourseType.art.color : KursbulColor.primarySoft,
+                              ink: lively ? KursbulColor.onType : KursbulColor.primary)
+                }
                 if blocked { StatusLabel(text: String(localized: "messages.blocked"), tone: .neutral) }
             }
         }
@@ -187,6 +244,8 @@ struct ChatBubble: View {
     let own: Bool
     var sender: String?
     let date: Date?
+    /// Instead of the date and time, where the day stands above the messages.
+    var time: String?
 
     var body: some View {
         HStack {
@@ -200,7 +259,7 @@ struct ChatBubble: View {
                     .padding(.vertical, KursbulSpacing.s2)
                     .background(own ? KursbulColor.action : KursbulColor.surface,
                                 in: RoundedRectangle(cornerRadius: KursbulSpacing.radius, style: .continuous))
-                Text(dateTimeText(date) ?? "").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                Text(time ?? dateTimeText(date) ?? "").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
             }
             if !own { Spacer(minLength: KursbulSpacing.s7) }
         }
@@ -215,6 +274,7 @@ struct ChatComposer: View {
     let limit: Int
     let isBusy: Bool
     let send: () async -> Void
+    @Environment(\.lively) private var lively
 
     var body: some View {
         HStack(alignment: .bottom, spacing: KursbulSpacing.s2) {
@@ -224,9 +284,10 @@ struct ChatComposer: View {
             Button { Task { await send() } } label: {
                 Image(systemName: "arrow.up")
                     .font(.body.bold())
-                    .foregroundStyle(KursbulColor.onPrimary)
+                    .foregroundStyle(lively ? KursbulColor.onType : KursbulColor.onPrimary)
                     .frame(width: AuthShape.height, height: AuthShape.height)
-                    .background(KursbulColor.action, in: Circle())
+                    // Green on the user side, as on the web.
+                    .background(lively ? CourseType.sports.color : KursbulColor.action, in: Circle())
                     .opacity(canSend ? 1 : 0.4)
             }
             .buttonStyle(.plain)

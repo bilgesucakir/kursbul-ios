@@ -168,8 +168,9 @@ public struct ApplicationResponse: Codable, Sendable, Equatable, Identifiable {
     public var acceptedAt: Date?
     public var finalStatusAt: Date?
     public var conversationId: UUID?
+    public var history: [ApplicationResponseStep]?
 
-    public init(id: UUID, version: Int? = nil, status: ApplicationStatus? = nil, courseId: UUID? = nil, courseType: CourseType? = nil, courseName: String? = nil, providerId: UUID? = nil, providerName: String? = nil, applicant: ApplicationResponseApplicant? = nil, relationship: ApplicantRelationship? = nil, guardian: ApplicationResponseGuardian? = nil, notes: String? = nil, healthWarningsAcknowledged: Bool, health: ApplicationResponseHealth? = nil, tryout: ApplicationResponseTryout? = nil, rejectionReason: RejectionReason? = nil, rejectionNote: String? = nil, removalNote: String? = nil, submittedAt: Date? = nil, updatedAt: Date? = nil, firstResponseAt: Date? = nil, acceptedAt: Date? = nil, finalStatusAt: Date? = nil, conversationId: UUID? = nil) {
+    public init(id: UUID, version: Int? = nil, status: ApplicationStatus? = nil, courseId: UUID? = nil, courseType: CourseType? = nil, courseName: String? = nil, providerId: UUID? = nil, providerName: String? = nil, applicant: ApplicationResponseApplicant? = nil, relationship: ApplicantRelationship? = nil, guardian: ApplicationResponseGuardian? = nil, notes: String? = nil, healthWarningsAcknowledged: Bool, health: ApplicationResponseHealth? = nil, tryout: ApplicationResponseTryout? = nil, rejectionReason: RejectionReason? = nil, rejectionNote: String? = nil, removalNote: String? = nil, submittedAt: Date? = nil, updatedAt: Date? = nil, firstResponseAt: Date? = nil, acceptedAt: Date? = nil, finalStatusAt: Date? = nil, conversationId: UUID? = nil, history: [ApplicationResponseStep]? = nil) {
         self.id = id
         self.version = version
         self.status = status
@@ -194,6 +195,7 @@ public struct ApplicationResponse: Codable, Sendable, Equatable, Identifiable {
         self.acceptedAt = acceptedAt
         self.finalStatusAt = finalStatusAt
         self.conversationId = conversationId
+        self.history = history
     }
 }
 
@@ -245,6 +247,17 @@ public struct ApplicationResponseHealth: Codable, Sendable, Equatable {
         self.weightKg = weightKg
         self.hasSupportNeeds = hasSupportNeeds
         self.supportNeedsText = supportNeedsText
+    }
+}
+
+/// `dto.application.ApplicationResponse.Step`
+public struct ApplicationResponseStep: Codable, Sendable, Equatable {
+    public var status: ApplicationStatus?
+    public var at: Date?
+
+    public init(status: ApplicationStatus? = nil, at: Date? = nil) {
+        self.status = status
+        self.at = at
     }
 }
 
@@ -558,6 +571,7 @@ public struct ConversationResponse: Codable, Sendable, Equatable, Identifiable {
     public var id: UUID
     public var providerId: UUID?
     public var providerName: String?
+    public var providerLogo: ImageResponse?
     public var courseId: UUID?
     public var courseName: String?
     public var startedBy: ChatSide?
@@ -569,10 +583,11 @@ public struct ConversationResponse: Codable, Sendable, Equatable, Identifiable {
     public var canSend: Bool
     public var createdAt: Date?
 
-    public init(id: UUID, providerId: UUID? = nil, providerName: String? = nil, courseId: UUID? = nil, courseName: String? = nil, startedBy: ChatSide? = nil, lastMessageAt: Date? = nil, lastMessage: LastMessageResponse? = nil, lastEvent: LastEventResponse? = nil, unreadCount: Int, blockedByMe: Bool, canSend: Bool, createdAt: Date? = nil) {
+    public init(id: UUID, providerId: UUID? = nil, providerName: String? = nil, providerLogo: ImageResponse? = nil, courseId: UUID? = nil, courseName: String? = nil, startedBy: ChatSide? = nil, lastMessageAt: Date? = nil, lastMessage: LastMessageResponse? = nil, lastEvent: LastEventResponse? = nil, unreadCount: Int, blockedByMe: Bool, canSend: Bool, createdAt: Date? = nil) {
         self.id = id
         self.providerId = providerId
         self.providerName = providerName
+        self.providerLogo = providerLogo
         self.courseId = courseId
         self.courseName = courseName
         self.startedBy = startedBy
@@ -1260,6 +1275,32 @@ public struct DeleteProviderRequest: Codable, Sendable, Equatable {
     }
 }
 
+/// `dto.account.DeviceRequest`
+public struct DeviceRequest: Codable, Sendable, Equatable {
+    public var platform: DevicePlatform
+    public var token: String
+
+    public init(platform: DevicePlatform, token: String) {
+        self.platform = platform
+        self.token = token
+    }
+}
+
+/// `dto.account.DeviceResponse`
+public struct DeviceResponse: Codable, Sendable, Equatable, Identifiable {
+    public var id: UUID
+    public var platform: DevicePlatform?
+    public var lastSeenAt: Date?
+    public var createdAt: Date?
+
+    public init(id: UUID, platform: DevicePlatform? = nil, lastSeenAt: Date? = nil, createdAt: Date? = nil) {
+        self.id = id
+        self.platform = platform
+        self.lastSeenAt = lastSeenAt
+        self.createdAt = createdAt
+    }
+}
+
 /// `dto.reference.DisabilityTypeResponse`
 public struct DisabilityTypeResponse: Codable, Sendable, Equatable {
     public var type: String?
@@ -1441,6 +1482,27 @@ public struct DuesNotRecordedResponse: Codable, Sendable, Equatable {
     }
 }
 
+/// `dto.dues.DuesRecordPageResponse`
+public struct DuesRecordPageResponse: Codable, Sendable, Equatable {
+    public var items: [DuesRecordResponse]?
+    public var page: Int
+    public var size: Int
+    public var totalElements: Int
+    public var totalPages: Int
+    public var totalAmount: Decimal?
+    public var currency: String?
+
+    public init(items: [DuesRecordResponse]? = nil, page: Int, size: Int, totalElements: Int, totalPages: Int, totalAmount: Decimal? = nil, currency: String? = nil) {
+        self.items = items
+        self.page = page
+        self.size = size
+        self.totalElements = totalElements
+        self.totalPages = totalPages
+        self.totalAmount = totalAmount
+        self.currency = currency
+    }
+}
+
 /// `dto.dues.DuesRecordRequest`
 public struct DuesRecordRequest: Codable, Sendable, Equatable {
     public var studentId: UUID
@@ -1477,6 +1539,7 @@ public struct DuesRecordResponse: Codable, Sendable, Equatable, Identifiable {
     public var prefillAmount: Decimal?
     public var differentAmountEntered: Bool
     public var paidOn: LocalDate?
+    public var paidLate: Bool?
     public var note: String?
     public var status: DuesStatus?
     public var cancelReason: String?
@@ -1487,7 +1550,7 @@ public struct DuesRecordResponse: Codable, Sendable, Equatable, Identifiable {
     public var createdAt: Date?
     public var updatedAt: Date?
 
-    public init(id: UUID, courseId: UUID? = nil, courseName: String? = nil, studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, version: Int, billingPeriod: BillingPeriod? = nil, periodStart: LocalDate? = nil, periodEnd: LocalDate? = nil, periodLabel: String? = nil, amount: Decimal? = nil, prefillAmount: Decimal? = nil, differentAmountEntered: Bool, paidOn: LocalDate? = nil, note: String? = nil, status: DuesStatus? = nil, cancelReason: String? = nil, cancelledAt: Date? = nil, cancelledByName: String? = nil, recordedByName: String? = nil, updatedByName: String? = nil, createdAt: Date? = nil, updatedAt: Date? = nil) {
+    public init(id: UUID, courseId: UUID? = nil, courseName: String? = nil, studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, version: Int, billingPeriod: BillingPeriod? = nil, periodStart: LocalDate? = nil, periodEnd: LocalDate? = nil, periodLabel: String? = nil, amount: Decimal? = nil, prefillAmount: Decimal? = nil, differentAmountEntered: Bool, paidOn: LocalDate? = nil, paidLate: Bool? = nil, note: String? = nil, status: DuesStatus? = nil, cancelReason: String? = nil, cancelledAt: Date? = nil, cancelledByName: String? = nil, recordedByName: String? = nil, updatedByName: String? = nil, createdAt: Date? = nil, updatedAt: Date? = nil) {
         self.id = id
         self.courseId = courseId
         self.courseName = courseName
@@ -1503,6 +1566,7 @@ public struct DuesRecordResponse: Codable, Sendable, Equatable, Identifiable {
         self.prefillAmount = prefillAmount
         self.differentAmountEntered = differentAmountEntered
         self.paidOn = paidOn
+        self.paidLate = paidLate
         self.note = note
         self.status = status
         self.cancelReason = cancelReason
@@ -1539,6 +1603,29 @@ public struct DuesReminderResponse: Codable, Sendable, Equatable {
     }
 }
 
+/// `dto.dues.DuesStatusPageResponse`
+public struct DuesStatusPageResponse: Codable, Sendable, Equatable {
+    public var items: [DuesStatusResponse]?
+    public var page: Int
+    public var size: Int
+    public var totalElements: Int
+    public var totalPages: Int
+    public var overdueStudentCount: Int
+    public var overdueAmount: Decimal?
+    public var currency: String?
+
+    public init(items: [DuesStatusResponse]? = nil, page: Int, size: Int, totalElements: Int, totalPages: Int, overdueStudentCount: Int, overdueAmount: Decimal? = nil, currency: String? = nil) {
+        self.items = items
+        self.page = page
+        self.size = size
+        self.totalElements = totalElements
+        self.totalPages = totalPages
+        self.overdueStudentCount = overdueStudentCount
+        self.overdueAmount = overdueAmount
+        self.currency = currency
+    }
+}
+
 /// `dto.dues.DuesStatusResponse`
 public struct DuesStatusResponse: Codable, Sendable, Equatable {
     public var courseId: UUID?
@@ -1554,8 +1641,11 @@ public struct DuesStatusResponse: Codable, Sendable, Equatable {
     public var paidUntil: LocalDate?
     public var lastPaidOn: LocalDate?
     public var overdue: Bool?
+    public var dueOn: LocalDate?
+    public var late: Bool
+    public var amount: Decimal?
 
-    public init(courseId: UUID? = nil, courseName: String? = nil, billingPeriod: BillingPeriod? = nil, studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, enrolmentId: UUID? = nil, currentPeriodStart: LocalDate? = nil, currentPeriodEnd: LocalDate? = nil, lastPaidPeriodStart: LocalDate? = nil, paidUntil: LocalDate? = nil, lastPaidOn: LocalDate? = nil, overdue: Bool? = nil) {
+    public init(courseId: UUID? = nil, courseName: String? = nil, billingPeriod: BillingPeriod? = nil, studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, enrolmentId: UUID? = nil, currentPeriodStart: LocalDate? = nil, currentPeriodEnd: LocalDate? = nil, lastPaidPeriodStart: LocalDate? = nil, paidUntil: LocalDate? = nil, lastPaidOn: LocalDate? = nil, overdue: Bool? = nil, dueOn: LocalDate? = nil, late: Bool, amount: Decimal? = nil) {
         self.courseId = courseId
         self.courseName = courseName
         self.billingPeriod = billingPeriod
@@ -1569,6 +1659,55 @@ public struct DuesStatusResponse: Codable, Sendable, Equatable {
         self.paidUntil = paidUntil
         self.lastPaidOn = lastPaidOn
         self.overdue = overdue
+        self.dueOn = dueOn
+        self.late = late
+        self.amount = amount
+    }
+}
+
+/// `dto.dues.DuesStudentsResponse`
+public struct DuesStudentsResponse: Codable, Sendable, Equatable {
+    public var courseId: UUID?
+    public var billingPeriod: BillingPeriod?
+    public var priceAmount: Decimal?
+    public var currency: String?
+    public var today: LocalDate?
+    public var courseFree: Bool
+    public var reminder: DuesReminderResponse?
+    public var paymentWindow: DuesWindowResponse?
+    public var students: [DuesStudentsResponseStudent]?
+
+    public init(courseId: UUID? = nil, billingPeriod: BillingPeriod? = nil, priceAmount: Decimal? = nil, currency: String? = nil, today: LocalDate? = nil, courseFree: Bool, reminder: DuesReminderResponse? = nil, paymentWindow: DuesWindowResponse? = nil, students: [DuesStudentsResponseStudent]? = nil) {
+        self.courseId = courseId
+        self.billingPeriod = billingPeriod
+        self.priceAmount = priceAmount
+        self.currency = currency
+        self.today = today
+        self.courseFree = courseFree
+        self.reminder = reminder
+        self.paymentWindow = paymentWindow
+        self.students = students
+    }
+}
+
+/// `dto.dues.DuesStudentsResponse.Student`
+public struct DuesStudentsResponseStudent: Codable, Sendable, Equatable {
+    public var studentId: UUID?
+    public var firstName: String?
+    public var lastName: String?
+    public var passive: Bool
+    public var amount: Decimal?
+    public var personalAmount: Decimal?
+    public var periods: [String]?
+
+    public init(studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, passive: Bool, amount: Decimal? = nil, personalAmount: Decimal? = nil, periods: [String]? = nil) {
+        self.studentId = studentId
+        self.firstName = firstName
+        self.lastName = lastName
+        self.passive = passive
+        self.amount = amount
+        self.personalAmount = personalAmount
+        self.periods = periods
     }
 }
 
@@ -1620,6 +1759,30 @@ public struct DuesTotalsResponseRow: Codable, Sendable, Equatable {
         self.periodStart = periodStart
         self.count = count
         self.total = total
+    }
+}
+
+/// `dto.dues.DuesWindowRequest`
+public struct DuesWindowRequest: Codable, Sendable, Equatable {
+    public var startDate: LocalDate
+    public var endDate: LocalDate
+
+    public init(startDate: LocalDate, endDate: LocalDate) {
+        self.startDate = startDate
+        self.endDate = endDate
+    }
+}
+
+/// `dto.dues.DuesWindowResponse`
+public struct DuesWindowResponse: Codable, Sendable, Equatable {
+    public var enabled: Bool
+    public var startDate: LocalDate?
+    public var endDate: LocalDate?
+
+    public init(enabled: Bool, startDate: LocalDate? = nil, endDate: LocalDate? = nil) {
+        self.enabled = enabled
+        self.startDate = startDate
+        self.endDate = endDate
     }
 }
 
@@ -2296,6 +2459,15 @@ public struct GeocodeResponse: Codable, Sendable, Equatable {
     }
 }
 
+/// `dto.membership.GoogleAttachRequest`
+public struct GoogleAttachRequest: Codable, Sendable, Equatable {
+    public var purchaseToken: String
+
+    public init(purchaseToken: String) {
+        self.purchaseToken = purchaseToken
+    }
+}
+
 /// `dto.application.GuardianRequest`
 public struct GuardianRequest: Codable, Sendable, Equatable {
     public var firstName: String
@@ -2642,6 +2814,133 @@ public struct MapBoundsRequest: Codable, Sendable, Equatable {
     }
 }
 
+/// `dto.attendance.MemberAttendanceResponse`
+public struct MemberAttendanceResponse: Codable, Sendable, Equatable {
+    public var courseId: UUID?
+    public var courseName: String?
+    public var students: [MemberAttendanceResponseStudent]?
+
+    public init(courseId: UUID? = nil, courseName: String? = nil, students: [MemberAttendanceResponseStudent]? = nil) {
+        self.courseId = courseId
+        self.courseName = courseName
+        self.students = students
+    }
+}
+
+/// `dto.attendance.MemberAttendanceResponse.Session`
+public struct MemberAttendanceResponseSession: Codable, Sendable, Equatable {
+    public var sessionId: UUID?
+    public var heldAt: Date?
+    public var heldDate: LocalDate?
+    public var heldTime: String?
+    public var present: Bool
+
+    public init(sessionId: UUID? = nil, heldAt: Date? = nil, heldDate: LocalDate? = nil, heldTime: String? = nil, present: Bool) {
+        self.sessionId = sessionId
+        self.heldAt = heldAt
+        self.heldDate = heldDate
+        self.heldTime = heldTime
+        self.present = present
+    }
+}
+
+/// `dto.attendance.MemberAttendanceResponse.Student`
+public struct MemberAttendanceResponseStudent: Codable, Sendable, Equatable {
+    public var studentId: UUID?
+    public var firstName: String?
+    public var lastName: String?
+    public var summary: AttendanceCounts?
+    public var sessions: [MemberAttendanceResponseSession]?
+
+    public init(studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, summary: AttendanceCounts? = nil, sessions: [MemberAttendanceResponseSession]? = nil) {
+        self.studentId = studentId
+        self.firstName = firstName
+        self.lastName = lastName
+        self.summary = summary
+        self.sessions = sessions
+    }
+}
+
+/// `dto.dues.MemberDuesResponse`
+public struct MemberDuesResponse: Codable, Sendable, Equatable {
+    public var courseId: UUID?
+    public var courseName: String?
+    public var billingPeriod: BillingPeriod?
+    public var priceAmount: Decimal?
+    public var currency: String?
+    public var courseFree: Bool
+    public var reminder: DuesReminderResponse?
+    public var students: [MemberDuesResponseStudent]?
+
+    public init(courseId: UUID? = nil, courseName: String? = nil, billingPeriod: BillingPeriod? = nil, priceAmount: Decimal? = nil, currency: String? = nil, courseFree: Bool, reminder: DuesReminderResponse? = nil, students: [MemberDuesResponseStudent]? = nil) {
+        self.courseId = courseId
+        self.courseName = courseName
+        self.billingPeriod = billingPeriod
+        self.priceAmount = priceAmount
+        self.currency = currency
+        self.courseFree = courseFree
+        self.reminder = reminder
+        self.students = students
+    }
+}
+
+/// `dto.dues.MemberDuesResponse.Due`
+public struct MemberDuesResponseDue: Codable, Sendable, Equatable {
+    public var periodStart: LocalDate?
+    public var periodEnd: LocalDate?
+    public var dueDate: LocalDate?
+    public var amount: Decimal?
+    public var overdue: Bool
+
+    public init(periodStart: LocalDate? = nil, periodEnd: LocalDate? = nil, dueDate: LocalDate? = nil, amount: Decimal? = nil, overdue: Bool) {
+        self.periodStart = periodStart
+        self.periodEnd = periodEnd
+        self.dueDate = dueDate
+        self.amount = amount
+        self.overdue = overdue
+    }
+}
+
+/// `dto.dues.MemberDuesResponse.Payment`
+public struct MemberDuesResponsePayment: Codable, Sendable, Equatable, Identifiable {
+    public var id: UUID
+    public var billingPeriod: BillingPeriod?
+    public var periodStart: LocalDate?
+    public var periodEnd: LocalDate?
+    public var periodLabel: String?
+    public var amount: Decimal?
+    public var paidOn: LocalDate?
+
+    public init(id: UUID, billingPeriod: BillingPeriod? = nil, periodStart: LocalDate? = nil, periodEnd: LocalDate? = nil, periodLabel: String? = nil, amount: Decimal? = nil, paidOn: LocalDate? = nil) {
+        self.id = id
+        self.billingPeriod = billingPeriod
+        self.periodStart = periodStart
+        self.periodEnd = periodEnd
+        self.periodLabel = periodLabel
+        self.amount = amount
+        self.paidOn = paidOn
+    }
+}
+
+/// `dto.dues.MemberDuesResponse.Student`
+public struct MemberDuesResponseStudent: Codable, Sendable, Equatable {
+    public var studentId: UUID?
+    public var firstName: String?
+    public var lastName: String?
+    public var paidUntil: LocalDate?
+    public var payments: [MemberDuesResponsePayment]?
+    public var due: [MemberDuesResponseDue]?
+
+    public init(studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, paidUntil: LocalDate? = nil, payments: [MemberDuesResponsePayment]? = nil, due: [MemberDuesResponseDue]? = nil) {
+        self.studentId = studentId
+        self.firstName = firstName
+        self.lastName = lastName
+        self.paidUntil = paidUntil
+        self.payments = payments
+        self.due = due
+    }
+}
+
 /// `dto.provider.MemberResponse`
 public struct MemberResponse: Codable, Sendable, Equatable {
     public var accountId: UUID?
@@ -2665,7 +2964,7 @@ public struct MemberResponse: Codable, Sendable, Equatable {
 public struct MembershipResponse: Codable, Sendable, Equatable {
     public var state: MembershipState?
     public var planCode: String?
-    public var freePeriodEndsAt: Date?
+    public var freeTrial: Bool
     public var expiresAt: Date?
     public var source: String?
     public var autoRenew: Bool?
@@ -2674,10 +2973,10 @@ public struct MembershipResponse: Codable, Sendable, Equatable {
     public var enforce: Bool
     public var purchaseHint: String?
 
-    public init(state: MembershipState? = nil, planCode: String? = nil, freePeriodEndsAt: Date? = nil, expiresAt: Date? = nil, source: String? = nil, autoRenew: Bool? = nil, purchasedByYou: Bool, entitlements: [EntitlementResponse]? = nil, enforce: Bool, purchaseHint: String? = nil) {
+    public init(state: MembershipState? = nil, planCode: String? = nil, freeTrial: Bool, expiresAt: Date? = nil, source: String? = nil, autoRenew: Bool? = nil, purchasedByYou: Bool, entitlements: [EntitlementResponse]? = nil, enforce: Bool, purchaseHint: String? = nil) {
         self.state = state
         self.planCode = planCode
-        self.freePeriodEndsAt = freePeriodEndsAt
+        self.freeTrial = freeTrial
         self.expiresAt = expiresAt
         self.source = source
         self.autoRenew = autoRenew
@@ -2725,6 +3024,7 @@ public struct MyCourseResponse: Codable, Sendable, Equatable {
     public var courseType: CourseType?
     public var lessonFormat: LessonFormat?
     public var courseName: String?
+    public var providerId: UUID?
     public var providerName: String?
     public var applicantFirstName: String?
     public var applicantLastName: String?
@@ -2732,12 +3032,13 @@ public struct MyCourseResponse: Codable, Sendable, Equatable {
     public var studentId: UUID?
     public var startDate: LocalDate?
 
-    public init(applicationId: UUID? = nil, courseId: UUID? = nil, courseType: CourseType? = nil, lessonFormat: LessonFormat? = nil, courseName: String? = nil, providerName: String? = nil, applicantFirstName: String? = nil, applicantLastName: String? = nil, source: MyCourseSource? = nil, studentId: UUID? = nil, startDate: LocalDate? = nil) {
+    public init(applicationId: UUID? = nil, courseId: UUID? = nil, courseType: CourseType? = nil, lessonFormat: LessonFormat? = nil, courseName: String? = nil, providerId: UUID? = nil, providerName: String? = nil, applicantFirstName: String? = nil, applicantLastName: String? = nil, source: MyCourseSource? = nil, studentId: UUID? = nil, startDate: LocalDate? = nil) {
         self.applicationId = applicationId
         self.courseId = courseId
         self.courseType = courseType
         self.lessonFormat = lessonFormat
         self.courseName = courseName
+        self.providerId = providerId
         self.providerName = providerName
         self.applicantFirstName = applicantFirstName
         self.applicantLastName = applicantLastName
@@ -2822,11 +3123,11 @@ public struct OverviewResponseCourseRow: Codable, Sendable, Equatable {
     public var waitingForTryout: Int?
     public var rejected: OverviewResponseRejected?
     public var leftOrRemoved: Int
-    public var pageViews: Int
+    public var pageViews: Int?
     public var saveCount: Int
     public var popularityRank: Int
 
-    public init(courseId: UUID? = nil, name: String? = nil, type: CourseType? = nil, lessonFormat: LessonFormat? = nil, status: CourseStatus? = nil, capacity: Int? = nil, acceptedViaApp: Int, applications: Int, submitted: Int, inReview: Int, waitingForTryout: Int? = nil, rejected: OverviewResponseRejected? = nil, leftOrRemoved: Int, pageViews: Int, saveCount: Int, popularityRank: Int) {
+    public init(courseId: UUID? = nil, name: String? = nil, type: CourseType? = nil, lessonFormat: LessonFormat? = nil, status: CourseStatus? = nil, capacity: Int? = nil, acceptedViaApp: Int, applications: Int, submitted: Int, inReview: Int, waitingForTryout: Int? = nil, rejected: OverviewResponseRejected? = nil, leftOrRemoved: Int, pageViews: Int? = nil, saveCount: Int, popularityRank: Int) {
         self.courseId = courseId
         self.name = name
         self.type = type
@@ -2867,10 +3168,10 @@ public struct OverviewResponseTotals: Codable, Sendable, Equatable {
     public var waitingForTryout: Int
     public var rejected: Int
     public var leftOrRemoved: Int
-    public var pageViews: Int
+    public var pageViews: Int?
     public var saveCount: Int
 
-    public init(capacity: Int? = nil, acceptedViaApp: Int, applications: Int, submitted: Int, inReview: Int, waitingForTryout: Int, rejected: Int, leftOrRemoved: Int, pageViews: Int, saveCount: Int) {
+    public init(capacity: Int? = nil, acceptedViaApp: Int, applications: Int, submitted: Int, inReview: Int, waitingForTryout: Int, rejected: Int, leftOrRemoved: Int, pageViews: Int? = nil, saveCount: Int) {
         self.capacity = capacity
         self.acceptedViaApp = acceptedViaApp
         self.applications = applications

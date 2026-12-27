@@ -151,7 +151,7 @@ struct LegalToggle: View {
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading) {
-                Text(title).font(KursbulFont.small)
+                Text(title).font(KursbulFont.small).fixedSize(horizontal: false, vertical: true)
                 if let document, let url = safeURL(Locale.current.language.languageCode?.identifier == "tr" ? document.urlTr : document.urlEn) {
                     Link("legal.read", destination: url).font(KursbulFont.small)
                 }
@@ -167,6 +167,7 @@ struct ForgotPasswordView: View {
     @State private var code = ""
     @State private var newPassword = ""
     @State private var codeSent = false
+    @State private var resendAt: Date?
     @State private var showsProblems = false
     @State private var done = false
     @State private var runner = ActionRunner()
@@ -190,10 +191,7 @@ struct ForgotPasswordView: View {
                     .padding(.horizontal, KursbulSpacing.s4)
                 AuthSubmitButton("forgot.confirm", isWorking: runner.isBusy) { await confirm() }
                     .disabled(code.count < 6 || FormValidation.checkNewPassword(newPassword) != nil)
-                Button("forgot.resend") { Task { await sendCode() } }
-                    .font(KursbulFont.button)
-                    .frame(maxWidth: .infinity, minHeight: KursbulSpacing.tapTarget)
-                    .disabled(runner.isBusy)
+                ResendButton("forgot.resend", until: resendAt, isBusy: runner.isBusy) { await sendCode() }
             } else {
                 AuthSubmitButton("forgot.sendCode", isWorking: runner.isBusy) { await sendCode() }
             }
@@ -211,7 +209,9 @@ struct ForgotPasswordView: View {
         await runner.run {
             _ = try await appModel.api.send(AuthAPI.requestPasswordReset(PasswordResetRequest(email: trimmedEmail)))
             codeSent = true
+            resendAt = ResendButton.next()
         }
+        resendAt = ResendButton.wait(runner.error) ?? resendAt
     }
 
     private func confirm() async {
@@ -223,6 +223,43 @@ struct ForgotPasswordView: View {
     }
 }
 
+/// "Kodu tekrar gönder": counts down first, as the API refuses a new code for a while.
+struct ResendButton: View {
+    private let title: LocalizedStringKey
+    private let until: Date?
+    private let isBusy: Bool
+    private let action: () async -> Void
+
+    init(_ title: LocalizedStringKey, until: Date?, isBusy: Bool, action: @escaping () async -> Void) {
+        self.title = title
+        self.until = until
+        self.isBusy = isBusy
+        self.action = action
+    }
+
+    /// When a new code can be asked for after one was sent.
+    static func next(_ seconds: Int = 60) -> Date { Date().addingTimeInterval(TimeInterval(seconds)) }
+
+    /// The API said to wait.
+    static func wait(_ error: APIError?) -> Date? {
+        guard case .server(let answer)? = error, answer.code == .codeCooldown else { return nil }
+        return next(answer.retryAfter ?? 60)
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let left = until.map { Int($0.timeIntervalSince(context.date).rounded(.up)) } ?? 0
+            Button { Task { await action() } } label: {
+                Text(left > 0 ? "auth.resendIn \(left)" : title)
+                    .font(KursbulFont.button)
+                    .monospacedDigit()
+                    .frame(maxWidth: .infinity, minHeight: KursbulSpacing.tapTarget)
+            }
+            .disabled(isBusy || left > 0)
+        }
+    }
+}
+
 /// Shown after sign-in while the email is not verified (doc 13).
 struct VerifyEmailView: View {
     let account: AccountResponse
@@ -230,6 +267,7 @@ struct VerifyEmailView: View {
     @State private var code = ""
     @State private var runner = ActionRunner()
     @State private var resent = false
+    @State private var resendAt: Date?
 
     var body: some View {
         AuthPage(lead: "verify.message \(account.email)") {
@@ -243,12 +281,14 @@ struct VerifyEmailView: View {
                 }
             }
             .disabled(code.count < 6)
-            AsyncButton("verify.resend", runner: runner) {
-                _ = try await appModel.api.send(AccountAPI.resendEmailVerification(account.id))
-                resent = true
+            ResendButton("verify.resend", until: resendAt, isBusy: runner.isBusy) {
+                await runner.run {
+                    _ = try await appModel.api.send(AccountAPI.resendEmailVerification(account.id))
+                    resent = true
+                    resendAt = ResendButton.next()
+                }
+                resendAt = ResendButton.wait(runner.error) ?? resendAt
             }
-            .font(KursbulFont.button)
-            .frame(maxWidth: .infinity)
         } footer: {
             signOutButton(appModel)
         }

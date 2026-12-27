@@ -12,11 +12,14 @@ The screens and words come from the web spec (`kursbul-vue-ui/docs/sides/` and `
 | Membership (Üyelik) | shows the plan, says it is bought in the apps | buy, upgrade, restore with StoreKit 2 | doc 27; never mention buying outside the App Store |
 | Refresh token | `sessionStorage` | Keychain, this device only | survives app restarts, never synced |
 | Language | `kursbul.lang` in localStorage | app texts follow the system language, Turkish main and English second (`CFBundleLocalizations` tr, en); Profil has a button to the iOS Settings page of the app. The email language (`account.language`, doc 13/17) is a picker in Profil and is sent only when changed | iOS per-app language; owner 2026-12-13 |
+| Theme | Görünüm in the header menu | Görünüm in Profilim: Cihaz, Koyu, Açık, kept in `UserDefaults`; Dil opens the iOS Settings page of the app | iOS per-app language |
+| Başvur | page with steps | a sheet with the same steps; Geri at the left, Kapat at the right; swiping down does not close it once something may be typed | nothing typed is lost |
+| Venue map | MapLibre | a small map that opens Apple Maps when tapped | HIG |
 | Exports | file download | share sheet; the file is written to the temporary folder only while the sheet is open, the KVKK confirmation first (doc 24) | no files kept on the phone |
 | Confirmations | `ConfirmDialog` | `confirmationDialog` / alert with a destructive role | HIG |
 | Pull to refresh | none | on every list | HIG |
-| Push notifications | none | later, after the API adds device tokens | doc 20 |
-| Bildirimler | header bell | Kurum side: a tab with a badge; user side: a bell in the bar of Ara and Kurslarım; badge polled every 60 s | tab bars, owner 2026-12-13 |
+| Push notifications | none | permission question exists; sending needs Firebase and an APNs key (owner) | API doc 35 |
+| Bildirimler | header bell | Kurum side: a tab with a badge; user side: a bell at the top right of every tab; badge polled every 60 s | tab bars, owner 2026-12-13 |
 | Photo upload | file input | PhotosPicker; every picture is sent as JPEG (HEIC converted) | doc 25 accepts JPEG and PNG |
 | Equipment import | file input | Files picker (xlsx, csv) | doc 34 |
 | Reporting a message | report link on the message | long-press menu (and a VoiceOver action) on the other side's messages | HIG |

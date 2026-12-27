@@ -66,7 +66,7 @@ struct SecurityPage: View {
                 Text("acct.password.none").foregroundStyle(KursbulColor.muted)
             }
         } header: {
-            SectionHeading("acct.password")
+            SectionHeading("acct.password", isFirst: true)
         } footer: {
             if account.hasPassword { Text("acct.password.endsSessions") }
         }
@@ -84,7 +84,7 @@ struct SecurityPage: View {
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                if let issue = email.emailIssue { Text(issue.message).foregroundStyle(KursbulColor.error) }
+                if let issue = email.emailIssue { Text(verbatim: String(localized: issue.message)).foregroundStyle(KursbulColor.error) }
                 if email.hasPassword {
                     SecureField("acct.password.current", text: $email.secret).textContentType(.password)
                 } else {
@@ -143,7 +143,6 @@ struct SignInMethodsPage: View {
     let api: APIClient
     let account: AccountResponse
     @Environment(AppModel.self) private var appModel
-    @Environment(\.colorScheme) private var colorScheme
     @State private var model: ManagedListModel<IdentityResponse>
     @State private var toUnlink: IdentityResponse?
     @State private var appleNonce: AppleNonce?
@@ -192,30 +191,30 @@ struct SignInMethodsPage: View {
             if linked { Section { Text("acct.methods.linked").foregroundStyle(KursbulColor.success) } }
             if !has(.google) || !has(.apple) {
                 KursbulSection("acct.methods.add") {
-                    if !has(.google), let flow = appModel.googleFlow {
-                        Button {
-                            link { id, api in _ = try await api.send(AccountSettingsAPI.linkGoogle(id, idToken: try await flow.idToken())) }
-                        } label: {
-                            Label { Text("acct.methods.linkGoogle") } icon: { GoogleLogo().frame(width: 20, height: 20) }
+                    // One row: a row each would put the list's own space between them.
+                    VStack(spacing: KursbulSpacing.s3) {
+                        if !has(.google), let flow = appModel.googleFlow {
+                            GoogleSignInButton(title: "acct.methods.linkGoogle") {
+                                link { id, api in _ = try await api.send(AccountSettingsAPI.linkGoogle(id, idToken: try await flow.idToken())) }
+                            }
+                            .disabled(model.isBusy)
                         }
-                        .compactRow()
-                        .disabled(model.isBusy)
-                    }
-                    if !has(.apple) {
-                        SignInWithAppleButton(.continue) { request in
-                            let nonce = AppleNonce.make()
-                            appleNonce = nonce
-                            request.requestedScopes = [.email]
-                            request.nonce = nonce.hashed
-                        } onCompletion: { result in
-                            guard let nonce = appleNonce, case .success(let credential) = AppleAuth.credential(from: result) else { return }
-                            appleNonce = nil
-                            link { id, api in _ = try await api.send(AccountSettingsAPI.linkApple(id, credential: credential, nonce: nonce)) }
+                        if !has(.apple) {
+                            SignInWithAppleButton(.continue) { request in
+                                let nonce = AppleNonce.make()
+                                appleNonce = nonce
+                                request.requestedScopes = [.email]
+                                request.nonce = nonce.hashed
+                            } onCompletion: { result in
+                                guard let nonce = appleNonce, case .success(let credential) = AppleAuth.credential(from: result) else { return }
+                                appleNonce = nil
+                                link { id, api in _ = try await api.send(AccountSettingsAPI.linkApple(id, credential: credential, nonce: nonce)) }
+                            }
+                            .signInWithAppleButtonStyle(.white)
+                            .frame(height: AuthShape.height)
+                            .providerButton()
+                            .disabled(model.isBusy)
                         }
-                        .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                        .frame(height: KursbulSpacing.tapTarget)
-                        .clipShape(Capsule())
-                        .disabled(model.isBusy)
                     }
                 }
             }
@@ -279,7 +278,7 @@ struct DataPage: View {
                 .compactRow()
                 .disabled(exporting)
             } header: {
-                SectionHeading("acct.data.downloadTitle")
+                SectionHeading("acct.data.downloadTitle", isFirst: true)
             }
             Section {
                 Text("acct.delete.text")

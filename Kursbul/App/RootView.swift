@@ -52,7 +52,7 @@ private struct GuestRootView: View {
     }
 }
 
-/// Ara for a guest, in a sheet: Kapat on the left, filters on the right, the search field at the bottom.
+/// Ara for a guest, in a sheet: filters on the left, Kapat on the right, the search field at the bottom.
 /// Course and kurum pages are public; save, apply and message show a popup (Giriş yap / Vazgeç), and
 /// Giriş yap closes the sheet back to the sign-in screen. Şikayet et is not shown to guests.
 private struct GuestBrowseView: View {
@@ -70,7 +70,7 @@ private struct GuestBrowseView: View {
     var body: some View {
         @Bindable var appModel = appModel
         NavigationStack {
-            SearchView().toolbar { CloseToolbarItem() }
+            SearchView().toolbar { CloseToolbarItem(placement: .topBarTrailing) }
         }
         .alert(item: $appModel.guestAction) { action in
             Alert(title: Text(Self.message(action)),
@@ -79,6 +79,7 @@ private struct GuestBrowseView: View {
         }
         .environment(saved)
         .environment(\.publicActions, PublicActions(canSaveAndApply: false, isGuest: true))
+        .environment(\.lively, true)
     }
 }
 
