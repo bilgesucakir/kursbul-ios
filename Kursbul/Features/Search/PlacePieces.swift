@@ -70,6 +70,12 @@ struct VenuePoint: Hashable {
         self.name = venue?.label ?? name ?? ""
     }
 
+    init(latitude: Double, longitude: Double, name: String) {
+        self.latitude = latitude
+        self.longitude = longitude
+        self.name = name
+    }
+
     var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: latitude, longitude: longitude) }
 
     @MainActor func openInMaps() {

@@ -186,12 +186,12 @@ struct CourseFormView: View {
         KursbulSection("course.price") {
             Toggle("courses.free", isOn: $form.free)
             if !form.free {
-                LabeledField("form.price") { TextField("", text: $form.priceAmount.asText).keyboardType(.decimalPad) }
+                DecimalField("form.price", amount: $form.priceAmount)
                 OptionalEnumPicker(title: "form.billingPeriod", selection: $form.billingPeriod)
                 TextField("form.priceNotes", text: $form.priceNotes.orEmpty)
                 OptionalEnumPicker(title: "form.discountType", none: "common.none", selection: $form.discountType)
                 if form.discountType != nil {
-                    LabeledField("form.discountValue") { TextField("", text: $form.discountValue.asText).keyboardType(.decimalPad) }
+                    DecimalField("form.discountValue", amount: $form.discountValue)
                     DatePicker("course.discountEnds", selection: $form.discountEndsAt.asDate, displayedComponents: .date)
                 }
             }
@@ -780,136 +780,6 @@ struct AttendanceRowState: Identifiable {
 
 // MARK: Aidat
 
-struct CourseDuesView: View {
-    let provider: ProviderSummary
-    let courseId: UUID
-    @Environment(AppModel.self) private var appModel
-    @State private var period = LocalDate.today
-    /// How the course is paid; known once the first answer is there. Only a per-term course has `term`.
-    @State private var billing: BillingPeriod?
-    @State private var term: TermMonths?
-    @State private var token = 0
-    @State private var runner = ActionRunner()
-    @State private var selected: Set<UUID> = []
-    @State private var query = NameQuery()
-
-    var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        let c = courseId
-        let chosen = term?.start ?? period
-        let end = term?.end
-        let q = query
-        KursbulList {
-            Section {
-                periodChoice
-                if billing == .monthly {
-                    NavigationLink { DuesReminderView(provider: provider, courseId: courseId) } label: { Label("dues.reminder", systemImage: "bell") }
-                }
-                KvkkExportButton(title: "dues.export", runner: runner) {
-                    try await api.send(DuesExportEndpoints.exportCourse(providerId: p, courseId: c, acknowledgeKvkk: true))
-                }
-            }
-            ResourceSection(fetch: { try await load(chosen, end) }) { dues in
-                if dues.courseFree {
-                    Section { Text("dues.free").foregroundStyle(KursbulColor.muted) }
-                } else {
-                    Section {
-                        ValueRow(label: "dues.recorded", value: moneyText(dues.recordedTotal, currency: dues.currency))
-                    }
-                    KursbulSection("dues.notRecorded") {
-                        if (dues.notRecorded ?? []).isEmpty { Text("page.empty").foregroundStyle(KursbulColor.muted) }
-                        ForEach(Array(q.apply(to: dues.notRecorded ?? []) { fullName($0.firstName, $0.lastName) }.enumerated()), id: \.element.studentId) { _, row in
-                            if let student = row.studentId {
-                                HStack {
-                                    Toggle(isOn: Binding(get: { selected.contains(student) },
-                                                         set: { if $0 { selected.insert(student) } else { selected.remove(student) } })) {
-                                        TitledRow(fullName(row.firstName, row.lastName),
-                                                  moneyText(row.personalAmount ?? row.prefillAmount, currency: dues.currency))
-                                    }
-                                }
-                            }
-                        }
-                        if !selected.isEmpty {
-                            AsyncButton("dues.recordSelected \(selected.count)", prominent: true, runner: runner) {
-                                _ = try await api.send(DuesEndpoints.bulk(providerId: p, courseId: c,
-                                    DuesBulkRequest(studentIds: Array(selected), period: chosen, periodEnd: end, paidOn: .today)))
-                                selected = []
-                                token += 1
-                            }
-                        }
-                    }
-                    if !q.onlyUnpaid {
-                        KursbulSection("dues.records") {
-                            ForEach(q.apply(to: dues.records ?? []) { fullName($0.firstName, $0.lastName) }) { record in
-                                NavigationLink { DuesRecordView(provider: provider, courseId: courseId, record: record) } label: {
-                                    TitledRow(fullName(record.firstName, record.lastName),
-                                              "\(moneyText(record.amount, currency: dues.currency)), \(dayText(record.paidOn))") {
-                                        if record.status == .cancelled { StatusLabel(text: String(localized: "dues.cancelled"), tone: .bad) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            .id("\(chosen.isoString)-\(end?.isoString ?? "")-\(token)")
-        }
-        .onChange(of: term) { selected = [] }
-        .onChange(of: period) { selected = [] }
-        .navigationTitle("course.dues")
-        .listTools(isFiltered: q.onlyUnpaid, clear: { query.onlyUnpaid = false }, sort: $query.sort, sorts: NameQuery.Order.allCases) {
-            Picker("dues.show", selection: $query.onlyUnpaid) {
-                Text("att.allStudents").tag(false)
-                Text("dues.onlyUnpaid").tag(true)
-            }
-        }
-        .listSearch($query.text, prompt: "dues.search")
-        .actionAlert(runner)
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
-    }
-
-    /// The months of a term, one month, a lesson day, or nothing for a one-time price.
-    @ViewBuilder private var periodChoice: some View {
-        switch billing {
-        case .perTerm:
-            if let term {
-                monthPicker("dues.termStart", TermMonths.starts(around: .today, chosen: term.start), term.start) { self.term?.move(to: $0) }
-                monthPicker("dues.termEnd", term.ends, term.end.monthStart) { self.term?.finish(in: $0) }
-            }
-        case .monthly:
-            monthPicker("dues.period", TermMonths.starts(around: .today, chosen: period), period.monthStart) { period = $0 }
-        case .oneTime, nil:
-            EmptyView()
-        default:
-            DatePicker("dues.period", selection: $period.asDate, displayedComponents: .date)
-        }
-    }
-
-    private func monthPicker(_ title: LocalizedStringKey, _ months: [LocalDate], _ chosen: LocalDate, pick: @escaping @MainActor @Sendable (LocalDate) -> Void) -> some View {
-        Picker(title, selection: Binding(get: { chosen }, set: pick)) {
-            ForEach(months, id: \.self) { Text(verbatim: periodText(.monthly, $0)).tag($0) }
-        }
-    }
-
-    /// The first answer says how the course is paid. A per-term course then opens on the term that is running, else on this month.
-    private func load(_ start: LocalDate, _ end: LocalDate?) async throws -> DuesCourseResponse {
-        let api = appModel.api
-        let answer = try await api.send(DuesEndpoints.list(providerId: provider.id, courseId: courseId, period: start, periodEnd: end))
-        if billing != answer.billingPeriod { billing = answer.billingPeriod }
-        guard answer.billingPeriod == .perTerm, !answer.courseFree, end == nil else { return answer }
-        let month = TermMonths(monthOf: .today)
-        let now = try await api.send(DuesEndpoints.list(providerId: provider.id, courseId: courseId, period: month.start, periodEnd: month.end))
-        let running = (now.records ?? []).lazy.compactMap { record -> TermMonths? in
-            guard record.status != .cancelled, let from = record.periodStart, let to = record.periodEnd, from == from.monthStart, to == to.monthEnd else { return nil }
-            return TermMonths(from: from, to: to)
-        }.first
-        term = running ?? month
-        return now
-    }
-}
-
 struct DuesRecordView: View {
     let provider: ProviderSummary
     let courseId: UUID
@@ -932,8 +802,8 @@ struct DuesRecordView: View {
             }
             if record.status != .cancelled {
                 KursbulSection("dues.correct") {
-                    LabeledField("dues.amount") { TextField("", text: $amount.asText).keyboardType(.decimalPad) }
-                    DatePicker("dues.paidOn", selection: $paidOn.asDate, displayedComponents: .date)
+                    DecimalField("dues.amount", amount: $amount)
+                    DatePicker("dues.paidOn", selection: $paidOn.asDate, in: ...LocalDate.today.date, displayedComponents: .date)
                     TextField("dues.note", text: $note.orEmpty)
                     AsyncButton("action.save", prominent: true, runner: runner) {
                         guard let amount else { return }
@@ -1096,8 +966,10 @@ struct KurumDuesPage: View {
             await show(Sum(count: answer.overdueStudentCount, amount: answer.overdueAmount, currency: answer.currency), for: q)
             return PagedResponse(items: answer.items ?? [], page: answer.page, size: answer.size, totalElements: answer.totalElements, totalPages: answer.totalPages)
         }) { row in
-            if let course = row.courseId {
-                NavigationLink { CourseDuesView(provider: provider, courseId: course) } label: {
+            if let course = row.courseId, let student = row.studentId {
+                NavigationLink {
+                    DuesStudentView(provider: provider, courseId: course, studentId: student, start: row.currentPeriodStart, end: row.billingPeriod == .perTerm ? row.currentPeriodEnd : nil)
+                } label: {
                     TitledRow(fullName(row.firstName, row.lastName), row.courseName,
                               [periodText(row.billingPeriod, row.currentPeriodStart, row.currentPeriodEnd), moneyText(row.amount)].filter { !$0.isEmpty }.joined(separator: ", "))
                 }

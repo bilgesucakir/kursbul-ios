@@ -344,7 +344,9 @@ def swift_type(t, path, outer_top):
     m = re.match(r'PageResponse<(.+)>$', t)
     if m:
         return ['PagedResponse<', swift_type(m.group(1), path, outer_top), '>']
-    if t in SIMPLE:
+    # A nested type of this file wins over the built-in name (DuesStudentsResponse.Period is not java.time.Period).
+    pkg = file_ctx[path][0]
+    if t in SIMPLE and not (outer_top and f'{pkg}.{outer_top}.{t}' in types):
         return SIMPLE[t]
     jt = resolve(t, path, outer_top)
     return use(jt) if jt else 'JSONValue'

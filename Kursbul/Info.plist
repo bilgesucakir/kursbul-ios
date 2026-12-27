@@ -68,5 +68,10 @@
 		<true/>
 	</dict>
 #endif
+	<!-- Every page has the navy bar; SwiftUI sometimes turned the clock black after a scrolled page. -->
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
 </dict>
 </plist>

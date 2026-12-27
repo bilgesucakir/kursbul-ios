@@ -50,7 +50,7 @@ User side first, then the kurum side with the same steps. The web is the referen
 | 2. Add missing functions (user) | All web filters and Sırala in Ara; Program, Yoklama, Aidat in the course space; location and notification questions | Written, on the simulator; waits for the owner |
 | 3. New page (user) | Course finder, "Ne arayacağınızı bilmiyor musunuz?" | Written, on the simulator; waits for the owner |
 | 4. Rest of the user side | Başvur in steps with empty defaults, status history, messages that refresh by themselves, unblock in the thread, map clusters, venue maps, contact links, notification days, resend countdown, Görünüm | Written, tried on the simulator (light and dark) with a local account; waits for the owner |
-| 5. Kurum side | Compare each page with the web, then: fix, add missing functions, new pages (phases 1, 5 and 6); bulk aidat with a payment date per student, as on the web. Order (owner): C new pages, B missing functions, A wrong-data fixes | In progress: C done (Takvim, İstatistikler); B: filters, sorts and search done, aidat by month range done |
+| 5. Kurum side | Compare each page with the web, then: fix, add missing functions, new pages (phases 1, 5 and 6); bulk aidat with a payment date per student, as on the web. Order (owner): C new pages, B missing functions, A wrong-data fixes | In progress: C done (Takvim, İstatistikler); B done (search, filters and sorts, aidat by month range, aidat with each student's own period, amount, date and note, working hours, pin picker); A: Malzeme done, the rest of Phase 1 open |
 | 6. Push, buying, release | Phases 7, 8, 9 | Needs the owner's accounts |
 
 The phases below keep the details; where a phase and this table differ, the table is right.
@@ -69,9 +69,9 @@ The new look (Design 3.0 colours, Figtree) is on every page; the app icon is sti
 | Bildirimler | List by day, badge, aidat reminder dates, opens pages | – |
 | Profil | All account pages, saved courses, Görünüm (theme, language) | – |
 | Kurum: Kurslar | List, create, edit, publish, photos, Takvim | Tab counts, warning before losing changes |
-| Kurum: Üyeler, Yoklama, Aidat | All tabs exist | Wrong data (Phase 1), single and multi-period aidat, date filter |
-| Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | Editing an enrolment, attendance Excel for all courses, forms start pre-answered |
-| Kurum: Bilgiler, Konumlar, Ekip | Forms, geocoding, stops, team | Working-hours editor, pin picker, stop suggestions |
+| Kurum: Üyeler, Yoklama, Aidat | All tabs, aidat per student, date filters | Web's Yoklama flow |
+| Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | Editing an enrolment, attendance Excel for all courses |
+| Kurum: Bilgiler, Konumlar, Ekip | Forms, geocoding, stops, team | Stop suggestions |
 | Kurum: İstatistikler | Numbers | The approved chart design |
 | Kurum: Üyelik | State and limits | Plan name, free month, comparison, buying |
 | Plan rules (Başlangıç / Profesyonel) | none | Everything is shown to every plan |
@@ -94,9 +94,9 @@ Before the look, because these can save something false. Android had most of the
 
 | Problem found in the code | Fix |
 |---|---|
-| Bulk aidat sends the page's date for everyone, so a **yearly** course can record the wrong 12 months | Send each student's own period |
-| Aidat can only be recorded in bulk, dated today, with no amount or note | Add the single record form |
-| Malzeme starts pre-answered: "returnable", "lost", "good condition" | Start empty and required |
+| Bulk aidat sends the page's date for everyone, so a **yearly** course can record the wrong 12 months | **Done 2026-12-27:** each student's own period is sent |
+| Aidat can only be recorded in bulk, dated today, with no amount or note | **Done 2026-12-27:** amount, date and note per student, one or several |
+| Malzeme starts pre-answered: "returnable", "lost", "good condition" | **Done 2026-12-27:** empty and required |
 | Başvur starts with today as birth date and "Kadın" as gender | **Done 2026-12-27:** empty and required |
 | Course form hides "Uyarlamalar" and "Refakatçi" for the standard approach but still sends old values | Always show them |
 | Accepting a join request cannot keep the discounted price | Add the choice |

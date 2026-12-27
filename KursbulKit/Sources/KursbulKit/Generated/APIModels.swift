@@ -1696,6 +1696,34 @@ public struct DuesStudentsResponse: Codable, Sendable, Equatable {
     }
 }
 
+/// `dto.dues.DuesStudentsResponse.Paid`
+public struct DuesStudentsResponsePaid: Codable, Sendable, Equatable {
+    public var duesId: UUID?
+    public var amount: Decimal?
+    public var paidOn: LocalDate?
+    public var periodLabel: String?
+
+    public init(duesId: UUID? = nil, amount: Decimal? = nil, paidOn: LocalDate? = nil, periodLabel: String? = nil) {
+        self.duesId = duesId
+        self.amount = amount
+        self.paidOn = paidOn
+        self.periodLabel = periodLabel
+    }
+}
+
+/// `dto.dues.DuesStudentsResponse.Period`
+public struct DuesStudentsResponsePeriod: Codable, Sendable, Equatable {
+    public var start: LocalDate?
+    public var end: LocalDate?
+    public var paid: DuesStudentsResponsePaid?
+
+    public init(start: LocalDate? = nil, end: LocalDate? = nil, paid: DuesStudentsResponsePaid? = nil) {
+        self.start = start
+        self.end = end
+        self.paid = paid
+    }
+}
+
 /// `dto.dues.DuesStudentsResponse.Student`
 public struct DuesStudentsResponseStudent: Codable, Sendable, Equatable {
     public var studentId: UUID?
@@ -1704,9 +1732,9 @@ public struct DuesStudentsResponseStudent: Codable, Sendable, Equatable {
     public var passive: Bool
     public var amount: Decimal?
     public var personalAmount: Decimal?
-    public var periods: [String]?
+    public var periods: [DuesStudentsResponsePeriod]?
 
-    public init(studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, passive: Bool, amount: Decimal? = nil, personalAmount: Decimal? = nil, periods: [String]? = nil) {
+    public init(studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, passive: Bool, amount: Decimal? = nil, personalAmount: Decimal? = nil, periods: [DuesStudentsResponsePeriod]? = nil) {
         self.studentId = studentId
         self.firstName = firstName
         self.lastName = lastName

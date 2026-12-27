@@ -264,13 +264,6 @@ extension Binding where Value == Int? {
     }
 }
 
-extension Binding where Value == Decimal? {
-    var asText: Binding<String> {
-        Binding<String>(get: { wrappedValue.map { "\($0)" } ?? "" },
-                        set: { wrappedValue = Decimal(string: $0.replacingOccurrences(of: ",", with: ".")) })
-    }
-}
-
 extension Binding where Value == Bool? {
     var orFalse: Binding<Bool> {
         Binding<Bool>(get: { wrappedValue ?? false }, set: { wrappedValue = $0 })
