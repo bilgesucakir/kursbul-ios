@@ -14,6 +14,8 @@ CLAUDE.local.md
 *.p8
 *.p12
 *.mobileprovision
+# Firebase values of the iOS app (kept on the owner's machine, as on Android)
+GoogleService-Info*.plist
 # OS
 .DS_Store
 Thumbs.db

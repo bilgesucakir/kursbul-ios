@@ -53,6 +53,8 @@ User side first, then the kurum side with the same steps. The web is the referen
 | 5. Kurum side | Compare each page with the web, then: fix, add missing functions, new pages (phases 1, 5 and 6); bulk aidat with a payment date per student, as on the web. Order (owner): C new pages, B missing functions, A wrong-data fixes | In progress: C done (Takvim, İstatistikler); B done (search, filters and sorts, aidat by month range, aidat with each student's own period, amount, date and note, working hours, pin picker); A: Malzeme done, the rest of Phase 1 open |
 | 6. Push, buying, release | Phases 7, 8, 9 | Needs the owner's accounts |
 
+Who does what next, with the owner's test list and the push setup: [yapilacaklar.md](yapilacaklar.md).
+
 The phases below keep the details; where a phase and this table differ, the table is right.
 
 ## 2. Where each area stands
@@ -72,7 +74,7 @@ The new look (Design 3.0 colours, Figtree) is on every page; the app icon is sti
 | Kurum: Üyeler, Yoklama, Aidat | All tabs, aidat per student, date filters | Web's Yoklama flow |
 | Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | Editing an enrolment, attendance Excel for all courses |
 | Kurum: Bilgiler, Konumlar, Ekip | Forms, geocoding, stops, team | Stop suggestions |
-| Kurum: İstatistikler | Numbers | The approved chart design |
+| Kurum: İstatistikler | Tiles and charts per question, period and course menus | – |
 | Kurum: Üyelik | State and limits | Plan name, free month, comparison, buying |
 | Plan rules (Başlangıç / Profesyonel) | none | Everything is shown to every plan |
 | Push, buying | none | Phases 7 and 8 |

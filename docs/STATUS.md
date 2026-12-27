@@ -48,8 +48,6 @@ The web and Android went on while this app waited since 2026-12-13. The order no
 - On the simulator the first tap after a sheet or alert closed sometimes did nothing; check on a device whether this is real.
 
 **Partial screens** (also in [roadmap.md](roadmap.md) section 2)
-- Konumlar: no MapKit pin picker. Kurum bilgileri: no working-hours editor.
-- Aidat: no screen for several periods at once (`/multi-period` is wrapped).
 - Legal texts open as links, no in-app viewer.
 - Kurum bilgileri Edit shows for owners only; API doc 15 lets staff edit too (except `monthlySummaryEmail`).
 
