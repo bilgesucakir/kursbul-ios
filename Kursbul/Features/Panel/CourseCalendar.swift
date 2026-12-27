@@ -95,7 +95,7 @@ struct CourseCalendarPage: View {
                 }
             }
         }
-        .navigationTitle("course.calendar")
+        .pageTitle("course.calendar")
         .task { if data == nil { await load() } }
         .refreshable { await load() }
     }

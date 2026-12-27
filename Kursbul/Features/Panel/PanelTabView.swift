@@ -29,10 +29,59 @@ struct PanelTabView: View {
                 .tabItem { TabLabel("tab.profile", symbol: "person", selected: selection == .profile) }
                 .tag(Tab.profile)
         }
+        .opensPushes(manager: true, badge: badge) { AnyView(KurumPushPage(target: $0, account: account)) }
         .environment(saved)
         .environment(badge)
         .environment(\.publicActions, PublicActions(canSaveAndApply: false))
         .task { await badge.poll(appModel.api) }
+        .task { await AppPermissions.askNotifications() }
+    }
+}
+
+/// The panel page a notification opens.
+@MainActor
+private func panelDestination(_ target: NotificationTarget, provider: ProviderSummary) -> PanelRouteView {
+    switch target {
+    case .application(let id): PanelRouteView(route: .application(id), provider: provider)
+    case .conversation(let id): PanelRouteView(route: .thread(id), provider: provider)
+    case .course(let id), .courseSpace(let id, _): PanelRouteView(route: .course(id), provider: provider)
+    }
+}
+
+/// The panel page of a tapped push; it reads the account's kurum first.
+private struct KurumPushPage: View {
+    let target: NotificationTarget
+    let account: AccountResponse
+    @Environment(AppModel.self) private var appModel
+    @State private var provider: ProviderSummary?
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if let provider {
+                panelDestination(target, provider: provider)
+                    .navigationDestination(for: PanelRoute.self) { PanelRouteView(route: $0, provider: provider) }
+            } else {
+                KursbulList {
+                    if failed {
+                        Section {
+                            Text("panel.failed")
+                            Button("action.retry") { Task { await load() } }
+                        }
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
+                }
+            }
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        guard provider == nil else { return }
+        failed = false
+        provider = try? await appModel.api.send(ProviderAPI.forAccount(account.id))
+        failed = provider == nil
     }
 }
 
@@ -43,13 +92,12 @@ private struct KurumNotificationsView: View {
     @State private var provider: ProviderSummary?
 
     var body: some View {
-        NotificationsView { target in
-            guard let provider else { return nil }
-            switch target {
-            case .application(let id): return AnyView(PanelRouteView(route: .application(id), provider: provider))
-            case .conversation(let id): return AnyView(PanelRouteView(route: .thread(id), provider: provider))
-            case .course(let id), .courseSpace(let id, _): return AnyView(PanelRouteView(route: .course(id), provider: provider))
-            }
+        // Captured here, so the rows become links as soon as the kurum is read.
+        NotificationsView { [provider] target in
+            provider.map { AnyView(panelDestination(target, provider: $0)) }
+        }
+        .navigationDestination(for: PanelRoute.self) { route in
+            if let provider { PanelRouteView(route: route, provider: provider) }
         }
         .task {
             guard provider == nil else { return }
@@ -79,7 +127,7 @@ struct PanelOverviewView: View {
         .navigationDestination(for: PanelRoute.self) { route in
             if let provider = readyProvider { PanelRouteView(route: route, provider: provider) }
         }
-        .navigationTitle("panel.title")
+        .pageTitle("panel.title")
         .task {
             let created = model ?? PanelOverviewModel(accountId: account.id, api: appModel.api)
             model = created
@@ -198,7 +246,7 @@ private extension OverviewAction {
 
 private extension OverviewFact {
     var text: Text {
-        func day(_ date: Date) -> String { date.formatted(date: .long, time: .omitted) }
+        func day(_ date: Date) -> String { date.appText(date: .long, time: .omitted) }
         switch self {
         case .newApplications(let n): return Text("fact.newApplications \(n)")
         case .tryouts(let n): return Text("fact.tryouts \(n)")

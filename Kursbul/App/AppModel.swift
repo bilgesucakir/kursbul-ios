@@ -27,7 +27,18 @@ final class AppModel {
     }
 
     private(set) var phase: Phase = .launching {
-        didSet { if phase != .signedOut { authPrompt = nil } }
+        didSet {
+            switch phase {
+            case .signedOut:
+                push?.signedOut()
+                PushInbox.shared.forget()
+                return
+            case .userSide(let account), .kurumSide(let account):
+                push?.signedIn(account.id)
+            default: break
+            }
+            authPrompt = nil
+        }
     }
     /// The sign-in screen shown over the guest tabs, or nil.
     var authPrompt: AuthPrompt?
@@ -59,8 +70,12 @@ final class AppModel {
     /// Nil in previews and tests, which show no Google button.
     let googleFlow: GoogleSignInFlow?
 
-    init(api: APIClient, googleFlow: GoogleSignInFlow? = nil) {
+    /// This phone as a push target; nil in previews and tests.
+    @ObservationIgnored private let push: PushRegistration?
+
+    init(api: APIClient, googleFlow: GoogleSignInFlow? = nil, push: PushRegistration? = nil) {
         self.api = api
+        self.push = push
         self.googleFlow = googleFlow
     }
 
@@ -79,7 +94,7 @@ final class AppModel {
                 try await GoogleWebAuth.authorize(url: url, callbackScheme: scheme)
             }
         }
-        return AppModel(api: api, googleFlow: google)
+        return AppModel(api: api, googleFlow: google, push: PushRegistration(api: api, messaging: FirebasePush.shared))
     }
 
     func showSocialSignup(_ prefill: SignupPrefill) {
@@ -119,6 +134,7 @@ final class AppModel {
     }
 
     func signOut() async {
+        await push?.signingOut()
         await api.signOut()
         phase = .signedOut
     }

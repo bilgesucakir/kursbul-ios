@@ -210,12 +210,12 @@ func moneyText(_ amount: Decimal?, currency: String? = "TRY") -> String {
     guard let amount else { return "" }
     // Whole amounts without ",00", as on the web.
     let digits = amount == amount.rounded(0) ? 0 : 2
-    return amount.formatted(.currency(code: currency ?? "TRY").precision(.fractionLength(digits)).locale(Locale.current))
+    return amount.formatted(.currency(code: currency ?? "TRY").precision(.fractionLength(digits)).locale(.app))
 }
 
 func dayText(_ date: LocalDate?) -> String {
     guard let date else { return "" }
-    return date.date.formatted(date: .abbreviated, time: .omitted)
+    return date.date.appText(date: .abbreviated, time: .omitted)
 }
 
 /// The same for a plain "2026-12-27" text from the API; the text itself when it is not a date.
@@ -524,4 +524,15 @@ struct RemoteImage: View {
 func safeURL(_ text: String?) -> URL? {
     guard let text, let url = URL(string: text), url.scheme == "https" else { return nil }
     return url
+}
+
+extension View {
+    /// The title of a page. Made into text here, because the system's bar keeps an old title when only the language changes.
+    func pageTitle(_ key: String.LocalizationValue) -> some View { modifier(PageTitle(key: key)) }
+}
+
+private struct PageTitle: ViewModifier {
+    let key: String.LocalizationValue
+
+    func body(content: Content) -> some View { content.navigationTitle(Text(verbatim: String(localized: key))) }
 }

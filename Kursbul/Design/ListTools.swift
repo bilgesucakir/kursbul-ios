@@ -15,7 +15,7 @@ extension View {
     }
 
     /// The search under the title. It searches while the person types, after a short pause.
-    func listSearch(_ query: Binding<String>, prompt: LocalizedStringKey) -> some View {
+    func listSearch(_ query: Binding<String>, prompt: String.LocalizationValue) -> some View {
         modifier(ListSearch(query: query, prompt: prompt))
     }
 }
@@ -64,14 +64,14 @@ struct FilterPicker<Value: Hashable>: View {
 
 private struct ListSearch: ViewModifier {
     @Binding var query: String
-    let prompt: LocalizedStringKey
+    let prompt: String.LocalizationValue
     @State private var text = ""
 
     private var wanted: String { String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100)) }
 
     func body(content: Content) -> some View {
         content
-            .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(prompt))
+            .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(verbatim: String(localized: prompt)))
             .onSubmit(of: .search) { query = wanted }
             .task(id: text) {
                 guard wanted != query else { return }
@@ -123,7 +123,7 @@ struct DayRangeSheet: View {
 }
 
 /// "Mart – Mayıs 2026" for a term of whole months; nil for any other days.
-func termText(_ start: LocalDate, _ end: LocalDate, locale: Locale = .current) -> String? {
+func termText(_ start: LocalDate, _ end: LocalDate, locale: Locale = .app) -> String? {
     guard start == start.monthStart, end == end.monthEnd, start < end else { return nil }
     let month = Date.FormatStyle(locale: locale).month(.wide)
     let last = end.date.formatted(month.year())
@@ -136,7 +136,7 @@ func periodText(_ billing: BillingPeriod?, _ start: LocalDate?, _ end: LocalDate
     if let label, !label.isEmpty { return label }
     guard let start else { return "" }
     switch billing {
-    case .monthly: return start.date.formatted(.dateTime.month(.wide).year())
+    case .monthly: return start.date.formatted(.dateTime.locale(.app).month(.wide).year())
     case .yearly:
         // A course year seldom starts in January, so the days are shown when both are known.
         guard let end, end != start else { return String(start.year) }

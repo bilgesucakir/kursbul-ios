@@ -14,6 +14,8 @@ iPhone 17 simülatörü canlı veriye bağlı: kaydettiğiniz, gönderdiğiniz v
 - [ ] Bilgiler › Düzenle: çalışma saatleri
 - [ ] Konumlar: "Haritada işaretle", "Adresi haritada bul", "Pini taşı"
 - [ ] Malzeme: Öğrenciye ver, Kursa ver, Geri al, Adet artır, Düzeltme yap
+- [ ] Bildirimler: satıra dokununca ilgili sayfa açılıyor mu
+- [ ] Kursta ve konumda fotoğraf ekleme yok; logo Bilgiler sayfasında duruyor
 
 **Kurum hesabıyla (daha önce yapılanlar)**
 - [ ] Kurs › Takvim
@@ -26,23 +28,21 @@ iPhone 17 simülatörü canlı veriye bağlı: kaydettiğiniz, gönderdiğiniz v
 - [ ] Başvur (adım adım), Başvurularım › Süreç
 - [ ] Kurslarım: Program, Yoklama, Aidat; "Davet kodu ile katıl"
 - [ ] Mesajlar, Bildirimler
-- [ ] Profilim: Görünüm (tema, dil)
+- [ ] Profilim › Görünüm › Dil: Türkçe ve English seçince bütün yazılar hemen değişiyor mu (kurum hesabında da var)
+- [ ] Profilim › Görünüm › Tema
 
 **Gerçek iPhone'da**
 - [ ] Apple ve Google ile giriş
 - [ ] Konum ve bildirim izni soruları
+- [ ] Uygulama kapalıyken gelen bildirim; dokununca açılan sayfa
 
 ## 2. Push bildirimi için sizin yapacaklarınız
 
-Android'de yapılanların çoğu ortak: Firebase projesi ve Render'daki `FIREBASE_SERVICE_ACCOUNT_JSON` hazır, onlara dokunmayın.
-
-- [ ] **Apple, uygulama kimliği:** developer.apple.com › Account › Certificates, Identifiers & Profiles › Identifiers › `com.kursbul.app` › **Push Notifications** işaretli olsun › Save
-- [ ] **Apple, anahtar:** aynı yerde Keys › + › ad "Kursbul Push" › **Apple Push Notifications service (APNs)** › Configure: tür **Team Scoped**; ortam olarak hem Sandbox hem Production. İkisi birlikte seçilemiyorsa her biri için ayrı anahtar açın. `.p8` dosyası **yalnızca bir kez** iner. Key ID'yi ve Team ID'yi not edin. Apple ile giriş için olan eski anahtara dokunmayın
-- [ ] **Firebase, uygulama:** console.firebase.google.com › proje `kursbul-25686` › Project settings › Your apps › Add app › iOS › bundle id `com.kursbul.app`, ad "Kursbul iOS" › `GoogleService-Info.plist` dosyasını indirin. Sihirbazın kod adımlarını atlayın
-- [ ] **Firebase, anahtar:** Project settings › Cloud Messaging › Kursbul iOS › APNs authentication key: development için Sandbox, production için Production anahtarını Key ID ve Team ID ile yükleyin (tek anahtar ikisini kapsıyorsa iki yere de onu)
-- [ ] `GoogleService-Info.plist` dosyasını `kursbul-swift/Kursbul/` klasörüne koyun (git'e girmez)
+- [x] Apple: Push Notifications açık, anahtar oluşturuldu
+- [x] Firebase: iOS uygulaması eklendi, anahtar development ve production için yüklendi
+- [x] `GoogleService-Info.plist` yerinde (git'e girmez)
+- [x] Firebase Messaging paketine onay (istatistik kapalı)
 - [ ] `.p8` dosyasını şifre yöneticinizde saklayın; sohbete, depoya ya da Render'a koymayın
-- [ ] **Onay:** uygulamaya Firebase Messaging paketini ekleme izni (ilk dış paket; önce güvenlik kayıtlarına bakılır)
 
 ## 3. Claude'un yapacakları
 
@@ -58,10 +58,11 @@ Android'de yapılanların çoğu ortak: Firebase projesi ve Render'daki `FIREBAS
 - [ ] Yoklama akışı web'deki gibi
 - [ ] Üyelik sayfası: plan adı, ücretsiz ay, karşılaştırma
 
-**Push** (2. bölüm bitince)
-- [ ] Girişten sonra telefonu kaydetme, çıkışta silme, dokununca doğru sayfayı açma
-- [ ] Kurum hesaplarına bildirim izni sorusu (şu an yalnızca kullanıcıya soruluyor)
-- [ ] Sunucunun iOS'a gönderimini deneme; ses ve gruplama için küçük bir API değişikliği gerekebilir
+**Push**
+- [x] Girişten sonra telefonu kaydetme, çıkışta silme, dokununca doğru sayfayı açma
+- [x] Kurum hesaplarına bildirim izni sorusu
+- [ ] Sunucudan gerçek bir iPhone'a gönderimi deneme; ses ve gruplama için küçük bir API değişikliği gerekebilir
+- [ ] Haftalık yeni kurs bildirimi, aramayı filtreleriyle açsın (şu an Bildirimler açılıyor)
 
 **Sonra**
 - [ ] Üyelik satın alma (StoreKit 2). Sizden: App Store Connect'te fiyatlar ve Render'da `APPLE_BUNDLE_ID`, `APPLE_PRODUCTS_*`

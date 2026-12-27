@@ -88,7 +88,7 @@ Owner decision 2026-12-13, same on iOS and Android; written in web `docs/sides/u
 | Map | MapKit (`Map` in SwiftUI) | Apple's map tiles; pins from our API; "© OpenStreetMap contributors" where our OSM data (stops, geocoding) is shown |
 | Photos | PhotosUI picker, upload flow of API doc 25 | Location metadata is removed by the server; no camera permission needed with the picker |
 | Membership | StoreKit 2 | `appAccountToken` = provider id; send the JWS to the attach endpoint (doc 27); restore purchases button |
-| Push | permission is asked once after sign-in (user side); sending is later | the API is ready (doc 35, `/accounts/{id}/devices`); needs the Firebase iOS app, an APNs key and the Firebase package (owner) |
+| Push | Firebase Messaging 13.3.0 (`FirebasePush.swift` behind the protocol in `PushRegistration.swift`), API doc 35 `/accounts/{id}/devices`; permission is asked once after sign-in on both sides | the app's only third-party package; no Analytics, no data collection, no swizzling. Without `GoogleService-Info.plist` (git-ignored) push is off and the app works. Versions are pinned in `Package.resolved` at the root, copied into the generated project |
 | Exports (xlsx / pdf) | share sheet | download to a temporary file, offer the share sheet, delete the file after |
 
 ## 7. Tests

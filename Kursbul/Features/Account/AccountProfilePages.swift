@@ -9,7 +9,6 @@ struct ProfileEditPage: View {
     @State private var cities: [City] = []
     @State private var districts: [DistrictResponse] = []
     @State private var neighborhoods: [NeighborhoodResponse] = []
-    @Environment(\.openURL) private var openURL
     private let api: APIClient
     private let email: String
     private let verified: Bool
@@ -67,10 +66,6 @@ struct ProfileEditPage: View {
                     Text(verbatim: "Türkçe").tag(AccountLanguage.tr)
                     Text(verbatim: "English").tag(AccountLanguage.en)
                 }
-                Button("acct.language.app") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                }
-                .compactRow()
             } header: {
                 SectionHeading("acct.language")
             } footer: {
@@ -89,7 +84,7 @@ struct ProfileEditPage: View {
             }
         }
         .font(KursbulFont.body)
-        .navigationTitle("acct.profile")
+        .pageTitle("acct.profile")
         .task { cities = (try? await api.send(ReferenceAPI.cities())) ?? [] }
         .task(id: model.homeCityId) {
             guard let cityId = model.homeCityId else { districts = []; model.homeDistrictId = nil; return }
@@ -146,7 +141,7 @@ struct NotificationSwitchesPage: View {
             }
         }
         .font(KursbulFont.body)
-        .navigationTitle("acct.notifications")
+        .pageTitle("acct.notifications")
         .task { await model.loadIfNeeded() }
     }
 }
@@ -160,7 +155,7 @@ struct InterestsPage: View {
     }
 
     private func name(_ branch: ReferenceBranch) -> String {
-        Locale.current.language.languageCode?.identifier == "en" ? branch.nameEn : branch.nameTr
+        !Locale.app.isTurkish ? branch.nameEn : branch.nameTr
     }
 
     private func shown(_ type: String) -> [ReferenceBranch] {
@@ -227,8 +222,8 @@ struct InterestsPage: View {
             }
         }
         .font(KursbulFont.body)
-        .searchable(text: $query, prompt: Text("acct.interests.search"))
-        .navigationTitle("acct.interests")
+        .searchable(text: $query, prompt: Text(verbatim: String(localized: "acct.interests.search")))
+        .pageTitle("acct.interests")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("acct.save") { Task { await model.save() } }
@@ -272,6 +267,6 @@ struct BlockedPage: View {
             }
         }
         .font(KursbulFont.body)
-        .navigationTitle("acct.blocked")
+        .pageTitle("acct.blocked")
     }
 }

@@ -79,10 +79,14 @@ enum AppPermissions {
             store.set(true, forKey: "permission.location.asked")
             await DeviceLocation.shared.askPermission()
         }
-        if !store.bool(forKey: "permission.notifications.asked") {
-            store.set(true, forKey: "permission.notifications.asked")
-            // iOS shows the question only when it was never answered.
-            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound])
-        }
+        await askNotifications(store)
+    }
+
+    /// The only question on the Kurum side.
+    static func askNotifications(_ store: UserDefaults = .standard) async {
+        guard !store.bool(forKey: "permission.notifications.asked") else { return }
+        store.set(true, forKey: "permission.notifications.asked")
+        // iOS shows the question only when it was never answered.
+        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound])
     }
 }

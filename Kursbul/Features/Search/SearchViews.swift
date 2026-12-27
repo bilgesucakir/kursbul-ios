@@ -78,8 +78,8 @@ struct SearchView: View {
             }
             ToolbarItem(placement: .topBarLeading) { sortMenu }
         }
-        .navigationTitle("tab.search")
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("search.prompt"))
+        .pageTitle("tab.search")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(verbatim: String(localized: "search.prompt")))
         .onChange(of: request.types) { token += 1 }
         .onChange(of: request.sort) { token += 1 }
         .onSubmit(of: .search) {
@@ -251,7 +251,7 @@ private func peopleText(_ card: CourseCardResponse) -> String {
 /// "Pzt, Çar 17:00": days that start at the same time share it. Day 1 is Monday.
 func scheduleText(_ slots: [ScheduleSlotResponse]?) -> String? {
     guard let slots, !slots.isEmpty else { return nil }
-    let names = Calendar.current.shortWeekdaySymbols
+    let names = Calendar.app.shortWeekdaySymbols
     var times: [String] = []
     var days: [String: [Int]] = [:]
     for slot in slots.sorted(by: { ($0.dayOfWeek, $0.startTime ?? "") < ($1.dayOfWeek, $1.startTime ?? "") }) {
@@ -281,7 +281,7 @@ func priceText(_ card: CourseCardResponse) -> String {
     guard let amount else { return "" }
     // Whole amounts without kuruş on the card ("₺600"), owner 2026-12-13.
     let whole = amount == amount.rounded(0)
-    let money = amount.formatted(.currency(code: card.currency ?? "TRY").locale(Locale.current).precision(.fractionLength(whole ? 0 : 2)))
+    let money = amount.formatted(.currency(code: card.currency ?? "TRY").locale(.app).precision(.fractionLength(whole ? 0 : 2)))
     switch card.billingPeriod {
     case .perSession: return String(localized: "price.perSession \(money)")
     case .monthly: return String(localized: "price.monthly \(money)")
@@ -294,7 +294,7 @@ func priceText(_ card: CourseCardResponse) -> String {
 }
 
 func branchName(_ ref: NamedRefResponse) -> String {
-    (Locale.current.language.languageCode?.identifier == "tr" ? ref.nameTr : ref.nameEn) ?? ref.nameTr ?? ""
+    (Locale.app.isTurkish ? ref.nameTr : ref.nameEn) ?? ref.nameTr ?? ""
 }
 
 // MARK: Map
@@ -359,7 +359,7 @@ struct CourseMapView: View {
                         }
                     }
                 }
-                .navigationTitle("map.courses")
+                .pageTitle("map.courses")
                 .toolbar { CloseToolbarItem() }
             }
             .presentationDetents([.medium, .large])
@@ -486,7 +486,7 @@ private struct PublicCourseContent: View {
             if let schedule = card?.schedule, !schedule.isEmpty {
                 KursbulSection("course.schedule") {
                     ForEach(Array(schedule.enumerated()), id: \.offset) { _, slot in
-                        ValueRow(verbatim: Calendar.current.weekdaySymbols[slot.dayOfWeek % 7],
+                        ValueRow(verbatim: Calendar.app.weekdaySymbols[slot.dayOfWeek % 7],
                                  value: "\((slot.startTime ?? "").prefix(5)) – \((slot.endTime ?? "").prefix(5))")
                     }
                 }
@@ -530,7 +530,7 @@ private struct PublicCourseContent: View {
                 Section { ReportButton(targetType: .course, targetId: courseId) }
             }
         }
-        .navigationTitle("students.course")
+        .pageTitle("students.course")
         .sheet(isPresented: $applying) {
             NavigationStack {
                 ApplicationFormView(courseId: courseId, courseName: card?.name ?? "", course: ApplyCourse(course))
@@ -670,7 +670,7 @@ private struct PublicProviderContent: View {
                 Section { ReportButton(targetType: .provider, targetId: provider.id) }
             }
         }
-        .navigationTitle("panel.pages.kurum")
+        .pageTitle("panel.pages.kurum")
         .sheet(isPresented: $messaging) {
             NavigationStack { StartConversationView(providerId: provider.id, courseId: nil) }
         }
@@ -698,7 +698,7 @@ struct SavedCoursesView: View {
             }
             .id(token)
         }
-        .navigationTitle("profile.saved")
+        .pageTitle("profile.saved")
         .refreshable { token += 1 }
         .reloadOnReturn($token)
     }

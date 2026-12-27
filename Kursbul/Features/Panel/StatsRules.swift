@@ -20,14 +20,14 @@ struct StatsChange: Equatable {
     let isDown: Bool
 
     /// Nil when the period before had nothing: a rise from 0 has no percent.
-    static func percent(_ now: Int, _ before: Int, locale: Locale = .current) -> StatsChange? {
+    static func percent(_ now: Int, _ before: Int, locale: Locale = .app) -> StatsChange? {
         guard before > 0 else { return nil }
         let share = (Double(now - before) / Double(before) * 100).rounded() / 100
         let style = FloatingPointFormatStyle<Double>.Percent(locale: locale).precision(.fractionLength(0)).sign(strategy: .always(includingZero: false))
         return StatsChange(text: share.formatted(style), isDown: share < 0)
     }
 
-    static func count(_ now: Int, _ before: Int, locale: Locale = .current) -> StatsChange {
+    static func count(_ now: Int, _ before: Int, locale: Locale = .app) -> StatsChange {
         let style = IntegerFormatStyle<Int>(locale: locale).sign(strategy: .always(includingZero: false))
         return StatsChange(text: (now - before).formatted(style), isDown: now < before)
     }

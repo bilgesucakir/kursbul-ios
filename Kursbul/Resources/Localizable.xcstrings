@@ -1083,23 +1083,6 @@
         }
       }
     },
-    "acct.language.app": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uygulama dilini değiştir"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Change the app language"
-          }
-        }
-      }
-    },
     "acct.language.email": {
       "extractionState": "manual",
       "localizations": {
@@ -1123,13 +1106,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Size gönderilen tüm e-postalar bu dilde olur. Uygulamanın dili iPhone Ayarlar’ından değişir."
+            "value": "Size gönderilen tüm e-postalar bu dilde olur."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every email we send you is in this language. The app language is changed in the iPhone Settings."
+            "value": "Every email we send you is in this language."
           }
         }
       }
@@ -3850,40 +3833,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dil"
-          }
-        }
-      }
-    },
-    "appearance.language.hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Changes in Settings"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ayarlar’da değişir"
-          }
-        }
-      }
-    },
-    "appearance.languageName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "English"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Türkçe"
           }
         }
       }
@@ -7233,23 +7182,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Period"
-          }
-        }
-      }
-    },
-    "course.photos": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotoğraflar"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos"
           }
         }
       }
@@ -17229,23 +17161,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sezonluk"
-          }
-        }
-      }
-    },
-    "photos.add": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotoğraf ekle"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add photo"
           }
         }
       }

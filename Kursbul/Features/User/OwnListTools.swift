@@ -4,7 +4,7 @@ import SwiftUI
 extension View {
     /// Search under the title, filter and Sırala at the top left, for a list the page has read whole.
     func ownListTools(_ query: Binding<OwnListQuery>, items: [some OwnListItem]?, sortName: @escaping (SearchSort) -> String = enumText) -> some View {
-        searchable(text: query.text, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("ownList.search"))
+        searchable(text: query.text, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(verbatim: String(localized: "ownList.search")))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { OwnListFilterMenu(query: query, choices: OwnListChoices(items ?? [])).disabled(items?.isEmpty ?? true) }
                 ToolbarItem(placement: .topBarLeading) { OwnListSortMenu(sort: query.sort, name: sortName).disabled(items?.isEmpty ?? true) }

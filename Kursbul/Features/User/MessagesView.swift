@@ -32,7 +32,7 @@ struct MessagesView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle("tab.messages")
+        .pageTitle("tab.messages")
         .refreshable { await load() }
         // Runs again when a conversation is closed, so its row is up to date at once.
         .task {
@@ -342,7 +342,7 @@ struct StartConversationView: View {
             }
             .disabled(body_.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        .navigationTitle("course.message")
+        .pageTitle("course.message")
         .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
         .navigationDestination(item: $started) { id in UserThreadScreen(conversationId: id) }

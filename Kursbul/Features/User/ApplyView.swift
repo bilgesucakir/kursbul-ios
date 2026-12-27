@@ -117,7 +117,7 @@ struct ApplicationFormView: View {
             .padding(.horizontal)
             .accessibilityElement(children: .combine)
         }
-        .navigationTitle("course.apply")
+        .pageTitle("course.apply")
         .onChange(of: form) {
             if keepsMessage { keepsMessage = false; return }
             answered = [:]

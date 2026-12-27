@@ -244,7 +244,7 @@ struct WeekSwitch: View {
     }
 
     private var weekText: String {
-        let format = Date.FormatStyle().day().month(.abbreviated)
+        let format = Date.FormatStyle(locale: .app).day().month(.abbreviated)
         return "\(monday.date.formatted(format)) – \(monday.adding(days: 6).date.formatted(format))"
     }
 }
@@ -256,7 +256,7 @@ struct WeekDayTile: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(day.date.formatted(.dateTime.weekday(.abbreviated))).font(KursbulFont.label)
+            Text(day.date.formatted(.dateTime.locale(.app).weekday(.abbreviated))).font(KursbulFont.label)
             Text(verbatim: "\(day.day)").font(KursbulFont.item)
         }
         .foregroundStyle(isToday ? KursbulColor.onPrimary : KursbulColor.ink)
@@ -503,5 +503,5 @@ private struct DuesSections: View {
     }
 
     /// "aylık" stands after a price elsewhere; here it starts the row.
-    private func firstCapital(_ text: String) -> String { text.prefix(1).uppercased(with: .current) + text.dropFirst() }
+    private func firstCapital(_ text: String) -> String { text.prefix(1).uppercased(with: .app) + text.dropFirst() }
 }

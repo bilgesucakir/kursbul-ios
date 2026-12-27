@@ -12,12 +12,12 @@ enum DayText {
     }
 
     /// "14:05"
-    static func clock(_ date: Date, locale: Locale = .current) -> String {
+    static func clock(_ date: Date, locale: Locale = .app) -> String {
         date.formatted(style(locale).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
     }
 
     /// "Bugün", "Dün", "9 Aralık", with the year when it is another one.
-    static func heading(_ date: Date, now: Date = Date(), locale: Locale = .current) -> String {
+    static func heading(_ date: Date, now: Date = Date(), locale: Locale = .app) -> String {
         let day = LocalDate(date, in: istanbul), today = LocalDate(now, in: istanbul)
         if day == today { return String(localized: "day.today") }
         if isYesterday(day, now: now) { return String(localized: "day.yesterday") }
@@ -26,7 +26,7 @@ enum DayText {
     }
 
     /// The time of a list row: the clock today, "Dün", then "9 Ara".
-    static func short(_ date: Date, now: Date = Date(), locale: Locale = .current) -> String {
+    static func short(_ date: Date, now: Date = Date(), locale: Locale = .app) -> String {
         let day = LocalDate(date, in: istanbul)
         if day == LocalDate(now, in: istanbul) { return clock(date, locale: locale) }
         if isYesterday(day, now: now) { return String(localized: "day.yesterday") }
@@ -34,12 +34,12 @@ enum DayText {
     }
 
     /// "12 Aralık 17:00"
-    static func dayAndClock(_ date: Date, locale: Locale = .current) -> String {
+    static func dayAndClock(_ date: Date, locale: Locale = .app) -> String {
         date.formatted(style(locale).day().month(.wide)) + " " + clock(date, locale: locale)
     }
 
     /// The payment days of a dues reminder in its month: "1-5 Aralık". An end after the month's last day is that day.
-    static func duesDays(from start: Int, to end: Int, periodStart: LocalDate?, locale: Locale = .current) -> String {
+    static func duesDays(from start: Int, to end: Int, periodStart: LocalDate?, locale: Locale = .app) -> String {
         guard let period = periodStart else { return start == end ? "\(start)" : "\(start)-\(end)" }
         let last = (28...31).last { LocalDate(year: period.year, month: period.month, day: $0) != nil } ?? 28
         let to = min(end, last), from = min(start, to)

@@ -38,7 +38,7 @@ Finish one step before the next. When a step is done, say which one comes next.
 - A dot only when it says something the words don't. Never a tint and a dot together, and no type-colour dot before a name.
 - Download and Excel buttons are green. In a conversation a kurum has a bare blue send icon, a user a green circle.
 - Üyelik: Profesyonel is a full blue card with a yellow badge, Başlangıç a plain card.
-- Users have initials, no profile photos: a face photo is personal data, and many users are parents. Only kurums have pictures (logo, cover, course and venue photos), and a kurum must be able to upload them from the phone.
+- Users have initials, no profile photos: a face photo is personal data, and many users are parents. Only kurums have pictures. In this app a kurum uploads only its logo (owner 2026-12-27); course and venue photos are only shown.
 
 **Texts**
 - Turkish sentences use the polite "siz". Buttons are short commands ("Kaydet", "Giriş yap").

@@ -50,7 +50,7 @@ struct PinPicker: View {
                 .padding()
                 .background(KursbulColor.surface)
             }
-            .navigationTitle("loc.pick")
+            .pageTitle("loc.pick")
             .navigationBarTitleDisplayMode(.inline)
             .navyBar()
             .toolbar { CloseToolbarItem() }

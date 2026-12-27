@@ -94,7 +94,7 @@ struct CourseDuesView: View {
         .bottomAction("dues.enterFor \(ticked?.drafts.count ?? 0)", isShown: ticked != nil) { entry = ticked }
         .onChange(of: term) { selected = [] }
         .onChange(of: period) { selected = [] }
-        .navigationTitle("course.dues")
+        .pageTitle("course.dues")
         .listTools(isFiltered: q.onlyUnpaid, clear: { query.onlyUnpaid = false }, sort: $query.sort, sorts: NameQuery.Order.allCases) {
             Picker("dues.show", selection: $query.onlyUnpaid) {
                 Text("att.allStudents").tag(false)
@@ -304,7 +304,7 @@ struct DuesStudentView: View {
             .id(token)
         }
         .bottomAction("dues.enter", isShown: ticked != nil) { entry = ticked }
-        .navigationTitle("course.dues")
+        .pageTitle("course.dues")
         .sheet(item: $entry) { entry in
             DuesEntrySheet(provider: provider, courseId: courseId, entry: entry) { selected = []; token += 1 }
         }
@@ -385,7 +385,7 @@ private struct DuesRecordPage: View {
                     ProgressView().frame(maxWidth: .infinity)
                 }
             }
-            .navigationTitle("dues.record")
+            .pageTitle("dues.record")
             .task { await load() }
         }
     }
@@ -444,7 +444,7 @@ private struct DuesEntrySheet: View {
                     .disabled(!model.isReady)
                 }
             }
-            .navigationTitle("dues.enter")
+            .pageTitle("dues.enter")
             .toolbar { CloseToolbarItem() }
             .interactiveDismissDisabled(model.isSaving)
         }
@@ -504,7 +504,7 @@ struct DuesWindowView: View {
             } footer: { Text("dues.window.footer") }
             .disabled(!loaded)
         }
-        .navigationTitle("dues.window")
+        .pageTitle("dues.window")
         .actionAlert(runner)
         .onChange(of: from) { if to < from { to = from } }
         .task {

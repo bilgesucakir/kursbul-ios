@@ -9,6 +9,10 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
   groupSortPosition: top
+  # The .xcodeproj is not in git, so the pinned package versions live in Package.resolved beside this file.
+  postGenCommand: >-
+    mkdir -p Kursbul.xcodeproj/project.xcworkspace/xcshareddata/swiftpm &&
+    if [ -f Package.resolved ]; then cp Package.resolved Kursbul.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved; fi
 
 settings:
   base:
@@ -25,6 +29,10 @@ settings:
 packages:
   KursbulKit:
     path: KursbulKit
+  # Push only (API doc 35). Checked against OSV and GitHub Advisories on 2026-12-27; no Analytics, no delivery metrics.
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    exactVersion: 13.3.0
 
 targets:
   Kursbul:
@@ -37,12 +45,16 @@ targets:
           - "**/* 2.*"   # copies that iCloud Drive makes of files on the Desktop
     dependencies:
       - package: KursbulKit
+      - package: Firebase
+        product: FirebaseMessaging
     entitlements:
       # Capabilities are listed here; the signing team is set by the owner on the Mac (no DEVELOPMENT_TEAM in git).
       path: Kursbul/Kursbul.entitlements
       properties:
         com.apple.developer.applesignin:
           - Default
+        # Xcode writes "production" when it signs for TestFlight and the App Store.
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kursbul.app

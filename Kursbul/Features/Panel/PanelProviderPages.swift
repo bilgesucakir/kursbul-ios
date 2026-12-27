@@ -41,7 +41,7 @@ struct ProviderInfoPage: View {
                 NavigationLink { ServiceAreasEditView(providerId: id) } label: { Text("serviceAreas.edit") }
             }
         }
-        .navigationTitle("kurum.info")
+        .pageTitle("kurum.info")
         .toolbar {
             if provider.myRole == .owner {
                 ToolbarItem(placement: .primaryAction) {
@@ -79,7 +79,7 @@ struct ProviderInfoPage: View {
                 if let min = detail.ageMin, let max = detail.ageMax {
                     ValueRow(label: "info.ages", value: "\(min)–\(max)")
                 }
-                if let count = detail.activeAthleteCount { ValueRow(label: "info.athletes", value: count.formatted()) }
+                if let count = detail.activeAthleteCount { ValueRow(label: "info.athletes", value: count.formatted(.number.locale(.app))) }
                 if let activities = detail.activitiesText, !activities.isEmpty { Text(activities).font(KursbulFont.body) }
                 if let works = detail.worksWithDisabilities {
                     ValueRow(label: "info.disabilities", value: String(localized: works ? "info.yes" : "info.no"))
@@ -145,7 +145,7 @@ struct LocationsPage: View {
             }
             .id(reload)
         }
-        .navigationTitle("kurum.locations")
+        .pageTitle("kurum.locations")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink { LocationFormView(provider: provider, locationId: nil) } label: { Label("loc.new", systemImage: "plus") }
@@ -171,7 +171,7 @@ struct TeamPage: View {
             }
             Section { LeaveProviderButton(provider: provider) }
         }
-        .navigationTitle("kurum.team")
+        .pageTitle("kurum.team")
         .id(reload)
         .refreshable { reload += 1 }
     }
@@ -219,7 +219,7 @@ struct MembershipPage: View {
             }
             .id(reload)
         }
-        .navigationTitle("kurum.membership")
+        .pageTitle("kurum.membership")
         .refreshable { reload += 1 }
     }
 
@@ -268,9 +268,9 @@ struct SettingsPage: View {
                     async let invitations = api.send(ProviderPagesAPI.invitations(id))
                     return try await [locations.count, members.count, invitations.count]
                 }) { counts in
-                    ValueRow(label: "kurum.locations", value: counts[0].formatted())
-                    ValueRow(label: "team.members", value: counts[1].formatted())
-                    ValueRow(label: "team.invitations", value: counts[2].formatted())
+                    ValueRow(label: "kurum.locations", value: counts[0].formatted(.number.locale(.app)))
+                    ValueRow(label: "team.members", value: counts[1].formatted(.number.locale(.app)))
+                    ValueRow(label: "team.invitations", value: counts[2].formatted(.number.locale(.app)))
                 }
             }
             Section {
@@ -283,7 +283,7 @@ struct SettingsPage: View {
                 }
             }
         }
-        .navigationTitle("kurum.settings")
+        .pageTitle("kurum.settings")
         .id(reload)
         .refreshable { reload += 1 }
     }
