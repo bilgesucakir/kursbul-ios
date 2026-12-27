@@ -44,9 +44,21 @@ struct NotificationsView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        List {
+        KursbulList {
             Section {
                 Toggle("notif.unreadOnly", isOn: $unreadOnly)
+                Button("notif.readAll") {
+                    Task {
+                        await runner.run {
+                            let id = try await appModel.api.accountId()
+                            _ = try await appModel.api.send(NotificationEndpoints.markAllRead(accountId: id))
+                            token += 1
+                            await badge.refresh(appModel.api)
+                        }
+                    }
+                }
+                .compactRow()
+                .disabled(runner.isBusy)
             }
             Section {
                 PagedRows(fetch: { [api = appModel.api, unreadOnly] page in
@@ -59,21 +71,6 @@ struct NotificationsView: View {
             }
         }
         .navigationTitle("tab.notifications")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("notif.readAll") {
-                    Task {
-                        await runner.run {
-                            let id = try await appModel.api.accountId()
-                            _ = try await appModel.api.send(NotificationEndpoints.markAllRead(accountId: id))
-                            token += 1
-                            await badge.refresh(appModel.api)
-                        }
-                    }
-                }
-                .disabled(runner.isBusy)
-            }
-        }
         .refreshable { token += 1; await badge.refresh(appModel.api) }
         .actionAlert(runner)
     }
@@ -104,16 +101,16 @@ private struct NotificationRow: View {
     let item: NotificationResponse
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: KursbulSpacing.s3) {
             Image(systemName: item.read ? "bell" : "bell.badge.fill")
-                .foregroundStyle(item.read ? Color.secondary : Color.accentColor)
+                .foregroundStyle(item.read ? KursbulColor.muted : KursbulColor.primary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(enumText(item.type)).font(item.read ? .body : .body.bold())
-                if let course = item.text("courseName") { Text(course).foregroundStyle(.secondary) }
-                if let status = item.text("status") { Text(enumText(ApplicationStatus(rawValue: status) ?? .unknown)).foregroundStyle(.secondary) }
+                Text(enumText(item.type)).font(item.read ? KursbulFont.body : KursbulFont.item).foregroundStyle(KursbulColor.ink)
+                if let course = item.text("courseName") { Text(course).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
+                if let status = item.text("status").flatMap(ApplicationStatus.init(rawValue:)) { status.statusLabel }
                 if let date = item.createdAt {
-                    Text(date.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                    Text(date.formatted(date: .abbreviated, time: .shortened)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 }
             }
         }

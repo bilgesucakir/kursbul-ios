@@ -1,36 +1,64 @@
+import KursbulKit
 import SwiftUI
 
-/// Colours from the asset catalog (light and dark), same values as the web `src/styles/tokens.css`.
+/// Design 3.0 colours from the asset catalog (light and dark), the values of the web `--d3-*` tokens (`src/styles/tokens.css`).
 /// Never write a colour literal in a view; add it to `Assets.xcassets` and here.
 enum KursbulColor {
-    /// Page background. Light #FFFFFF, dark #121519.
+    /// Page background.
     static let background = Color("Background")
-    /// Table headers, quiet areas. Light #F4F5F7, dark #0D1013.
-    static let sunk = Color("Sunk")
-    /// Panels, inputs. Light #FFFFFF, dark #1A1E24.
+    /// Cards and grouped rows.
     static let surface = Color("Surface")
-    /// Text. Light #1A1F26, dark #E8EBEF.
+    /// A card on a card.
+    static let raised = Color("Raised")
+    /// Fields and quiet areas.
+    static let sunk = Color("Sunk")
     static let ink = Color("Ink")
-    /// Secondary text. Light #56606C, dark #A3ACB7.
     static let muted = Color("Muted")
-    /// Decorative dividers. Light #DDE1E6, dark #2A3038.
+    static let faint = Color("Faint")
     static let line = Color("Line")
-    /// Borders of fields and checkboxes (3:1). Light #7D8691, dark #5F6873.
     static let control = Color("Control")
-    /// Cobalt: actions, links, selected. Light #1F448C, dark #9DB8F0. Also the app's accent colour.
+    /// Links, icons and selected things; also the app's tint. Readable as text in both themes.
     static let primary = Color("AccentColor")
-    /// Text on a primary button. Light #FFFFFF, dark #0E1F40.
+    /// The fill of a filled button, always with `onPrimary`. The same in both themes.
+    static let action = Color("Action")
     static let onPrimary = Color("OnPrimary")
-    /// Current item, info message. Light #EAF0FA, dark #1C2A45.
+    /// Tinted labels and quiet buttons.
     static let primarySoft = Color("PrimarySoft")
-    /// Errors, deleting. Light #B3261E, dark #F2B8B5.
     static let error = Color("Error")
-    /// Accepted, saved. Light #1B6E3A, dark #8FD19E.
     static let success = Color("Success")
-    /// Warning text. Light #7A4F00, dark #E8C06A.
     static let warning = Color("Warning")
-    /// Warning background. Light #FFF4DB, dark #33280F.
     static let warningSoft = Color("WarningSoft")
+    /// The heart of a saved course.
+    static let saved = Color("Saved")
+    /// The navy head behind the navigation bar, the same in both themes. Text on it is white.
+    static let band = Color("Band")
+    /// Text on a course type colour (never white).
+    static let onType = Color("OnType")
+}
+
+/// Course types: the colour is a fill with `onType` on it, and the type or branch is always written too.
+extension CourseType {
+    var color: Color {
+        switch self {
+        case .sports: Color("TypeSports")
+        case .art: Color("TypeArt")
+        case .music: Color("TypeMusic")
+        case .craftsHobbies: Color("TypeCrafts")
+        case .education: Color("TypeEducation")
+        case .unknown: KursbulColor.sunk
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .sports: "volleyball"
+        case .art: "paintbrush.pointed"
+        case .music: "music.note"
+        case .craftsHobbies: "scissors"
+        case .education: "book"
+        case .unknown: "questionmark"
+        }
+    }
 }
 
 /// Spacing steps and shapes from `tokens.css`.
@@ -42,8 +70,11 @@ enum KursbulSpacing {
     static let s5: CGFloat = 24
     static let s6: CGFloat = 32
     static let s7: CGFloat = 48
-    /// Corner radius of buttons, fields and panels.
-    static let radius: CGFloat = 4
+    /// Corners of our own cards.
+    static let radius: CGFloat = 16
+    /// Corners of the square with a kurum's logo or initials.
+    static let logoRadius: CGFloat = 14
+    static let logo: CGFloat = 52
     /// Minimum size of anything you tap (HIG).
     static let tapTarget: CGFloat = 44
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The user side (web `docs/sides/user.md` section 3): Ara, Kurslarım, Başvurularım, Mesajlar, Profil.
-/// Kaydettiklerim and Kampanyalar are inside Profil; Bildirimler opens from the bell on Ara and Kurslarım.
+/// Kaydettiklerim is inside Profil; Bildirimler opens from the bell on Ara and Kurslarım.
 /// Each tab has its own navigation stack.
 struct UserTabView: View {
     enum Tab: Hashable {
@@ -18,21 +18,21 @@ struct UserTabView: View {
             NavigationStack {
                 SearchView().toolbar { ToolbarItem(placement: .topBarLeading) { NotificationBell(destination: userDestination) } }
             }
-            .tabItem { Label("tab.search", systemImage: "magnifyingglass") }
+            .tabItem { TabLabel("tab.search", symbol: "magnifyingglass", selected: selection == .search) }
             .tag(Tab.search)
             NavigationStack {
                 MyCoursesView().toolbar { ToolbarItem(placement: .topBarLeading) { NotificationBell(destination: userDestination) } }
             }
-            .tabItem { Label("tab.myCourses", systemImage: "books.vertical") }
+            .tabItem { TabLabel("tab.myCourses", symbol: "book", selected: selection == .myCourses) }
             .tag(Tab.myCourses)
             NavigationStack { ApplicationsView() }
-                .tabItem { Label("tab.myApplications", systemImage: "doc.text") }
+                .tabItem { TabLabel("tab.myApplications", symbol: "doc.text", selected: selection == .applications) }
                 .tag(Tab.applications)
             NavigationStack { MessagesView() }
-                .tabItem { Label("tab.messages", systemImage: "bubble.left.and.bubble.right") }
+                .tabItem { TabLabel("tab.messages", symbol: "bubble.left", selected: selection == .messages) }
                 .tag(Tab.messages)
             NavigationStack { ProfileView(showsUserPages: true) }
-                .tabItem { Label("tab.profile", systemImage: "person.crop.circle") }
+                .tabItem { TabLabel("tab.profile", symbol: "person", selected: selection == .profile) }
                 .tag(Tab.profile)
         }
         .environment(saved)

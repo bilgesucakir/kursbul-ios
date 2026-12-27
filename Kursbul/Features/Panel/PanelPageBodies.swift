@@ -32,7 +32,7 @@ struct ResourceSection<Value: Sendable, Content: View>: View {
                 Section { content(value) } header: { header }
             }
         case .forbidden(let code):
-            Section { Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(.secondary) } header: { header }
+            Section { Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(KursbulColor.muted) } header: { header }
         case .failed:
             Section {
                 Text("page.failed").font(KursbulFont.body)
@@ -42,7 +42,7 @@ struct ResourceSection<Value: Sendable, Content: View>: View {
     }
 
     @ViewBuilder private var header: some View {
-        if let title { Text(title) }
+        if let title { SectionHeading(title) }
     }
 }
 
@@ -70,27 +70,22 @@ struct PagedRows<Item: Decodable & Sendable & Identifiable, Row: View>: View {
 
     var body: some View {
         Group {
-            // A task on the changing rows below would be cancelled each time the row swaps, so it lives on this fixed one.
-            Color.clear
-                .frame(height: 1)
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
-                .accessibilityHidden(true)
-                .task { await model.loadIfNeeded() }
             ForEach(model.items) { item in
                 row(item).task { if item.id == model.items.last?.id { await model.loadMore() } }
             }
             if let code = model.forbidden {
-                Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(.secondary)
+                Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
             } else if model.failed {
                 Text("page.failed").font(KursbulFont.body)
                 Button("action.retry") { Task { await model.loadMore() } }
             } else if model.isLoading {
                 ProgressView().frame(maxWidth: .infinity)
             } else if model.items.isEmpty {
-                Text("page.empty").font(KursbulFont.body).foregroundStyle(.secondary)
+                Text("page.empty").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
             }
         }
+        // Not `.task`: the first row is replaced as soon as the load starts, and that would cancel it.
+        .onAppear { Task { await model.loadIfNeeded() } }
     }
 }
 
@@ -99,16 +94,28 @@ func shortDate(_ date: Date?) -> String {
 }
 
 /// "label  value" row.
+/// "Label … value": the value is what people read, so it is the darker of the two.
 struct ValueRow: View {
-    let label: LocalizedStringKey
-    let value: String
+    private let label: Text
+    private let value: String
+
+    init(label: LocalizedStringKey, value: String) {
+        self.label = Text(label)
+        self.value = value
+    }
+
+    init(verbatim label: String, value: String) {
+        self.label = Text(verbatim: label)
+        self.value = value
+    }
 
     var body: some View {
         LabeledContent {
-            Text(value).font(KursbulFont.body)
+            Text(value).foregroundStyle(KursbulColor.ink).multilineTextAlignment(.trailing)
         } label: {
-            Text(label).font(KursbulFont.body)
+            label.foregroundStyle(KursbulColor.muted)
         }
+        .font(KursbulFont.body)
     }
 }
 
@@ -120,7 +127,7 @@ struct PrivateCountText: View {
         if let value = count.count, !count.suppressed {
             Text(value.formatted())
         } else {
-            Text("stats.suppressed").foregroundStyle(.secondary)
+            Text("stats.suppressed").foregroundStyle(KursbulColor.muted)
         }
     }
 }

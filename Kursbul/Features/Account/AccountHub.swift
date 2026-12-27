@@ -30,14 +30,15 @@ struct AccountErrorText: View {
 
     var body: some View {
         if let error {
-            Text(accountErrorText(error)).font(KursbulFont.body).foregroundStyle(.red)
+            Text(accountErrorText(error)).font(KursbulFont.body).foregroundStyle(KursbulColor.error)
         }
     }
 }
 
 /// A list with actions (sessions, sign-in methods, blocked kurums): the same loading, failure and error rows everywhere.
 struct ManagedListSection<Item: Sendable & Identifiable, Row: View>: View where Item.ID: Hashable {
-    let title: LocalizedStringKey
+    /// Nil when the page's own title already says it.
+    var title: LocalizedStringKey?
     let empty: LocalizedStringKey
     let model: ManagedListModel<Item>
     @ViewBuilder let row: (Item) -> Row
@@ -48,20 +49,20 @@ struct ManagedListSection<Item: Sendable & Identifiable, Row: View>: View where 
             case .loading:
                 ProgressView().frame(maxWidth: .infinity)
             case .forbidden(let code):
-                Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(.secondary)
+                Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
             case .failed:
                 Text("page.failed").font(KursbulFont.body)
                 Button("action.retry") { Task { await model.load() } }
             case .loaded(let items):
                 if items.isEmpty {
-                    Text(empty).font(KursbulFont.body).foregroundStyle(.secondary)
+                    Text(empty).font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
                 } else {
                     ForEach(items) { row($0) }
                 }
             }
             AccountErrorText(error: model.actionError)
         } header: {
-            Text(title)
+            if let title { SectionHeading(title) }
         }
         .task { await model.loadIfNeeded() }
     }
@@ -72,14 +73,16 @@ struct VerifiedPill: View {
     let verified: Bool
 
     var body: some View {
-        Label(verified ? "acct.verified" : "acct.notVerified",
-              systemImage: verified ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-            .font(.caption)
-            .foregroundStyle(verified ? .green : .orange)
+        HStack(spacing: KursbulSpacing.s1) {
+            Image(systemName: verified ? "checkmark.seal.fill" : "exclamationmark.triangle.fill").accessibilityHidden(true)
+            Text(verified ? "acct.verified" : "acct.notVerified")
+        }
+            .font(KursbulFont.small)
+            .foregroundStyle(verified ? KursbulColor.success : KursbulColor.warning)
     }
 }
 
-/// Profilim, as the account button opens it. On the user side it also holds Kaydettiklerim and Kampanyalar.
+/// Profilim, as the account button opens it. On the user side it also holds Kaydettiklerim.
 struct ProfileView: View {
     let showsUserPages: Bool
     @Environment(AppModel.self) private var appModel
@@ -107,7 +110,22 @@ private struct AccountHub: View {
     }
 
     var body: some View {
-        List {
+        VStack(spacing: 0) {
+            if case .loaded(let account) = model.state { ProfileHead(account: account) }
+            list
+        }
+        .background(KursbulColor.background)
+        .navigationTitle("tab.profile")
+        .task { await model.loadIfNeeded() }
+        .onAppear {
+            // Back from a page that may have changed the account (name, email).
+            if appeared { Task { await model.load() } }
+            appeared = true
+        }
+    }
+
+    private var list: some View {
+        KursbulList {
             switch model.state {
             case .loading:
                 Section { ProgressView().frame(maxWidth: .infinity) }
@@ -120,37 +138,24 @@ private struct AccountHub: View {
                 sections(account)
             }
             Section {
-                Button("profile.signOut") { Task { await appModel.signOut() } }
-                    .frame(minHeight: KursbulSpacing.tapTarget)
+                Button("profile.signOut", role: .destructive) { Task { await appModel.signOut() } }
+                    .compactRow()
             }
         }
-        .font(KursbulFont.body)
-        .navigationTitle("tab.profile")
-        .task { await model.loadIfNeeded() }
         .refreshable { await model.load() }
-        .onAppear {
-            // Back from a page that may have changed the account (name, email).
-            if appeared { Task { await model.load() } }
-            appeared = true
-        }
     }
 
     @ViewBuilder private func sections(_ account: AccountResponse) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(account.firstName) \(account.lastName)").font(.headline)
-                Text(account.email).foregroundStyle(.secondary)
-                VerifiedPill(verified: account.emailVerified)
+            if showsUserPages {
+                NavigationLink { SavedCoursesView() } label: { Label("profile.saved", systemImage: "heart") }
             }
-            .accessibilityElement(children: .combine)
-        }
-        Section {
             NavigationLink { ProfileEditPage(api: api, account: account) } label: {
                 Label("acct.profile", systemImage: "person.text.rectangle")
             }
             if account.accountType == .user {
                 NavigationLink { InterestsPage(api: api, accountId: account.id) } label: {
-                    Label("acct.interests", systemImage: "heart")
+                    Label("acct.interests", systemImage: "star")
                 }
             }
             NavigationLink { NotificationSwitchesPage(api: api, account: account) } label: {
@@ -159,20 +164,6 @@ private struct AccountHub: View {
             if account.accountType == .user {
                 NavigationLink { BlockedPage(api: api, accountId: account.id) } label: {
                     Label("acct.blocked", systemImage: "nosign")
-                }
-            }
-        }
-        if showsUserPages {
-            Section {
-                NavigationLink {
-                    SavedCoursesView()
-                } label: {
-                    Label("profile.saved", systemImage: "bookmark")
-                }
-                NavigationLink {
-                    PromotionsView()
-                } label: {
-                    Label("profile.promotions", systemImage: "tag")
                 }
             }
         }
@@ -187,5 +178,34 @@ private struct AccountHub: View {
                 Label("acct.data", systemImage: "externaldrive")
             }
         }
+    }
+}
+
+/// The person on the navy head, as on the web's account area.
+private struct ProfileHead: View {
+    let account: AccountResponse
+    @ScaledMetric(relativeTo: .headline) private var size = KursbulSpacing.logo
+
+    var body: some View {
+        let name = "\(account.firstName) \(account.lastName)"
+        HStack(spacing: KursbulSpacing.s3) {
+            Text(initials(name))
+                .font(KursbulFont.item)
+                .foregroundStyle(KursbulColor.onType)
+                .frame(width: size, height: size)
+                .background(CourseType.music.color, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+                Text(name).font(KursbulFont.section)
+                Text(account.email).font(KursbulFont.small).opacity(0.8)
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, KursbulSpacing.s4)
+        .padding(.top, KursbulSpacing.s2)
+        .padding(.bottom, KursbulSpacing.s4)
+        .background(KursbulColor.band)
+        .accessibilityElement(children: .combine)
     }
 }

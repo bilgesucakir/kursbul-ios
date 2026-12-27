@@ -70,12 +70,12 @@ struct CourseDetailPage: View {
     }
 
     var body: some View {
-        List {
+        KursbulList {
             switch model.state {
             case .loading:
                 Section { ProgressView().frame(maxWidth: .infinity) }
             case .forbidden(let code):
-                Section { Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(.secondary) }
+                Section { Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(KursbulColor.muted) }
             case .failed:
                 Section {
                     Text("page.failed").font(KursbulFont.body)
@@ -85,8 +85,12 @@ struct CourseDetailPage: View {
                 content(course)
             }
         }
-        .navigationTitle(model.course?.name ?? "")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("students.course")
+        .toolbar {
+            if let course = model.course {
+                ToolbarItem(placement: .primaryAction) { menu(course) }
+            }
+        }
         .task { await model.loadIfNeeded() }
         .refreshable { await model.load() }
         .actionErrorAlert(model.actionError) { model.clearActionError() }
@@ -108,45 +112,49 @@ struct CourseDetailPage: View {
         }
     }
 
+    /// What a kurum does now and then with a course.
+    private func menu(_ course: CourseDetail) -> some View {
+        Menu {
+            Button("course.duplicate", systemImage: "plus.square.on.square") { Task { await model.duplicate() } }
+            if course.status == .published {
+                Button("course.unpublish", systemImage: "eye.slash") { Task { await model.unpublish() } }
+            }
+            if !course.isArchived {
+                Button("course.archive", systemImage: "archivebox") { confirmArchive = true }
+            }
+            Button("course.delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
+        } label: {
+            Label("detail.actions", systemImage: "ellipsis")
+        }
+        .disabled(model.isBusy)
+    }
+
     @ViewBuilder private func content(_ course: CourseDetail) -> some View {
         Section {
-            ValueRow(label: "detail.status", value: String(localized: course.status.label))
+            VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
+                Text(course.name).font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
+                course.status.statusLabel
+            }
             if course.onAdminHold {
-                Text("courses.hold").font(KursbulFont.body).foregroundStyle(.red)
+                Text("courses.hold").font(KursbulFont.body).foregroundStyle(KursbulColor.error)
                 if let note = course.adminHoldNote, !note.isEmpty { Text(note).font(KursbulFont.body) }
             }
-            if let text = course.description, !text.isEmpty { Text(text).font(KursbulFont.body) }
-        }
-
-        Section("detail.actions") {
             if !course.isArchived {
                 Toggle("course.acceptToggle", isOn: Binding(
                     get: { course.acceptingApplications },
                     set: { value in Task { await model.setAccepting(value) } }))
-                    .font(KursbulFont.body)
                     .disabled(model.isBusy)
             }
             if course.status == .draft {
-                Button("course.publish") { Task { await model.publish() } }
-            }
-            if course.status == .published {
-                Button("course.unpublish") { Task { await model.unpublish() } }
-            }
-            if !course.isArchived {
-                Button("course.archive") { confirmArchive = true }
-            }
-            Button("course.duplicate") { Task { await model.duplicate() } }
-            Button("course.delete", role: .destructive) { confirmDelete = true }
-            NavigationLink(value: PanelRoute.courseApplications(course.id)) {
-                Label("course.applications", systemImage: "tray.full")
+                FilledButton("course.publish") { Task { await model.publish() } }.disabled(model.isBusy)
             }
         }
-        .font(KursbulFont.body)
-        .disabled(model.isBusy)
 
         CourseToolsSection(provider: provider, courseId: course.id)
 
-        Section("detail.about") {
+        if let text = course.description, !text.isEmpty { KursbulSection("course.about") { Text(text) } }
+
+        KursbulSection("detail.about") {
             ValueRow(label: "detail.type", value: localizedValue("courseType." + course.type))
             ValueRow(label: "detail.format", value: localizedValue("lessonFormat." + course.lessonFormat))
             OptionalRow(label: "detail.branch", value: branchText(course))
@@ -166,17 +174,17 @@ struct CourseDetailPage: View {
         .font(KursbulFont.body)
 
         if let slots = course.scheduleSlots, !slots.isEmpty {
-            Section("detail.schedule") {
+            KursbulSection("detail.schedule") {
                 OptionalRow(label: "detail.period", value: course.periodType.map { localizedValue("period." + $0) })
-                OptionalRow(label: "detail.starts", value: course.startDate)
-                OptionalRow(label: "detail.ends", value: course.endDate)
+                OptionalRow(label: "detail.starts", value: dayText(iso: course.startDate))
+                OptionalRow(label: "detail.ends", value: dayText(iso: course.endDate))
                 ForEach(slots) { slot in
                     ValueRow(label: weekdayKey(slot.dayOfWeek), value: "\(slot.startTime.prefix(5)) – \(slot.endTime.prefix(5))")
                 }
             }
         }
 
-        Section("detail.price") {
+        KursbulSection("detail.price") {
             if course.free {
                 Text("courses.free").font(KursbulFont.body)
             } else if let amount = course.priceAmount {
@@ -188,11 +196,12 @@ struct CourseDetailPage: View {
             OptionalRow(label: "detail.priceNotes", value: course.priceNotes)
         }
 
-        Section("detail.people") {
-            OptionalRow(label: "detail.capacity", value: course.capacity.map(String.init))
-            OptionalRow(label: "detail.instructors", value: course.instructorNames)
+        if course.capacity != nil || course.instructorNames?.isEmpty == false {
+            KursbulSection("detail.people") {
+                OptionalRow(label: "detail.capacity", value: course.capacity.map(String.init))
+                OptionalRow(label: "detail.instructors", value: course.instructorNames)
+            }
         }
-        .font(KursbulFont.body)
 
         Section {
             OptionalRow(label: "detail.published", value: dateTimeText(course.publishedAt))
@@ -218,7 +227,7 @@ struct CourseDetailPage: View {
     }
 
     private func priceText(_ amount: Double, _ currency: String?, _ period: String?) -> String {
-        let money = amount.formatted(.currency(code: currency ?? "TRY"))
+        let money = shortMoney(amount, currency)
         guard let period else { return money }
         return "\(money) · \(localizedValue("billing." + period))"
     }
@@ -239,7 +248,7 @@ struct CourseApplicationsPage: View {
         let id = provider.id
         let course = courseId
         let api = api
-        List {
+        KursbulList {
             PagedRows(fetch: { page in try await api.send(PanelDetailsAPI.courseApplications(id, course, page: page)) }) { application in
                 NavigationLink(value: PanelRoute.application(application.id)) { ApplicationRowView(application: application) }
             }
@@ -270,12 +279,12 @@ struct ApplicationDetailPage: View {
     }
 
     var body: some View {
-        List {
+        KursbulList {
             switch model.state {
             case .loading:
                 Section { ProgressView().frame(maxWidth: .infinity) }
             case .forbidden(let code):
-                Section { Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(.secondary) }
+                Section { Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(KursbulColor.muted) }
             case .failed:
                 Section {
                     Text("page.failed").font(KursbulFont.body)
@@ -286,7 +295,6 @@ struct ApplicationDetailPage: View {
             }
         }
         .navigationTitle("apps.detail")
-        .navigationBarTitleDisplayMode(.inline)
         .task { await model.loadIfNeeded() }
         .refreshable { await model.load() }
         .actionErrorAlert(model.actionError) { model.clearActionError() }
@@ -302,8 +310,11 @@ struct ApplicationDetailPage: View {
 
     @ViewBuilder private func content(_ application: ApplicationFull) -> some View {
         Section {
-            ValueRow(label: "detail.status", value: String(localized: String.LocalizationValue("status.app." + application.status.rawValue)))
-            ValueRow(label: "apps.course", value: application.courseName)
+            VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
+                Text("\(application.applicant.firstName) \(application.applicant.lastName)").font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
+                Text(application.courseName).foregroundStyle(KursbulColor.muted)
+                application.status.statusLabel
+            }
             OptionalRow(label: "apps.submitted", value: dateTimeText(application.submittedAt))
             OptionalRow(label: "apps.firstResponse", value: dateTimeText(application.firstResponseAt))
             OptionalRow(label: "apps.acceptedAt", value: dateTimeText(application.acceptedAt))
@@ -315,10 +326,10 @@ struct ApplicationDetailPage: View {
             actionSection(application, actions)
         }
 
-        Section("apps.applicant") {
+        KursbulSection("apps.applicant") {
             ValueRow(label: "apps.name", value: "\(application.applicant.firstName) \(application.applicant.lastName)")
             OptionalRow(label: "apps.ageLabel", value: application.applicant.age.map(String.init))
-            OptionalRow(label: "apps.birthDate", value: application.applicant.birthDate)
+            OptionalRow(label: "apps.birthDate", value: dayText(iso: application.applicant.birthDate))
             OptionalRow(label: "detail.gender", value: application.applicant.gender.map { localizedValue("gender." + $0) })
             OptionalRow(label: "apps.grade", value: application.applicant.grade.map(String.init))
             OptionalRow(label: "apps.phone", value: application.applicant.phone)
@@ -327,7 +338,7 @@ struct ApplicationDetailPage: View {
         .font(KursbulFont.body)
 
         if let guardian = application.guardian {
-            Section("apps.guardian") {
+            KursbulSection("apps.guardian") {
                 ValueRow(label: "apps.name", value: "\(guardian.firstName) \(guardian.lastName)")
                 ValueRow(label: "apps.phone", value: guardian.phone)
                 ValueRow(label: "apps.relationship", value: localizedValue("guardian." + guardian.relationship))
@@ -336,11 +347,11 @@ struct ApplicationDetailPage: View {
         }
 
         if let notes = application.notes, !notes.isEmpty {
-            Section("apps.notes") { Text(notes).font(KursbulFont.body) }
+            KursbulSection("apps.notes") { Text(notes).font(KursbulFont.body) }
         }
 
         if let health = application.health {
-            Section("apps.health") {
+            KursbulSection("apps.health") {
                 OptionalRow(label: "apps.height", value: health.heightCm.map { "\($0.formatted()) cm" })
                 OptionalRow(label: "apps.weight", value: health.weightKg.map { "\($0.formatted()) kg" })
                 ValueRow(label: "apps.supportNeeds", value: String(localized: health.hasSupportNeeds ? "detail.yes" : "detail.no"))
@@ -350,7 +361,7 @@ struct ApplicationDetailPage: View {
         }
 
         if let tryout = application.tryout {
-            Section("apps.tryoutInfo") {
+            KursbulSection("apps.tryoutInfo") {
                 ValueRow(label: "apps.tryoutAt", value: dateTimeText(tryout.at) ?? "")
                 ValueRow(label: "apps.tryoutPlace", value: tryout.place)
                 OptionalRow(label: "apps.notes", value: tryout.notes)
@@ -359,7 +370,7 @@ struct ApplicationDetailPage: View {
         }
 
         if application.rejectionReason != nil || application.rejectionNote != nil || application.removalNote != nil {
-            Section("apps.outcome") {
+            KursbulSection("apps.outcome") {
                 if let reason = application.rejectionReason, reason != .unknown {
                     ValueRow(label: "apps.reason", value: localizedValue("rejection." + reason.rawValue))
                 }
@@ -371,10 +382,10 @@ struct ApplicationDetailPage: View {
 
     @ViewBuilder private func actionSection(_ application: ApplicationFull, _ actions: ApplicationActions) -> some View {
         if actions.hasAny || actions.message || model.conversationId != nil {
-            Section("detail.actions") {
+            KursbulSection("detail.actions") {
+                if actions.accept { FilledButton("apps.accept") { confirmAccept = true } }
                 if actions.review { Button("apps.review") { Task { await model.review() } } }
                 if actions.tryout { Button("apps.invite") { form = .tryout } }
-                if actions.accept { Button("apps.accept") { confirmAccept = true } }
                 if actions.reject { Button("apps.reject", role: .destructive) { form = .reject } }
                 if actions.remove { Button("apps.remove", role: .destructive) { form = .remove } }
                 if let thread = model.conversationId {
@@ -403,7 +414,7 @@ private struct ApplicationFormSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            KursbulForm {
                 switch form {
                 case .tryout:
                     Section {
@@ -427,11 +438,10 @@ private struct ApplicationFormSheet: View {
                 case .message:
                     notes("apps.message", limit: 2000)
                 }
-                Section { Text(hint).font(KursbulFont.body).foregroundStyle(.secondary) }
+                Section { Text(hint).font(KursbulFont.body).foregroundStyle(KursbulColor.muted) }
             }
             .font(KursbulFont.body)
             .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("action.cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

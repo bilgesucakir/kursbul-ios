@@ -23,17 +23,19 @@ struct ProfileEditPage: View {
 
     var body: some View {
         @Bindable var model = model
-        Form {
+        KursbulForm {
             Section {
                 TextField("acct.firstName", text: $model.firstName)
                     .textContentType(.givenName)
-                if let issue = model.firstNameIssue { Text(issue.message).foregroundStyle(.red) }
+                if let issue = model.firstNameIssue { Text(issue.message).foregroundStyle(KursbulColor.error) }
                 TextField("acct.lastName", text: $model.lastName)
                     .textContentType(.familyName)
-                if let issue = model.lastNameIssue { Text(issue.message).foregroundStyle(.red) }
-                TextField("acct.phone", text: $model.phone, prompt: Text("0532 123 45 67"))
-                    .textContentType(.telephoneNumber)
-                    .keyboardType(.phonePad)
+                if let issue = model.lastNameIssue { Text(issue.message).foregroundStyle(KursbulColor.error) }
+                LabeledField("acct.phone") {
+                    TextField("", text: $model.phone, prompt: Text(verbatim: "0532 123 45 67"))
+                        .textContentType(.telephoneNumber)
+                        .keyboardType(.phonePad)
+                }
             }
             Section {
                 Picker("acct.home.city", selection: $model.homeCityId) {
@@ -53,10 +55,10 @@ struct ProfileEditPage: View {
                     }
                 }
                 if model.homeLocationIncomplete {
-                    Text("acct.home.incomplete").font(.caption).foregroundStyle(.red)
+                    Text("acct.home.incomplete").font(KursbulFont.small).foregroundStyle(KursbulColor.error)
                 }
             } header: {
-                Text("acct.home")
+                SectionHeading("acct.home")
             } footer: {
                 Text("acct.home.hint")
             }
@@ -68,32 +70,26 @@ struct ProfileEditPage: View {
                 Button("acct.language.app") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
-                .frame(minHeight: KursbulSpacing.tapTarget)
+                .compactRow()
             } header: {
-                Text("acct.language")
+                SectionHeading("acct.language")
             } footer: {
                 Text("acct.language.hint")
             }
-            Section("acct.email") {
+            KursbulSection("acct.email") {
                 Text(email)
                 VerifiedPill(verified: verified)
-                Text("acct.emailChangeHint").font(.caption).foregroundStyle(.secondary)
+                Text("acct.emailChangeHint").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
             }
             Section {
                 AccountErrorText(error: model.error)
-                if model.saved { Text("acct.saved").foregroundStyle(.green) }
-                Button {
-                    Task { await model.save() }
-                } label: {
-                    if model.isSaving { ProgressView() } else { Text("acct.save") }
-                }
-                .frame(minHeight: KursbulSpacing.tapTarget)
-                .disabled(model.isSaving || !model.hasChanges)
+                if model.saved { Text("acct.saved").foregroundStyle(KursbulColor.success) }
+                FilledButton("acct.save", isBusy: model.isSaving) { Task { await model.save() } }
+                .disabled(!model.hasChanges)
             }
         }
         .font(KursbulFont.body)
         .navigationTitle("acct.profile")
-        .navigationBarTitleDisplayMode(.inline)
         .task { cities = (try? await api.send(ReferenceAPI.cities())) ?? [] }
         .task(id: model.homeCityId) {
             guard let cityId = model.homeCityId else { districts = []; model.homeDistrictId = nil; return }
@@ -119,7 +115,7 @@ struct NotificationSwitchesPage: View {
 
     var body: some View {
         @Bindable var model = model
-        Form {
+        KursbulForm {
             switch model.state {
             case .loading:
                 Section { ProgressView().frame(maxWidth: .infinity) }
@@ -129,7 +125,7 @@ struct NotificationSwitchesPage: View {
                     Button("action.retry") { Task { await model.load() } }
                 }
             case .loaded:
-                Section("acct.notif.email") {
+                KursbulSection("acct.notif.email") {
                     ForEach(model.types, id: \.self) { type in
                         Toggle(isOn: Binding(get: { model.enabled[type] ?? true }, set: { model.enabled[type] = $0 })) {
                             Text(verbatim: localizedValue("notif." + type + (manager ? ".manager" : ".user")))
@@ -138,14 +134,9 @@ struct NotificationSwitchesPage: View {
                 }
                 Section {
                     AccountErrorText(error: model.error)
-                    if model.saved { Text("acct.saved").foregroundStyle(.green) }
-                    Button {
-                        Task { await model.save() }
-                    } label: {
-                        if model.isSaving { ProgressView() } else { Text("acct.save") }
-                    }
-                    .frame(minHeight: KursbulSpacing.tapTarget)
-                    .disabled(model.isSaving || !model.hasChanges)
+                    if model.saved { Text("acct.saved").foregroundStyle(KursbulColor.success) }
+                    FilledButton("acct.save", isBusy: model.isSaving) { Task { await model.save() } }
+                    .disabled(!model.hasChanges)
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("acct.notif.noteInApp")
@@ -156,7 +147,6 @@ struct NotificationSwitchesPage: View {
         }
         .font(KursbulFont.body)
         .navigationTitle("acct.notifications")
-        .navigationBarTitleDisplayMode(.inline)
         .task { await model.loadIfNeeded() }
     }
 }
@@ -183,10 +173,10 @@ struct InterestsPage: View {
     private var hintSection: some View {
         Section {
             Text("acct.interests.hint \(model.selected.count) \(InterestsModel.maxInterests)")
-                .foregroundStyle(model.limitHit ? Color.red : Color.secondary)
-            if model.limitHit { Text("acct.interests.limit").foregroundStyle(.red) }
+                .foregroundStyle(model.limitHit ? KursbulColor.error : KursbulColor.muted)
+            if model.limitHit { Text("acct.interests.limit").foregroundStyle(KursbulColor.error) }
             AccountErrorText(error: model.error)
-            if model.saved { Text("acct.saved").foregroundStyle(.green) }
+            if model.saved { Text("acct.saved").foregroundStyle(KursbulColor.success) }
         }
     }
 
@@ -196,7 +186,7 @@ struct InterestsPage: View {
             Section {
                 ForEach(branches) { branch in branchRow(branch) }
             } header: {
-                Text(verbatim: localizedValue("courseType." + type))
+                SectionHeading(verbatim: localizedValue("courseType." + type))
             }
         }
     }
@@ -209,21 +199,21 @@ struct InterestsPage: View {
             HStack {
                 Text(name(branch))
                 Spacer()
-                if isOn { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
+                if isOn { Image(systemName: "checkmark").foregroundStyle(KursbulColor.primary) }
             }
-            .frame(minHeight: KursbulSpacing.tapTarget)
         }
-        .foregroundStyle(.primary)
+        .compactRow()
+        .foregroundStyle(KursbulColor.ink)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     var body: some View {
-        List {
+        KursbulList {
             switch model.state {
             case .loading:
                 Section { ProgressView().frame(maxWidth: .infinity) }
             case .forbidden(let code):
-                Section { Text(forbiddenText(code)).foregroundStyle(.secondary) }
+                Section { Text(forbiddenText(code)).foregroundStyle(KursbulColor.muted) }
             case .failed:
                 Section {
                     Text("page.failed")
@@ -239,7 +229,6 @@ struct InterestsPage: View {
         .font(KursbulFont.body)
         .searchable(text: $query, prompt: Text("acct.interests.search"))
         .navigationTitle("acct.interests")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("acct.save") { Task { await model.save() } }
@@ -262,12 +251,12 @@ struct BlockedPage: View {
     }
 
     var body: some View {
-        List {
-            ManagedListSection(title: "acct.blocked", empty: "acct.blocked.empty", model: model) { row in
+        KursbulList {
+            ManagedListSection(empty: "acct.blocked.empty", model: model) { row in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(row.providerName)
-                        Text(shortDate(row.blockedAt)).font(.caption).foregroundStyle(.secondary)
+                        Text(row.providerName).font(KursbulFont.item)
+                        Text(shortDate(row.blockedAt)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                     }
                     Spacer()
                     Button("thread.unblock") {
@@ -284,6 +273,5 @@ struct BlockedPage: View {
         }
         .font(KursbulFont.body)
         .navigationTitle("acct.blocked")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

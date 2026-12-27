@@ -6,6 +6,10 @@ enum PanelPageID: String, Hashable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The landing's two groups, in the order of the web panel menu.
+    static let manage: [PanelPageID] = [.courses, .students, .dues, .equipment, .applications, .messages, .stats, .membership]
+    static let kurum: [PanelPageID] = [.info, .locations, .team, .settings, .activity]
+
     var title: LocalizedStringKey {
         switch self {
         case .courses: "panel.group.courses"
@@ -107,12 +111,12 @@ struct CoursesPage: View {
         let api = appModel.api
         let id = provider.id
         let selected = status
-        List {
-            ResourceSection(fetch: { try await api.send(ProviderPagesAPI.courseCounts(id)) }) { counts in
+        KursbulList {
+            Section {
                 Picker("courses.status", selection: $status) {
-                    Text("courses.filter.all \(counts.total)").tag(CourseStatus?.none)
-                    ForEach([CourseStatus.draft, .published, .archived], id: \.self) { item in
-                        Text("courses.filter.status \(String(localized: item.label)) \(counts.byStatus[item.rawValue] ?? 0)").tag(CourseStatus?.some(item))
+                    Text("apps.filter.all").tag(CourseStatus?.none)
+                    ForEach([CourseStatus.published, .draft, .archived], id: \.self) { item in
+                        Text(item.label).tag(CourseStatus?.some(item))
                     }
                 }
                 .pickerStyle(.menu)
@@ -136,6 +140,16 @@ struct CoursesPage: View {
     }
 }
 
+/// Whole amounts without kuruş ("₺900"), as on the course cards.
+func shortMoney(_ amount: Double, _ currency: String?) -> String {
+    amount.formatted(.currency(code: currency ?? "TRY").precision(.fractionLength(amount == amount.rounded() ? 0 : 2)))
+}
+
+/// "Ayşe Örnek (12)", as in the web tables.
+func nameWithAge(_ name: String, _ age: Int?) -> String {
+    age.map { "\(name) (\($0))" } ?? name
+}
+
 extension CourseStatus {
     var label: LocalizedStringResource {
         switch self {
@@ -151,25 +165,24 @@ struct CourseRowView: View {
     let course: CourseRow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(course.name).font(KursbulFont.body.bold())
+        TitledRow(course.name, price) {
             HStack {
-                Text(course.status.label)
-                Text(course.acceptingApplications ? "courses.accepting" : "courses.notAccepting")
+                course.status.statusLabel
+                if course.status == .published && !course.acceptingApplications {
+                    StatusLabel(text: String(localized: "courses.notAccepting"), tone: .neutral)
+                }
+                if course.onAdminHold == true { StatusLabel(text: String(localized: "courses.hold"), tone: .bad) }
+                if let new = course.newApplicationCount, new > 0 { TintLabel(text: String(localized: "fact.newApplications \(new)")) }
             }
-            .font(KursbulFont.body).foregroundStyle(.secondary)
-            if let price { Text(price).font(KursbulFont.body) }
-            if course.onAdminHold == true { Text("courses.hold").font(KursbulFont.body).foregroundStyle(.red) }
-            if let new = course.newApplicationCount, new > 0 { Text("fact.newApplications \(new)").font(KursbulFont.body).foregroundStyle(.tint) }
         }
-        .frame(minHeight: KursbulSpacing.tapTarget, alignment: .leading)
+        .padding(.vertical, KursbulSpacing.s1)
         .accessibilityElement(children: .combine)
     }
 
     private var price: String? {
         if course.free == true { return String(localized: "courses.free") }
         guard let amount = course.hasActiveDiscount == true ? course.discountedPriceAmount ?? course.priceAmount : course.priceAmount else { return nil }
-        let money = amount.formatted(.currency(code: course.currency ?? "TRY"))
+        let money = shortMoney(amount, course.currency)
         guard let period = course.billingPeriod else { return money }
         return "\(money) · \(localizedValue("billing." + period))"
     }
@@ -194,7 +207,7 @@ struct ApplicationsPage: View {
         let id = provider.id
         let selected = status
         let unseen = unseenOnly
-        List {
+        KursbulList {
             Section {
                 Picker("apps.status", selection: $status) {
                     Text("apps.filter.all").tag(ApplicationStatus?.none)
@@ -229,22 +242,20 @@ struct ApplicationRowView: View {
     let application: ApplicationRow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                if application.unseen {
-                    Circle().fill(.tint).frame(width: 8, height: 8).accessibilityHidden(true)
+        HStack(alignment: .firstTextBaseline, spacing: KursbulSpacing.s2) {
+            // Not opened yet (web Başvurular).
+            if application.unseen {
+                Circle().fill(KursbulColor.error).frame(width: 9, height: 9).accessibilityLabel(Text("notif.unread"))
+            }
+            TitledRow(nameWithAge("\(application.applicantFirstName) \(application.applicantLastName)", application.applicantAge), application.courseName) {
+                HStack {
+                    application.status.statusLabel
+                    Spacer()
+                    Text(shortDate(application.submittedAt)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 }
-                Text("\(application.applicantFirstName) \(application.applicantLastName)").font(KursbulFont.body.bold())
             }
-            Text(application.courseName).font(KursbulFont.body)
-            HStack {
-                Text(application.status.label)
-                if let age = application.applicantAge { Text("apps.age \(age)") }
-                Text(shortDate(application.submittedAt))
-            }
-            .font(KursbulFont.body).foregroundStyle(.secondary)
         }
-        .frame(minHeight: KursbulSpacing.tapTarget, alignment: .leading)
+        .padding(.vertical, KursbulSpacing.s1)
         .accessibilityElement(children: .combine)
     }
 }
@@ -259,22 +270,11 @@ struct MessagesPage: View {
     var body: some View {
         let api = appModel.api
         let id = provider.id
-        List {
+        KursbulList {
             PagedRows(fetch: { page in try await api.send(ProviderPagesAPI.conversations(id, page: page)) }) { row in
                 NavigationLink(value: PanelRoute.thread(row.id)) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(row.userFirstName) \(row.userLastName)").font(KursbulFont.body.bold())
-                    if let course = row.courseName { Text(course).font(KursbulFont.body).foregroundStyle(.secondary) }
-                    if let preview = row.lastMessage?.preview { Text(preview).font(KursbulFont.body).lineLimit(2) }
-                    HStack {
-                        if row.unreadCount > 0 { Text("messages.unread \(row.unreadCount)").foregroundStyle(.tint) }
-                        if row.blockedByMe == true { Text("messages.blocked") }
-                        Text(shortDate(row.lastMessageAt))
-                    }
-                    .font(KursbulFont.body).foregroundStyle(.secondary)
-                }
-                .frame(minHeight: KursbulSpacing.tapTarget, alignment: .leading)
-                .accessibilityElement(children: .combine)
+                    ConversationRowView(name: "\(row.userFirstName) \(row.userLastName)", course: row.courseName, preview: row.lastMessage?.preview,
+                                        date: row.lastMessageAt, unread: row.unreadCount, blocked: row.blockedByMe == true)
                 }
             }
             .id(reload)

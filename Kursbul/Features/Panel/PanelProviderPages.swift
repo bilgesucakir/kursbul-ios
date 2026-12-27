@@ -11,22 +11,20 @@ struct ProviderInfoPage: View {
     var body: some View {
         let api = appModel.api
         let id = provider.id
-        List {
+        KursbulList {
             ResourceSection(fetch: { try await api.send(ProviderPagesAPI.provider(id)) }) { detail in
                 Group {
                     ValueRow(label: "info.name", value: detail.name)
                     ValueRow(label: "info.type", value: localizedValue("providerType." + detail.providerType))
                     if let role = detail.myRole { ValueRow(label: "info.role", value: role.title) }
                     if let completeness = detail.completeness {
-                        if completeness.complete {
-                            Text("info.complete").font(KursbulFont.body)
-                        } else {
-                            Text("info.missingCount \(completeness.missing.count)").font(KursbulFont.body).foregroundStyle(.orange)
+                        if !completeness.complete {
+                            Text("info.missingCount \(completeness.missing.count)").font(KursbulFont.body).foregroundStyle(KursbulColor.warning)
                         }
                     }
                 }
                 if let about = detail.description, !about.isEmpty {
-                    Section("info.about") { Text(about).font(KursbulFont.body) }
+                    KursbulSection("info.about") { Text(about).font(KursbulFont.body) }
                 }
                 contact(detail)
                 hours(detail)
@@ -35,7 +33,7 @@ struct ProviderInfoPage: View {
             }
             ResourceSection(title: "info.serviceAreas", fetch: { try await api.send(ProviderPagesAPI.serviceAreas(id)) }) { areas in
                 if areas.isEmpty {
-                    Text("page.empty").font(KursbulFont.body).foregroundStyle(.secondary)
+                    Text("page.empty").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
                 } else {
                     ForEach(areas, id: \.districtId) { Text("\($0.districtName), \($0.cityName)").font(KursbulFont.body) }
                 }
@@ -61,14 +59,14 @@ struct ProviderInfoPage: View {
         let rows: [(LocalizedStringKey, String)] = [("info.phone", detail.phone), ("info.email", detail.email), ("info.website", detail.website)]
             .compactMap { label, value in value.flatMap { $0.isEmpty ? nil : (label, $0) } }
         if !rows.isEmpty {
-            Section("info.contact") { ForEach(rows, id: \.1) { ValueRow(label: $0.0, value: $0.1) } }
+            KursbulSection("info.contact") { ForEach(rows, id: \.1) { ValueRow(label: $0.0, value: $0.1) } }
         }
     }
 
     @ViewBuilder
     private func hours(_ detail: ProviderDetail) -> some View {
         if let hours = detail.workingHours {
-            Section("info.hours") {
+            KursbulSection("info.hours") {
                 ForEach(hours.days, id: \.day) { day in
                     ValueRow(label: day.weekdayKey, value: day.open ? "\(day.opensAt ?? "") – \(day.closesAt ?? "")" : String(localized: "info.closed"))
                 }
@@ -80,14 +78,18 @@ struct ProviderInfoPage: View {
 
     @ViewBuilder
     private func audience(_ detail: ProviderDetail) -> some View {
-        Section("info.audience") {
-            if let min = detail.ageMin, let max = detail.ageMax {
-                ValueRow(label: "info.ages", value: "\(min)–\(max)")
-            }
-            if let count = detail.activeAthleteCount { ValueRow(label: "info.athletes", value: count.formatted()) }
-            if let activities = detail.activitiesText, !activities.isEmpty { Text(activities).font(KursbulFont.body) }
-            if let works = detail.worksWithDisabilities {
-                ValueRow(label: "info.disabilities", value: String(localized: works ? "info.yes" : "info.no"))
+        let empty = (detail.ageMin == nil || detail.ageMax == nil) && detail.activeAthleteCount == nil
+            && (detail.activitiesText ?? "").isEmpty && detail.worksWithDisabilities == nil
+        if !empty {
+            KursbulSection("info.audience") {
+                if let min = detail.ageMin, let max = detail.ageMax {
+                    ValueRow(label: "info.ages", value: "\(min)–\(max)")
+                }
+                if let count = detail.activeAthleteCount { ValueRow(label: "info.athletes", value: count.formatted()) }
+                if let activities = detail.activitiesText, !activities.isEmpty { Text(activities).font(KursbulFont.body) }
+                if let works = detail.worksWithDisabilities {
+                    ValueRow(label: "info.disabilities", value: String(localized: works ? "info.yes" : "info.no"))
+                }
             }
         }
     }
@@ -95,12 +97,9 @@ struct ProviderInfoPage: View {
     @ViewBuilder
     private func keyPeople(_ detail: ProviderDetail) -> some View {
         if let people = detail.keyPeople, !people.isEmpty {
-            Section("info.keyPeople") {
+            KursbulSection("info.keyPeople") {
                 ForEach(people, id: \.name) { person in
-                    VStack(alignment: .leading) {
-                        Text(person.name).font(KursbulFont.body.bold())
-                        if let title = person.title { Text(title).font(KursbulFont.body).foregroundStyle(.secondary) }
-                    }
+                    TitledRow(person.name, person.title)
                 }
             }
         }
@@ -131,30 +130,22 @@ struct LocationsPage: View {
     var body: some View {
         let api = appModel.api
         let id = provider.id
-        List {
+        KursbulList {
             ResourceSection(fetch: { try await api.send(ProviderPagesAPI.locations(id)) }) { locations in
                 if locations.isEmpty {
-                    Text("page.empty").font(KursbulFont.body).foregroundStyle(.secondary)
+                    Text("page.empty").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
                 }
                 ForEach(locations) { location in
                     NavigationLink { LocationFormView(provider: provider, locationId: location.id) } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(location.label ?? location.addressLine ?? location.districtName).font(KursbulFont.body.bold())
-                        Text("\(location.districtName), \(location.cityName)").font(KursbulFont.body).foregroundStyle(.secondary)
-                        if let address = location.addressLine, !address.isEmpty { Text(address).font(KursbulFont.body) }
-                        HStack {
-                            if location.primary == true { Text("loc.primary") }
-                            Text(location.hasCoordinates ? "loc.pin" : "loc.noPin")
-                                .foregroundStyle(location.hasCoordinates ? Color.secondary : Color.orange)
-                        }
-                        .font(KursbulFont.body)
-                        let features = (location.accessibility ?? [:]).filter(\.value).keys.sorted()
-                        if !features.isEmpty {
-                            Text(features.map { localizedValue("access." + $0) }.joined(separator: ", "))
-                                .font(KursbulFont.body).foregroundStyle(.secondary)
-                        }
+                    TitledRow(location.label ?? location.addressLine ?? location.districtName, "\(location.districtName), \(location.cityName)",
+                              location.label == nil ? nil : location.addressLine,
+                              (location.accessibility ?? [:]).filter(\.value).keys.sorted().map { localizedValue("access." + $0) }.joined(separator: ", ")) {
                         ForEach(location.transitStops ?? []) { stop in
-                            Label(stop.stopName, systemImage: "tram").font(KursbulFont.body).foregroundStyle(.secondary)
+                            Label(stop.stopName, systemImage: "tram").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                        }
+                        HStack {
+                            if location.primary == true { TintLabel(text: String(localized: "loc.primary")) }
+                            if !location.hasCoordinates { StatusLabel(text: String(localized: "loc.noPin"), tone: .waiting) }
                         }
                     }
                     .padding(.vertical, 4)
@@ -179,38 +170,14 @@ struct LocationsPage: View {
 
 struct TeamPage: View {
     let provider: ProviderSummary
-    @Environment(AppModel.self) private var appModel
     @State private var reload = 0
 
     var body: some View {
-        let api = appModel.api
-        let id = provider.id
-        List {
+        KursbulList {
             if provider.myRole == .staff {
-                Text("page.forbidden.owner").font(KursbulFont.body).foregroundStyle(.secondary)
+                Text("page.forbidden.owner").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
             } else {
-                ResourceSection(title: "team.members", fetch: { try await api.send(ProviderPagesAPI.members(id)) }) { members in
-                    ForEach(members) { member in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(member.firstName) \(member.lastName)").font(KursbulFont.body.bold())
-                            Text(member.email).font(KursbulFont.body).foregroundStyle(.secondary)
-                            Text(member.role.title).font(KursbulFont.body)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
                 TeamManageSection(provider: provider) { reload += 1 }
-                ResourceSection(title: "team.invitations", fetch: { try await api.send(ProviderPagesAPI.invitations(id)) }) { invitations in
-                    if invitations.isEmpty { Text("page.empty").font(KursbulFont.body).foregroundStyle(.secondary) }
-                    ForEach(invitations) { invitation in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(invitation.email).font(KursbulFont.body.bold())
-                            Text(invitation.role.title).font(KursbulFont.body)
-                            if let expires = invitation.expiresAt { Text("team.expires \(shortDate(expires))").font(KursbulFont.body).foregroundStyle(.secondary) }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
             }
             Section { LeaveProviderButton(provider: provider) }
         }
@@ -230,7 +197,7 @@ struct MembershipPage: View {
     var body: some View {
         let api = appModel.api
         let id = provider.id
-        List {
+        KursbulList {
             ResourceSection(fetch: { try await api.send(ProviderPagesAPI.membership(id)) }) { membership in
                 Section {
                     ValueRow(label: "membership.state", value: String(localized: membership.state.label))
@@ -244,20 +211,21 @@ struct MembershipPage: View {
                     if let source = membership.source {
                         ValueRow(label: "membership.source", value: localizedValue("membership.source." + source))
                     }
-                    if !membership.enforce { Text("membership.notEnforced").font(KursbulFont.body).foregroundStyle(.secondary) }
+                    if !membership.enforce { Text("membership.notEnforced").font(KursbulFont.body).foregroundStyle(KursbulColor.muted) }
                 }
                 if let entitlements = membership.entitlements, !entitlements.isEmpty {
-                    Section("membership.entitlements") {
-                        ForEach(entitlements, id: \.key) { entitlement in
+                    KursbulSection("membership.entitlements") {
+                        // A feature this app has no words for (new or unused, like FEATURED_PLACEMENT) is left out.
+                        ForEach(entitlements.filter { localizedValue("feature." + $0.key) != "feature." + $0.key }, id: \.key) { entitlement in
                             LabeledContent {
-                                Text(entitlementValue(entitlement)).font(KursbulFont.body)
+                                Text(entitlementValue(entitlement)).foregroundStyle(KursbulColor.ink)
                             } label: {
-                                Text(LocalizedStringKey("feature." + entitlement.key)).font(KursbulFont.body)
+                                Text(LocalizedStringKey("feature." + entitlement.key)).foregroundStyle(KursbulColor.muted)
                             }
                         }
                     }
                 }
-                Section { Text("membership.buyHint").font(KursbulFont.body).foregroundStyle(.secondary) }
+                Section { Text("membership.buyHint").font(KursbulFont.body).foregroundStyle(KursbulColor.muted) }
             }
             .id(reload)
         }
@@ -267,7 +235,9 @@ struct MembershipPage: View {
 
     private func entitlementValue(_ e: Entitlement) -> String {
         guard e.enabled else { return String(localized: "info.no") }
-        guard let limit = e.limit else { return String(localized: "membership.unlimited") }
+        guard let limit = e.limit else {
+            return String(localized: e.key.hasPrefix("MAX_") ? "membership.unlimited" : "info.yes")
+        }
         return e.used.map { "\($0) / \(limit)" } ?? String(localized: "membership.upTo \(limit)")
     }
 }
@@ -296,7 +266,7 @@ struct SettingsPage: View {
         let api = appModel.api
         let id = provider.id
         let owner = provider.myRole == .owner
-        List {
+        KursbulList {
             ResourceSection(fetch: { try await api.send(ProviderPagesAPI.provider(id)) }) { detail in
                 ValueRow(label: "settings.summaryEmail", value: String(localized: detail.monthlySummaryEmail ? "info.yes" : "info.no"))
                 ValueRow(label: "info.role", value: (detail.myRole ?? provider.myRole)?.title ?? "")
@@ -316,10 +286,10 @@ struct SettingsPage: View {
             Section {
                 if owner {
                     NavigationLink { DeleteProviderView(provider: provider) } label: {
-                        Label("deleteProvider.title", systemImage: "trash").foregroundStyle(.red)
+                        Label("deleteProvider.title", systemImage: "trash").foregroundStyle(KursbulColor.error)
                     }
                 } else {
-                    Text("page.forbidden.owner").font(KursbulFont.body).foregroundStyle(.secondary)
+                    Text("page.forbidden.owner").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
                 }
             }
         }
@@ -343,8 +313,8 @@ struct StatsPage: View {
         let from = Calendar.current.date(byAdding: .day, value: -30, to: to) ?? to
         let toText = to.formatted(.iso8601.year().month().day())
         let fromText = from.formatted(.iso8601.year().month().day())
-        List {
-            Section { Text("stats.period").font(KursbulFont.body).foregroundStyle(.secondary) }
+        KursbulList {
+            Section {} header: { Text("stats.period").font(KursbulFont.body).foregroundStyle(KursbulColor.muted).textCase(nil) }
             ResourceSection(title: "stats.funnel", fetch: { try await api.send(ProviderPagesAPI.funnel(id, from: fromText, to: toText)) }) { funnel in
                 funnelRow("stats.impressions", funnel.total.impressions, funnel.previousTotal.impressions)
                 funnelRow("stats.pageViews", funnel.total.pageViews, funnel.previousTotal.pageViews)
@@ -356,21 +326,19 @@ struct StatsPage: View {
                 ValueRow(label: "stats.applications", value: stats.total.applications.formatted())
                 ForEach(ApplicationStatus.allCases.filter { (stats.total.byStatus[$0.rawValue] ?? 0) > 0 }, id: \.self) { status in
                     LabeledContent {
-                        Text((stats.total.byStatus[status.rawValue] ?? 0).formatted()).font(KursbulFont.body)
+                        Text((stats.total.byStatus[status.rawValue] ?? 0).formatted()).foregroundStyle(KursbulColor.ink)
                     } label: {
-                        Text(status.label).font(KursbulFont.body)
+                        Text(status.label).foregroundStyle(KursbulColor.muted)
                     }
                 }
-                ValueRow(label: "stats.accepted", value: stats.total.acceptedEver.formatted())
-                ValueRow(label: "stats.rejected", value: stats.total.rejected.formatted())
                 if let rate = stats.total.acceptanceRate { ValueRow(label: "stats.acceptanceRate", value: rate.formatted(.percent.precision(.fractionLength(0)))) }
             }
             ResourceSection(title: "stats.who", fetch: { try await api.send(ProviderPagesAPI.whoApplies(id, from: fromText, to: toText)) }) { who in
                 ForEach(who.ageDistribution.buckets, id: \.from) { bucket in
                     LabeledContent {
-                        PrivateCountText(count: PrivateCount(count: bucket.count, suppressed: bucket.suppressed)).font(KursbulFont.body)
+                        PrivateCountText(count: PrivateCount(count: bucket.count, suppressed: bucket.suppressed)).foregroundStyle(KursbulColor.ink)
                     } label: {
-                        (bucket.to.map { Text("stats.bucket \(bucket.from) \($0)") } ?? Text("stats.bucketOpen \(bucket.from)")).font(KursbulFont.body)
+                        (bucket.to.map { Text("stats.bucket \(bucket.from) \($0)") } ?? Text("stats.bucketOpen \(bucket.from)")).foregroundStyle(KursbulColor.muted)
                     }
                 }
                 countRow("stats.male", who.genderSplit.male)
@@ -380,9 +348,9 @@ struct StatsPage: View {
             ResourceSection(title: "stats.demand", fetch: { try await api.send(ProviderPagesAPI.demand(id, from: fromText, to: toText)) }) { demand in
                 ForEach(demand.topBranches, id: \.name) { branch in
                     LabeledContent {
-                        PrivateCountText(count: branch.searches).font(KursbulFont.body)
+                        PrivateCountText(count: branch.searches).foregroundStyle(KursbulColor.ink)
                     } label: {
-                        Text(branch.name).font(KursbulFont.body)
+                        Text(branch.name).foregroundStyle(KursbulColor.muted)
                     }
                 }
             }
@@ -398,19 +366,19 @@ struct StatsPage: View {
     private func funnelRow(_ label: LocalizedStringKey, _ now: Int, _ before: Int) -> some View {
         LabeledContent {
             VStack(alignment: .trailing) {
-                Text(now.formatted()).font(KursbulFont.body)
-                Text("stats.previous \(before)").font(.footnote).foregroundStyle(.secondary)
+                Text(now.formatted()).foregroundStyle(KursbulColor.ink)
+                if before > 0 { Text("stats.previous \(before)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
             }
         } label: {
-            Text(label).font(KursbulFont.body)
+            Text(label).foregroundStyle(KursbulColor.muted)
         }
     }
 
     private func countRow(_ label: LocalizedStringKey, _ count: PrivateCount) -> some View {
         LabeledContent {
-            PrivateCountText(count: count).font(KursbulFont.body)
+            PrivateCountText(count: count).foregroundStyle(KursbulColor.ink)
         } label: {
-            Text(label).font(KursbulFont.body)
+            Text(label).foregroundStyle(KursbulColor.muted)
         }
     }
 }
@@ -419,17 +387,24 @@ struct StatsPage: View {
 private struct StatsExportMenu: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
+    @State private var file: URL?
     @State private var runner = ActionRunner()
 
     var body: some View {
         let api = appModel.api
         let p = provider.id
         Menu {
-            DownloadButton(title: "export.stats", runner: runner) { try await api.send(ProviderExportEndpoints.stats(providerId: p)) }
-            DownloadButton(title: "export.summary", runner: runner) { try await api.send(ProviderExportEndpoints.summary(providerId: p)) }
+            Button("export.stats") {
+                Task { await runner.run { file = try await api.send(ProviderExportEndpoints.stats(providerId: p)).temporaryURL() } }
+            }
+            Button("export.summary") {
+                Task { await runner.run { file = try await api.send(ProviderExportEndpoints.summary(providerId: p)).temporaryURL() } }
+            }
         } label: {
             Label("export.title", systemImage: "square.and.arrow.down")
         }
+        .disabled(runner.isBusy)
+        .shareFile($file)
         .actionAlert(runner)
     }
 }

@@ -1,0 +1,263 @@
+import KursbulKit
+import SwiftUI
+
+// The frame of every list and form page, and the rows they share. Pages use these instead of `List`, `Form` and `Section("…")`,
+// so the look changes in one place. Controls stay native.
+
+/// A native grouped list: navy bar, page colour, our cards and text.
+struct KursbulList<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        List { Group { content }.listRowBackground(KursbulColor.surface) }
+            .listStyle(.insetGrouped)
+            .kursbulPage()
+    }
+}
+
+/// The same for a form.
+struct KursbulForm<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Form { Group { content }.listRowBackground(KursbulColor.surface) }
+            .scrollDismissesKeyboard(.interactively)
+            .kursbulPage()
+    }
+}
+
+private extension View {
+    func kursbulPage() -> some View {
+        font(KursbulFont.body)
+            .contentMargins(.top, KursbulSpacing.s4, for: .scrollContent)
+            .kursbulList()
+            .navyBar()
+    }
+}
+
+/// A section with our heading.
+struct KursbulSection<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: Content
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        Section { content } header: { SectionHeading(title) }
+    }
+}
+
+struct SectionHeading: View {
+    private let text: Text
+
+    init(_ title: LocalizedStringKey) { text = Text(title) }
+    init(verbatim title: String) { text = Text(verbatim: title) }
+
+    var body: some View {
+        text.font(KursbulFont.item).foregroundStyle(KursbulColor.ink).textCase(nil)
+    }
+}
+
+// MARK: Status
+
+/// A status is always a word; the tint only helps (web `StatusText`): good green, a negative end red, waiting for a tryout amber.
+enum StatusTone {
+    case good, bad, waiting, neutral
+
+    var ink: Color {
+        switch self {
+        case .good: KursbulColor.success
+        case .bad: KursbulColor.error
+        case .waiting: KursbulColor.warning
+        case .neutral: KursbulColor.muted
+        }
+    }
+
+    var fill: Color {
+        switch self {
+        case .good, .bad: ink.opacity(0.12)
+        case .waiting: KursbulColor.warningSoft
+        case .neutral: KursbulColor.sunk
+        }
+    }
+}
+
+struct StatusLabel: View {
+    let text: String
+    let tone: StatusTone
+
+    var body: some View { TintLabel(text: text, fill: tone.fill, ink: tone.ink) }
+}
+
+extension ApplicationStatus {
+    var tone: StatusTone {
+        switch self {
+        case .accepted: .good
+        case .tryoutPending: .waiting
+        case .submitted, .inReview, .unknown: .neutral
+        default: .bad
+        }
+    }
+
+    var statusLabel: StatusLabel { StatusLabel(text: localizedValue("status.app." + rawValue), tone: tone) }
+}
+
+extension CourseStatus {
+    var statusLabel: StatusLabel { StatusLabel(text: String(localized: label), tone: self == .published ? .good : .neutral) }
+}
+
+extension CourseJoinStatus {
+    var statusLabel: StatusLabel {
+        let tone: StatusTone = switch self {
+        case .accepted: .good
+        case .rejected, .withdrawn, .expired: .bad
+        case .pending, .unknown: .neutral
+        }
+        return StatusLabel(text: enumText(self), tone: tone)
+    }
+}
+
+// MARK: Rows
+
+/// A name in bold with quiet lines under it. Empty lines are left out.
+struct TitledRow<Extra: View>: View {
+    let title: String
+    let lines: [String?]
+    @ViewBuilder let extra: Extra
+
+    init(_ title: String, _ lines: String?..., @ViewBuilder extra: () -> Extra = { EmptyView() }) {
+        self.title = title
+        self.lines = lines
+        self.extra = extra()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+            Text(title).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
+            ForEach(Array(lines.compactMap { $0 }.filter { !$0.isEmpty }.enumerated()), id: \.offset) { _, line in
+                Text(line).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+            }
+            extra
+        }
+        .frame(minHeight: KursbulSpacing.tapTarget, alignment: .leading)
+    }
+}
+
+/// One conversation in Mesajlar, on both sides.
+struct ConversationRowView: View {
+    let name: String
+    let course: String?
+    let preview: String?
+    let date: Date?
+    let unread: Int
+    let blocked: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: KursbulSpacing.s3) {
+            LogoSquare(name: name)
+            VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(name).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
+                    Spacer(minLength: KursbulSpacing.s2)
+                    Text(shortDate(date)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                }
+                if let course { Text(course).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
+                if let preview {
+                    Text(preview).lineLimit(2)
+                        .font(unread > 0 ? KursbulFont.smallStrong : KursbulFont.small)
+                        .foregroundStyle(KursbulColor.ink)
+                }
+                if unread > 0 { TintLabel(text: String(localized: "messages.unread \(unread)")) }
+                if blocked { StatusLabel(text: String(localized: "messages.blocked"), tone: .neutral) }
+            }
+        }
+        .padding(.vertical, KursbulSpacing.s1)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: Chat
+
+/// One message, on both sides: ours on the right on a blue tint, theirs on the left on a card.
+struct ChatBubble: View {
+    let text: String
+    let own: Bool
+    var sender: String?
+    let date: Date?
+
+    var body: some View {
+        HStack {
+            if own { Spacer(minLength: KursbulSpacing.s7) }
+            VStack(alignment: own ? .trailing : .leading, spacing: KursbulSpacing.s1) {
+                if !own, let sender { Text(sender).font(KursbulFont.label).foregroundStyle(KursbulColor.muted) }
+                Text(text)
+                    .font(KursbulFont.body)
+                    .foregroundStyle(own ? KursbulColor.onPrimary : KursbulColor.ink)
+                    .padding(.horizontal, KursbulSpacing.s3)
+                    .padding(.vertical, KursbulSpacing.s2)
+                    .background(own ? KursbulColor.action : KursbulColor.surface,
+                                in: RoundedRectangle(cornerRadius: KursbulSpacing.radius, style: .continuous))
+                Text(dateTimeText(date) ?? "").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+            }
+            if !own { Spacer(minLength: KursbulSpacing.s7) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The field and send button under a chat.
+struct ChatComposer: View {
+    let placeholder: LocalizedStringKey
+    @Binding var draft: String
+    let limit: Int
+    let isBusy: Bool
+    let send: () async -> Void
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: KursbulSpacing.s2) {
+            TextField(placeholder, text: $draft, prompt: fieldPrompt(placeholder), axis: .vertical)
+                .lineLimit(1...5)
+                .authField()
+            Button { Task { await send() } } label: {
+                Image(systemName: "arrow.up")
+                    .font(.body.bold())
+                    .foregroundStyle(KursbulColor.onPrimary)
+                    .frame(width: AuthShape.height, height: AuthShape.height)
+                    .background(KursbulColor.action, in: Circle())
+                    .opacity(canSend ? 1 : 0.4)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("action.send"))
+            .disabled(!canSend)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, KursbulSpacing.s2)
+        .background(KursbulColor.surface)
+    }
+
+    private var canSend: Bool {
+        !isBusy && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && draft.count <= limit
+    }
+}
+
+/// A field whose value says nothing by itself (a number, a phone): the name on the left, the value on the right.
+struct LabeledField<Field: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let field: Field
+
+    init(_ title: LocalizedStringKey, @ViewBuilder field: () -> Field) {
+        self.title = title
+        self.field = field()
+    }
+
+    var body: some View {
+        LabeledContent {
+            field.multilineTextAlignment(.trailing).foregroundStyle(KursbulColor.ink).accessibilityLabel(Text(title))
+        } label: {
+            Text(title).foregroundStyle(KursbulColor.ink)
+        }
+    }
+}
