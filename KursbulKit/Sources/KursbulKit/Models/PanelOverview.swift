@@ -169,8 +169,11 @@ public final class PanelOverviewModel {
     public func load() async {
         generation += 1
         let mine = generation
-        provider = .loading
-        sources = [:]
+        // Coming back to the page keeps what is on screen until the new answers arrive, so the list doesn't jump to the top.
+        if case .ready = provider {} else {
+            provider = .loading
+            sources = [:]
+        }
         let summary: ProviderSummary
         do {
             summary = try await send(.provider(accountId)).provider!
@@ -183,7 +186,7 @@ public final class PanelOverviewModel {
         }
         guard mine == generation else { return }
         provider = .ready(summary)
-        for source in PanelSource.allCases { sources[source] = .loading }
+        for source in PanelSource.allCases where sources[source] == nil { sources[source] = .loading }
 
         await withTaskGroup(of: (PanelSource, LoadState).self) { group in
             for source in PanelSource.allCases {

@@ -48,7 +48,7 @@ The native iPhone app of **Kursbul** (kursbul.app), a Turkish course platform. O
 - Course discounts (İndirim) are display only; there is no payment for courses in the app.
 
 ### UI
-- Build from the web `DESIGN.md`: cobalt `#1F448C` (dark `#9DB8F0`), white and neutral greys, Alegreya Sans (bundled, OFL licence file next to it), 4-point corners. Colours only from the asset catalog, fonts only through `KursbulFont` (Dynamic Type with `relativeTo:`).
+- **Hybrid design** (owner, 2026-12-27): colours, type and content layout from Design 3.0 (web `--d3-*` tokens, kursbul-android `docs/design-3.0.md`); controls and behaviour are native iOS (tab bar, navigation bar, search, sheets, dialogs, pickers). Navigation bars are navy with a small title (`navyBar()`), lists sit on the page colour (`kursbulList()`), shared pieces live in `Design/KursbulPieces.swift`. Kurum paneli stays quiet: no course type colours except on logos. Colours only from the asset catalog, fonts only through `KursbulFont` (Figtree, Dynamic Type with `relativeTo:`).
 - Follow the Human Interface Guidelines: system navigation, tab bar, sheets; tap targets at least 44 pt; every image labelled or hidden; Dark mode, Larger Text, Reduce Motion and Increase Contrast work.
 - Nothing that looks generated: no gradients, glows, pill badges everywhere, identical cards or emoji as icons. Use SF Symbols.
 - Destructive actions confirm first (deleting a course, leaving a kurum, deleting the account).

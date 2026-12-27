@@ -16,8 +16,11 @@ func authErrorText(_ error: APIError) -> LocalizedStringResource {
 }
 
 struct RegisterView: View {
+    private enum Field { case email, password, firstName, lastName }
+
     let appModel: AppModel
-    @Environment(\.dismiss) private var dismiss
+    @FocusState private var focus: Field?
+    @State private var showsProblems = false
     @State private var email = ""
     @State private var password = ""
     @State private var firstName = ""
@@ -31,51 +34,74 @@ struct RegisterView: View {
     @State private var isWorking = false
 
     var body: some View {
-        Form {
-            Section {
-                TextField("signIn.email", text: $email)
-                    .textContentType(.username).keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                SecureField("signIn.password", text: $password).textContentType(.newPassword)
-                Text("register.passwordHint").font(.caption).foregroundStyle(.secondary)
+        AuthPage(lead: "register.lead") {
+            TextField("signIn.email", text: $email, prompt: fieldPrompt("signIn.email"))
+                .textContentType(.username).keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .focused($focus, equals: .email).submitLabel(.next).onSubmit { focus = .password }
+                .authField()
+            problem(FormValidation.checkEmail(email))
+
+            SecureField("signIn.password", text: $password, prompt: fieldPrompt("signIn.password"))
+                .textContentType(.newPassword)
+                .focused($focus, equals: .password).submitLabel(.next).onSubmit { focus = .firstName }
+                .authField()
+            if showsProblems, let issue = FormValidation.checkNewPassword(password) {
+                FieldProblem(text: issue.message)
+            } else {
+                Text("register.passwordHint").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                    .padding(.horizontal, KursbulSpacing.s4)
             }
-            Section {
-                TextField("social.firstName", text: $firstName).textContentType(.givenName)
-                TextField("social.lastName", text: $lastName).textContentType(.familyName)
-                DatePicker("social.birthDate", selection: $birthDate, in: ...Date(), displayedComponents: .date)
-                Picker("social.accountType", selection: $accountType) {
-                    Text("social.accountType.user").tag(SignUpAccountType.user)
-                    Text("social.accountType.provider").tag(SignUpAccountType.providerManager)
-                }
-            }
-            Section {
-                LegalToggle(title: "social.terms", isOn: $acceptedTerms, document: versions?.terms)
-                LegalToggle(title: "social.privacy", isOn: $acceptedPrivacy, document: versions?.privacy)
-            }
-            if let error { Text(authErrorText(error)).foregroundStyle(KursbulColor.error) }
-            Button {
-                Task { await submit() }
-            } label: {
-                if isWorking { ProgressView() } else { Text("register.submit") }
-            }
-            .disabled(!canSubmit)
-        }
+
+            TextField("social.firstName", text: $firstName, prompt: fieldPrompt("social.firstName"))
+                .textContentType(.givenName)
+                .focused($focus, equals: .firstName).submitLabel(.next).onSubmit { focus = .lastName }
+                .authField()
+            problem(FormValidation.checkName(firstName))
+
+            TextField("social.lastName", text: $lastName, prompt: fieldPrompt("social.lastName"))
+                .textContentType(.familyName)
+                .focused($focus, equals: .lastName).submitLabel(.done)
+                .authField()
+            problem(FormValidation.checkName(lastName))
+
+            BirthDateAndTypeFields(birthDate: $birthDate, accountType: $accountType)
+            problem(FormValidation.checkBirthDate(LocalDate(birthDate, in: .current), today: .today))
+
+            LegalToggle(title: "social.terms", isOn: $acceptedTerms, document: versions?.terms)
+            LegalToggle(title: "social.privacy", isOn: $acceptedPrivacy, document: versions?.privacy)
+            if showsProblems, !acceptedTerms || !acceptedPrivacy { FieldProblem(text: "social.error.consents") }
+
+            FieldProblem(text: error.map(authErrorText))
+            AuthSubmitButton("register.submit", isWorking: isWorking) { await submit() }
+        } footer: {}
         .navigationTitle("register.title")
-        .toolbar { CloseToolbarItem() }
         .task { versions = try? await appModel.api.send(LegalAPI.versions()) }
     }
 
-    private var canSubmit: Bool {
-        !isWorking && email.contains("@") && password.count >= 8 && !firstName.isEmpty && !lastName.isEmpty
-            && acceptedTerms && acceptedPrivacy && versions != nil
+    /// Problems show after the first press on the button, then follow the typing.
+    @ViewBuilder
+    private func problem(_ issue: ValidationIssue?) -> some View {
+        if showsProblems { FieldProblem(text: issue?.message) }
+    }
+
+    private var isValid: Bool {
+        FormValidation.checkEmail(email) == nil && FormValidation.checkNewPassword(password) == nil
+            && FormValidation.checkName(firstName) == nil && FormValidation.checkName(lastName) == nil
+            && FormValidation.checkBirthDate(LocalDate(birthDate, in: .current), today: .today) == nil
+            && acceptedTerms && acceptedPrivacy
     }
 
     private func submit() async {
-        guard let versions else { return }
+        showsProblems = true
+        guard !isWorking, isValid else { return }
         isWorking = true
         defer { isWorking = false }
         error = nil
         do {
+            // The texts may not have loaded yet (no connection when the page opened).
+            let versions = if let loaded = self.versions { loaded } else { try await appModel.api.send(LegalAPI.versions()) }
+            self.versions = versions
             let trimmed = email.trimmingCharacters(in: .whitespaces)
             _ = try await appModel.api.send(AuthAPI.register(RegisterRequest(
                 email: trimmed, password: password,
@@ -86,13 +112,34 @@ struct RegisterView: View {
             // 202 for new and existing emails alike: sign in right away (doc 13); a wrong password for an
             // existing email shows the normal sign-in error.
             let account = try await appModel.api.signIn(email: trimmed, password: password)
-            dismiss()
             await appModel.didSignIn(account)
         } catch let apiError as APIError {
             error = apiError
         } catch {
             self.error = .invalidResponse
         }
+    }
+}
+
+/// Birth date and account type, the native pickers in the same boxes as the fields.
+struct BirthDateAndTypeFields: View {
+    @Binding var birthDate: Date
+    @Binding var accountType: SignUpAccountType
+
+    var body: some View {
+        DatePicker("social.birthDate", selection: $birthDate, in: ...Date(), displayedComponents: .date)
+            .authField()
+        HStack {
+            Text("social.accountType").accessibilityHidden(true)
+            Spacer(minLength: 0)
+            Picker("social.accountType", selection: $accountType) {
+                Text("social.accountType.user").tag(SignUpAccountType.user)
+                Text("social.accountType.provider").tag(SignUpAccountType.providerManager)
+            }
+            .labelsHidden()
+            .fixedSize()
+        }
+        .authField()
     }
 }
 
@@ -104,9 +151,9 @@ struct LegalToggle: View {
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading) {
-                Text(title)
+                Text(title).font(KursbulFont.small)
                 if let document, let url = safeURL(Locale.current.language.languageCode?.identifier == "tr" ? document.urlTr : document.urlEn) {
-                    Link("legal.read", destination: url).font(.caption)
+                    Link("legal.read", destination: url).font(KursbulFont.small)
                 }
             }
         }
@@ -120,39 +167,59 @@ struct ForgotPasswordView: View {
     @State private var code = ""
     @State private var newPassword = ""
     @State private var codeSent = false
+    @State private var showsProblems = false
     @State private var done = false
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
-            Section {
-                TextField("signIn.email", text: $email)
-                    .textContentType(.username).keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                AsyncButton(codeSent ? "forgot.resend" : "forgot.sendCode", runner: runner) {
-                    _ = try await appModel.api.send(AuthAPI.requestPasswordReset(PasswordResetRequest(email: email)))
-                    codeSent = true
-                }
-                .disabled(!email.contains("@"))
-            }
+        AuthPage(lead: codeSent ? "forgot.codeSent" : "forgot.lead") {
+            TextField("signIn.email", text: $email, prompt: fieldPrompt("signIn.email"))
+                .textContentType(.username).keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .authField()
+            if showsProblems { FieldProblem(text: FormValidation.checkEmail(email)?.message) }
+
             if codeSent {
-                Section {
-                    Text("forgot.codeSent").foregroundStyle(.secondary)
-                    TextField("forgot.code", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode)
-                    SecureField("forgot.newPassword", text: $newPassword).textContentType(.newPassword)
-                    AsyncButton("forgot.confirm", runner: runner) {
-                        _ = try await appModel.api.send(AuthAPI.confirmPasswordReset(
-                            PasswordResetConfirmRequest(email: email, code: code, newPassword: newPassword)))
-                        done = true
-                    }
-                    .disabled(code.count < 6 || newPassword.count < 8)
-                }
+                TextField("forgot.code", text: $code, prompt: fieldPrompt("forgot.code"))
+                    .keyboardType(.numberPad).textContentType(.oneTimeCode)
+                    .authField()
+                SecureField("forgot.newPassword", text: $newPassword, prompt: fieldPrompt("forgot.newPassword"))
+                    .textContentType(.newPassword)
+                    .authField()
+                Text("register.passwordHint").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                    .padding(.horizontal, KursbulSpacing.s4)
+                AuthSubmitButton("forgot.confirm", isWorking: runner.isBusy) { await confirm() }
+                    .disabled(code.count < 6 || FormValidation.checkNewPassword(newPassword) != nil)
+                Button("forgot.resend") { Task { await sendCode() } }
+                    .font(KursbulFont.button)
+                    .frame(maxWidth: .infinity, minHeight: KursbulSpacing.tapTarget)
+                    .disabled(runner.isBusy)
+            } else {
+                AuthSubmitButton("forgot.sendCode", isWorking: runner.isBusy) { await sendCode() }
             }
-        }
+        } footer: {}
         .navigationTitle("forgot.title")
-        .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
         .alert("forgot.done", isPresented: $done) { Button("action.ok") { dismiss() } }
+    }
+
+    private var trimmedEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func sendCode() async {
+        showsProblems = true
+        guard FormValidation.checkEmail(email) == nil else { return }
+        await runner.run {
+            _ = try await appModel.api.send(AuthAPI.requestPasswordReset(PasswordResetRequest(email: trimmedEmail)))
+            codeSent = true
+        }
+    }
+
+    private func confirm() async {
+        await runner.run {
+            _ = try await appModel.api.send(AuthAPI.confirmPasswordReset(
+                PasswordResetConfirmRequest(email: trimmedEmail, code: code, newPassword: newPassword)))
+            done = true
+        }
     }
 }
 
@@ -165,23 +232,25 @@ struct VerifyEmailView: View {
     @State private var resent = false
 
     var body: some View {
-        Form {
-            Section {
-                Text("verify.message \(account.email)")
-                TextField("forgot.code", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode)
-                AsyncButton("verify.confirm", runner: runner) {
+        AuthPage(lead: "verify.message \(account.email)") {
+            TextField("forgot.code", text: $code, prompt: fieldPrompt("forgot.code"))
+                .keyboardType(.numberPad).textContentType(.oneTimeCode)
+                .authField()
+            AuthSubmitButton("verify.confirm", isWorking: runner.isBusy) {
+                await runner.run {
                     _ = try await appModel.api.send(AccountAPI.confirmEmail(account.id, code: code))
                     await appModel.continueAfterGate()
                 }
-                .disabled(code.count < 6)
             }
-            Section {
-                AsyncButton("verify.resend", runner: runner) {
-                    _ = try await appModel.api.send(AccountAPI.resendEmailVerification(account.id))
-                    resent = true
-                }
-                Button("profile.signOut") { Task { await appModel.signOut() } }
+            .disabled(code.count < 6)
+            AsyncButton("verify.resend", runner: runner) {
+                _ = try await appModel.api.send(AccountAPI.resendEmailVerification(account.id))
+                resent = true
             }
+            .font(KursbulFont.button)
+            .frame(maxWidth: .infinity)
+        } footer: {
+            signOutButton(appModel)
         }
         .navigationTitle("verify.title")
         .actionAlert(runner)
@@ -199,25 +268,31 @@ struct LegalUpdateView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
-            Section {
-                Text("legalUpdate.message")
-                LegalToggle(title: "social.terms", isOn: $terms, document: versions?.terms)
-                LegalToggle(title: "social.privacy", isOn: $privacy, document: versions?.privacy)
-            }
-            Section {
-                AsyncButton("legalUpdate.accept", runner: runner) {
-                    guard let versions else { return }
+        AuthPage(lead: "legalUpdate.message") {
+            LegalToggle(title: "social.terms", isOn: $terms, document: versions?.terms)
+            LegalToggle(title: "social.privacy", isOn: $privacy, document: versions?.privacy)
+            AuthSubmitButton("legalUpdate.accept", isWorking: runner.isBusy) {
+                guard let versions else { return }
+                await runner.run {
                     _ = try await appModel.api.send(AccountAPI.acceptLegal(account.id, AcceptLegalRequest(
                         termsVersion: versions.terms.version, privacyVersion: versions.privacy.version)))
                     await appModel.continueAfterGate()
                 }
-                .disabled(!terms || !privacy || versions == nil)
-                Button("profile.signOut") { Task { await appModel.signOut() } }
             }
+            .disabled(!terms || !privacy || versions == nil)
+        } footer: {
+            signOutButton(appModel)
         }
         .navigationTitle("legalUpdate.title")
         .actionAlert(runner)
         .task { versions = try? await appModel.api.send(LegalAPI.versions()) }
     }
+}
+
+@MainActor
+private func signOutButton(_ appModel: AppModel) -> some View {
+    Button("profile.signOut") { Task { await appModel.signOut() } }
+        .font(KursbulFont.button)
+        .frame(minHeight: KursbulSpacing.tapTarget)
+        .padding(.top, KursbulSpacing.s4)
 }

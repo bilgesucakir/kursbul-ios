@@ -35,9 +35,7 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>AlegreyaSans-Regular.ttf</string>
-		<string>AlegreyaSans-Medium.ttf</string>
-		<string>AlegreyaSans-Bold.ttf</string>
+		<string>Figtree.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

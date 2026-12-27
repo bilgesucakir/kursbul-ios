@@ -5,6 +5,7 @@ The screens and words come from the web spec (`kursbul-vue-ui/docs/sides/` and `
 | Area | Web | iOS | Why |
 |---|---|---|---|
 | Navigation | header + left panel menu | tab bar per side, `NavigationStack` per tab | HIG |
+| Look | Design 3.0 | **hybrid**: Design 3.0 colours, type and content layout; native iOS controls (tab bar, navigation bar, buttons, sheets, dialogs, pickers) tinted with our colours ([roadmap.md](roadmap.md) section 1) | owner 2026-12-27 |
 | Map | MapLibre with our OSM basemap on R2 | MapKit | decided 2026-12-06 (API doc 08) |
 | Sign in with Apple | JS flow | AuthenticationServices button on the sign-in screen | required by App Review when Google is offered |
 | Sign in with Google | Google Identity Services | native button on the same sign-in screen; token method open (package or `ASWebAuthenticationSession`) | owner decision 2026-12-07, see STATUS |

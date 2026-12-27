@@ -16,17 +16,17 @@ struct PanelTabView: View {
     var body: some View {
         TabView(selection: $selection) {
             NavigationStack { SearchView() }
-                .tabItem { Label("tab.kursAra", systemImage: "magnifyingglass") }
+                .tabItem { TabLabel("tab.kursAra", symbol: "magnifyingglass", selected: selection == .search) }
                 .tag(Tab.search)
             NavigationStack { PanelOverviewView(account: account) }
-                .tabItem { Label("tab.panel", systemImage: "building.2") }
+                .tabItem { TabLabel("tab.panel", symbol: "building.2", selected: selection == .panel) }
                 .tag(Tab.panel)
             NavigationStack { KurumNotificationsView(account: account) }
-                .tabItem { Label("tab.notifications", systemImage: "bell") }
+                .tabItem { TabLabel("tab.notifications", symbol: "bell", selected: selection == .notifications) }
                 .badge(badge.count)
                 .tag(Tab.notifications)
             NavigationStack { ProfileView(showsUserPages: false) }
-                .tabItem { Label("tab.profile", systemImage: "person.crop.circle") }
+                .tabItem { TabLabel("tab.profile", symbol: "person", selected: selection == .profile) }
                 .tag(Tab.profile)
         }
         .environment(saved)
@@ -65,22 +65,15 @@ struct PanelOverviewView: View {
     @State private var model: PanelOverviewModel?
 
     var body: some View {
-        List {
+        KursbulList {
             if let model {
                 content(model)
             } else {
                 ProgressView().frame(maxWidth: .infinity)
             }
             if readyProvider != nil {
-                Section("panel.pages") {
-                    ForEach(PanelPageID.allCases) { page in
-                        NavigationLink(value: PanelRoute.page(page)) {
-                            Label(page.title, systemImage: page.systemImage)
-                                .font(KursbulFont.body)
-                                .frame(minHeight: KursbulSpacing.tapTarget)
-                        }
-                    }
-                }
+                pages("panel.pages.manage", PanelPageID.manage)
+                pages("panel.pages.kurum", PanelPageID.kurum)
             }
         }
         .navigationDestination(for: PanelRoute.self) { route in
@@ -93,6 +86,20 @@ struct PanelOverviewView: View {
             await created.load()
         }
         .refreshable { await model?.load() }
+    }
+
+    private func pages(_ title: LocalizedStringKey, _ list: [PanelPageID]) -> some View {
+        Section {
+            ForEach(list) { page in
+                NavigationLink(value: PanelRoute.page(page)) {
+                    Label { Text(page.title).foregroundStyle(KursbulColor.ink) } icon: {
+                        Image(systemName: page.systemImage).foregroundStyle(KursbulColor.primary)
+                    }
+                    .font(KursbulFont.body)
+                }
+                .compactRow()
+            }
+        } header: { SectionHeading(title) }
     }
 
     private var readyProvider: ProviderSummary? {
@@ -117,15 +124,24 @@ struct PanelOverviewView: View {
             }
             NoProviderActions { await model.load() }
         case .ready(let provider):
-            Section { Text(provider.name).font(KursbulFont.body.bold()) }
+            Section {
+                HStack(spacing: KursbulSpacing.s3) {
+                    LogoSquare(name: provider.name)
+                    VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+                        Text(provider.name).font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
+                        if let role = provider.myRole { Text(role.title).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
             ForEach(PanelGroup.allCases, id: \.self) { group in
                 groupSection(group, model)
             }
             if model.isEmpty {
                 Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("panel.empty.title").font(KursbulFont.body.bold())
-                        Text("panel.empty.hint").font(KursbulFont.body).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+                        Text("panel.empty.title").font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
+                        Text("panel.empty.hint").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
                     }
                 }
             }
@@ -136,21 +152,21 @@ struct PanelOverviewView: View {
     private func groupSection(_ group: PanelGroup, _ model: PanelOverviewModel) -> some View {
         let lines = model.lines(in: group)
         if !lines.isEmpty || model.hasFailed(group) || model.isLoading(group) {
-            Section(group.title) {
+            Section {
                 ForEach(lines) { line in
                     NavigationLink(value: line.destination.route) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            line.fact.text.font(KursbulFont.body)
-                            Text(line.action.title).font(KursbulFont.body).foregroundStyle(.tint)
-                        }
-                        .frame(minHeight: KursbulSpacing.tapTarget, alignment: .leading)
+                        line.fact.text
+                            .font(KursbulFont.body)
+                            .foregroundStyle(KursbulColor.ink)
                     }
+                    .compactRow()
+                    .accessibilityHint(Text(line.action.title))
                 }
                 if model.isLoading(group) { ProgressView().frame(maxWidth: .infinity) }
                 if model.hasFailed(group) {
-                    Text("panel.sectionFailed").font(KursbulFont.body).foregroundStyle(.secondary)
+                    Text("panel.sectionFailed").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
                 }
-            }
+            } header: { SectionHeading(group.title) }
         }
     }
 }

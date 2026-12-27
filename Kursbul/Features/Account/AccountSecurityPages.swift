@@ -22,7 +22,7 @@ struct SecurityPage: View {
     }
 
     var body: some View {
-        List {
+        KursbulList {
             passwordSection
             emailSection
             ManagedListSection(title: "acct.sessions", empty: "acct.sessions.empty", model: sessions) { row in
@@ -38,7 +38,7 @@ struct SecurityPage: View {
                         }
                     }
                 }
-                .frame(minHeight: KursbulSpacing.tapTarget)
+                .compactRow()
                 .disabled(sessions.isBusy)
             } footer: {
                 Text("acct.sessions.endAllHint")
@@ -46,7 +46,6 @@ struct SecurityPage: View {
         }
         .font(KursbulFont.body)
         .navigationTitle("acct.security")
-        .navigationBarTitleDisplayMode(.inline)
         .onChange(of: password.done) { _, done in
             // The API ended every session, this one too.
             if done { Task { await appModel.signOut() } }
@@ -55,24 +54,21 @@ struct SecurityPage: View {
 
     @ViewBuilder private var passwordSection: some View {
         @Bindable var password = password
-        Section("acct.password") {
+        Section {
             if account.hasPassword {
                 SecureField("acct.password.current", text: $password.current).textContentType(.password)
-                if password.currentMissing { Text("acct.password.currentRequired").foregroundStyle(.red) }
+                if password.currentMissing { Text("acct.password.currentRequired").foregroundStyle(KursbulColor.error) }
                 SecureField("acct.password.new", text: $password.new).textContentType(.newPassword)
-                if let issue = password.newIssue { Text(issue.message).foregroundStyle(.red) }
+                if let issue = password.newIssue { Text(issue.message).foregroundStyle(KursbulColor.error) }
                 AccountErrorText(error: password.error)
-                Button {
-                    Task { await password.submit() }
-                } label: {
-                    if password.isSaving { ProgressView() } else { Text("acct.password.change") }
-                }
-                .frame(minHeight: KursbulSpacing.tapTarget)
-                .disabled(password.isSaving)
-                Text("acct.password.endsSessions").font(.caption).foregroundStyle(.secondary)
+                FilledButton("acct.password.change", isBusy: password.isSaving) { Task { await password.submit() } }
             } else {
-                Text("acct.password.none").foregroundStyle(.secondary)
+                Text("acct.password.none").foregroundStyle(KursbulColor.muted)
             }
+        } header: {
+            SectionHeading("acct.password")
+        } footer: {
+            if account.hasPassword { Text("acct.password.endsSessions") }
         }
     }
 
@@ -80,7 +76,7 @@ struct SecurityPage: View {
         @Bindable var email = email
         Section {
             Text(account.email)
-            if email.changed { Text("acct.email.done").foregroundStyle(.green) }
+            if email.changed { Text("acct.email.done").foregroundStyle(KursbulColor.success) }
             switch email.stage {
             case .request:
                 TextField("acct.email.new", text: $email.newEmail)
@@ -88,33 +84,31 @@ struct SecurityPage: View {
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                if let issue = email.emailIssue { Text(issue.message).foregroundStyle(.red) }
+                if let issue = email.emailIssue { Text(issue.message).foregroundStyle(KursbulColor.error) }
                 if email.hasPassword {
                     SecureField("acct.password.current", text: $email.secret).textContentType(.password)
                 } else {
                     Button("acct.email.sendOldCode") { Task { await email.sendOldCode() } }
-                        .frame(minHeight: KursbulSpacing.tapTarget)
+                        .compactRow()
                         .disabled(email.isBusy)
                     if email.oldCodeSent {
-                        Text("acct.email.oldCodeSent").font(.caption).foregroundStyle(.secondary)
+                        Text("acct.email.oldCodeSent").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                         TextField("acct.code", text: $email.secret).keyboardType(.numberPad).textContentType(.oneTimeCode)
                     }
                 }
                 AccountErrorText(error: email.error)
-                Button("acct.email.sendCode") { Task { await email.request() } }
-                    .frame(minHeight: KursbulSpacing.tapTarget)
+                FilledButton("acct.email.sendCode") { Task { await email.request() } }
                     .disabled(email.isBusy || email.secret.isEmpty || email.newEmail.isEmpty)
             case .confirm:
-                Text("acct.email.newCodeSent").font(.caption).foregroundStyle(.secondary)
+                Text("acct.email.newCodeSent").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 TextField("acct.code", text: $email.newCode).keyboardType(.numberPad).textContentType(.oneTimeCode)
                 AccountErrorText(error: email.error)
-                Button("acct.email.confirm") { Task { await email.confirm() } }
-                    .frame(minHeight: KursbulSpacing.tapTarget)
+                FilledButton("acct.email.confirm") { Task { await email.confirm() } }
                     .disabled(email.isBusy || !EmailChangeModel.isCode(email.newCode))
                 Button("action.cancel", role: .cancel) { email.restart() }
             }
         } header: {
-            Text("acct.email.change")
+            SectionHeading("acct.email.change")
         }
     }
 
@@ -122,11 +116,11 @@ struct SecurityPage: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text(row.deviceLabel ?? String(localized: "acct.sessions.unknownDevice"))
-                    if row.current { Text("acct.sessions.current").font(.caption).foregroundStyle(.green) }
+                    Text(row.deviceLabel ?? String(localized: "acct.sessions.unknownDevice")).font(KursbulFont.item)
+                    if row.current { Text("acct.sessions.current").font(KursbulFont.small).foregroundStyle(KursbulColor.success) }
                 }
                 if let last = dateTimeText(row.lastUsedAt) {
-                    Text("acct.sessions.lastUsed \(last)").font(.caption).foregroundStyle(.secondary)
+                    Text("acct.sessions.lastUsed \(last)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 }
             }
             Spacer()
@@ -176,14 +170,14 @@ struct SignInMethodsPage: View {
     }
 
     var body: some View {
-        List {
-            ManagedListSection(title: "acct.methods", empty: "acct.methods.empty", model: model) { row in
+        KursbulList {
+            ManagedListSection(empty: "acct.methods.empty", model: model) { row in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(name(row.method))
-                        if let mail = row.providerEmail { Text(mail).font(.caption).foregroundStyle(.secondary) }
+                        Text(name(row.method)).font(KursbulFont.item)
+                        if let mail = row.providerEmail { Text(mail).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
                         if let used = dateTimeText(row.lastUsedAt) {
-                            Text("acct.methods.lastUsed \(used)").font(.caption).foregroundStyle(.secondary)
+                            Text("acct.methods.lastUsed \(used)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                         }
                     }
                     Spacer()
@@ -195,16 +189,16 @@ struct SignInMethodsPage: View {
                 }
                 .frame(minHeight: KursbulSpacing.tapTarget)
             }
-            if linked { Section { Text("acct.methods.linked").foregroundStyle(.green) } }
+            if linked { Section { Text("acct.methods.linked").foregroundStyle(KursbulColor.success) } }
             if !has(.google) || !has(.apple) {
-                Section("acct.methods.add") {
+                KursbulSection("acct.methods.add") {
                     if !has(.google), let flow = appModel.googleFlow {
                         Button {
                             link { id, api in _ = try await api.send(AccountSettingsAPI.linkGoogle(id, idToken: try await flow.idToken())) }
                         } label: {
-                            Label("acct.methods.linkGoogle", systemImage: "g.circle")
+                            Label { Text("acct.methods.linkGoogle") } icon: { GoogleLogo().frame(width: 20, height: 20) }
                         }
-                        .frame(minHeight: KursbulSpacing.tapTarget)
+                        .compactRow()
                         .disabled(model.isBusy)
                     }
                     if !has(.apple) {
@@ -220,6 +214,7 @@ struct SignInMethodsPage: View {
                         }
                         .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
                         .frame(height: KursbulSpacing.tapTarget)
+                        .clipShape(Capsule())
                         .disabled(model.isBusy)
                     }
                 }
@@ -227,7 +222,6 @@ struct SignInMethodsPage: View {
         }
         .font(KursbulFont.body)
         .navigationTitle("acct.methods")
-        .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("acct.methods.unlink.title", isPresented: Binding(get: { toUnlink != nil }, set: { if !$0 { toUnlink = nil } }),
                             titleVisibility: .visible, presenting: toUnlink) { row in
             Button("acct.methods.unlink", role: .destructive) {
@@ -268,13 +262,13 @@ struct DataPage: View {
     }
 
     var body: some View {
-        List {
+        KursbulList {
             Section {
                 Text("acct.data.text")
                 if let exportURL {
                     ShareLink(item: exportURL) { Label("acct.data.share", systemImage: "square.and.arrow.up") }
-                        .frame(minHeight: KursbulSpacing.tapTarget)
-                    Text("acct.data.downloaded").font(.caption).foregroundStyle(.green)
+                        .compactRow()
+                    Text("acct.data.downloaded").font(KursbulFont.small).foregroundStyle(KursbulColor.success)
                 }
                 AccountErrorText(error: exportError)
                 Button {
@@ -282,23 +276,22 @@ struct DataPage: View {
                 } label: {
                     if exporting { ProgressView() } else { Text("acct.data.download") }
                 }
-                .frame(minHeight: KursbulSpacing.tapTarget)
+                .compactRow()
                 .disabled(exporting)
             } header: {
-                Text("acct.data.downloadTitle")
+                SectionHeading("acct.data.downloadTitle")
             }
             Section {
                 Text("acct.delete.text")
-                if account.accountType == .providerManager { Text("acct.delete.soleOwner").font(.caption).foregroundStyle(.secondary) }
+                if account.accountType == .providerManager { Text("acct.delete.soleOwner").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
                 Button("acct.delete.button", role: .destructive) { showDelete = true }
-                    .frame(minHeight: KursbulSpacing.tapTarget)
+                    .compactRow()
             } header: {
-                Text("acct.delete.title")
+                SectionHeading("acct.delete.title")
             }
         }
         .font(KursbulFont.body)
         .navigationTitle("acct.data")
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showDelete) { DeleteAccountSheet(model: delete) }
         .onChange(of: delete.deleted) { _, deleted in
             if deleted { Task { await appModel.signOut() } }
@@ -336,7 +329,7 @@ private struct DeleteAccountSheet: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack {
-            Form {
+            KursbulForm {
                 Section {
                     Text("acct.delete.warning")
                     if model.hasPassword {
@@ -345,7 +338,7 @@ private struct DeleteAccountSheet: View {
                         Button("acct.delete.sendCode") { Task { await model.sendCode() } }
                             .disabled(model.isBusy)
                         if model.codeSent {
-                            Text("acct.delete.codeSent").font(.caption).foregroundStyle(.secondary)
+                            Text("acct.delete.codeSent").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                             TextField("acct.code", text: $model.secret).keyboardType(.numberPad).textContentType(.oneTimeCode)
                         }
                     }
@@ -353,13 +346,12 @@ private struct DeleteAccountSheet: View {
                 }
                 Section {
                     Button("acct.delete.confirm", role: .destructive) { Task { await model.confirm() } }
-                        .frame(minHeight: KursbulSpacing.tapTarget)
+                        .compactRow()
                         .disabled(model.isBusy || model.secret.isEmpty)
                 }
             }
             .font(KursbulFont.body)
             .navigationTitle("acct.delete.title")
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("action.cancel") { dismiss() } }
             }

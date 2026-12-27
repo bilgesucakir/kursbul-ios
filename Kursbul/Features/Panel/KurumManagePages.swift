@@ -3,7 +3,7 @@ import SwiftUI
 
 // Kurum paneli: Öğrenciler (doc 30), Malzeme (doc 34), kurum info edit and logo (docs 15, 25; no cover photo,
 // owner decision 2026-12-13), Lokasyonlar edit with stops and photos (doc 15), Ekip (doc 15), deleting the kurum
-// (doc 15 "Deleting a provider"), creating a kurum and accepting an invitation (doc 15). Plain styling for now.
+// (doc 15 "Deleting a provider"), creating a kurum and accepting an invitation (doc 15).
 
 /// The kurum's courses for pickers (id and name).
 @MainActor
@@ -27,14 +27,9 @@ struct StudentsPage: View {
         let p = provider.id
         let q = submitted
         let s = status
-        List {
-            ResourceSection(fetch: { try await api.send(StudentEndpoints.counts(providerId: p, q: q)) }) { counts in
-                LabeledContent("students.total", value: "\(counts.total)")
-            }
-            .id("c\(q ?? "")\(token)")
+        KursbulList {
             Section {
                 OptionalEnumPicker(title: "students.status", selection: $status)
-                NavigationLink { KurumDuesPage(provider: provider) } label: { Label("kurum.dues", systemImage: "turkishlirasign.circle") }
                 NavigationLink { KurumJoinRequestsPage(provider: provider) } label: { Label("join.requests", systemImage: "person.badge.clock") }
             }
             Section {
@@ -42,20 +37,15 @@ struct StudentsPage: View {
                     try await api.send(StudentEndpoints.list(providerId: p, status: s, q: q, page: page, size: 30))
                 }) { student in
                     NavigationLink { StudentPage(provider: provider, studentId: student.id) } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(fullName(student.firstName, student.lastName)).bold()
-                            Text("apps.age \(student.age)").foregroundStyle(.secondary)
-                            let courses = (student.openCourses ?? []).compactMap(\.name).joined(separator: ", ")
-                            if !courses.isEmpty { Text(courses).font(.subheadline) }
-                            if student.linkedToAccount { Text("students.linked").font(.caption).foregroundStyle(.secondary) }
-                        }
+                        TitledRow(nameWithAge(fullName(student.firstName, student.lastName), student.age),
+                                  (student.openCourses ?? []).compactMap(\.name).joined(separator: ", "))
                     }
                 }
                 .id("\(q ?? "")-\(s?.rawValue ?? "all")-\(token)")
             }
         }
         .navigationTitle("kurum.students")
-        .searchable(text: $query)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
         .onSubmit(of: .search) { submitted = query.isEmpty ? nil : query }
         .toolbar {
             ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("students.new", systemImage: "plus") } }
@@ -114,26 +104,26 @@ struct StudentFormView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
-            Section("join.student") {
+        KursbulForm {
+            KursbulSection("join.student") {
                 TextField("social.firstName", text: $fields.firstName)
                 TextField("social.lastName", text: $fields.lastName)
                 DatePicker("social.birthDate", selection: $fields.birthDate.asDate, in: ...Date(), displayedComponents: .date)
                 OptionalEnumPicker(title: "filter.gender", selection: $fields.gender)
-                TextField("filter.grade", text: $fields.schoolGrade.asText).keyboardType(.numberPad)
+                LabeledField("filter.grade") { TextField("", text: $fields.schoolGrade.asText).keyboardType(.numberPad) }
                 TextField("apply.phone", text: $fields.studentPhone.orEmpty).keyboardType(.phonePad)
                 TextField("signIn.email", text: $fields.studentEmail.orEmpty).keyboardType(.emailAddress).textInputAutocapitalization(.never)
             }
-            Section("apply.guardian") {
+            KursbulSection("apply.guardian") {
                 TextField("social.firstName", text: $fields.guardianFirstName.orEmpty)
                 TextField("social.lastName", text: $fields.guardianLastName.orEmpty)
                 TextField("apply.phone", text: $fields.guardianPhone.orEmpty).keyboardType(.phonePad)
                 TextField("signIn.email", text: $fields.guardianEmail.orEmpty).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 OptionalEnumPicker(title: "apply.guardianRelationship", selection: $fields.guardianRelationship)
             }
-            Section("dues.note") { TextField("dues.note", text: $fields.note.orEmpty, axis: .vertical) }
+            KursbulSection("dues.note") { TextField("dues.note", text: $fields.note.orEmpty, axis: .vertical) }
             if student == nil {
-                Section("students.courses") {
+                KursbulSection("students.courses") {
                     ForEach(courses) { course in
                         Toggle(course.name ?? "", isOn: Binding(get: { courseIds.contains(course.id) },
                                                                 set: { if $0 { courseIds.insert(course.id) } else { courseIds.remove(course.id) } }))
@@ -189,29 +179,33 @@ struct StudentPage: View {
         let p = provider.id
         let id = studentId
         LoadingView(fetch: { try await api.send(StudentEndpoints.get(providerId: p, studentId: id)) }) { student, reload in
-            List {
+            KursbulList {
                 Section {
-                    Text(fullName(student.firstName, student.lastName)).font(.title3.bold())
+                    VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
+                        Text(fullName(student.firstName, student.lastName)).font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
+                        if let status = student.status { StatusLabel(text: enumText(status), tone: status == .active ? .good : .neutral) }
+                    }
                     InfoRow(label: "social.birthDate", value: dayText(student.birthDate))
                     InfoRow(label: "filter.gender", value: enumText(student.gender))
                     InfoRow(label: "filter.grade", value: student.schoolGrade.map(String.init))
                     InfoRow(label: "students.source", value: enumText(student.source))
-                    InfoRow(label: "students.status", value: enumText(student.status))
-                    if student.linkedToAccount { Text("students.linked").foregroundStyle(.secondary) }
+                    if student.linkedToAccount { Text("students.linked").foregroundStyle(KursbulColor.muted) }
                 }
-                Section("apply.guardian") {
-                    InfoRow(label: "social.firstName", value: fullName(student.guardianFirstName, student.guardianLastName))
-                    InfoRow(label: "apply.phone", value: student.guardianPhone)
-                    InfoRow(label: "signIn.email", value: student.guardianEmail)
+                if [student.guardianFirstName, student.guardianLastName, student.guardianPhone, student.guardianEmail].contains(where: { $0?.isEmpty == false }) {
+                    KursbulSection("apply.guardian") {
+                        InfoRow(label: "social.firstName", value: fullName(student.guardianFirstName, student.guardianLastName))
+                        InfoRow(label: "apply.phone", value: student.guardianPhone)
+                        InfoRow(label: "signIn.email", value: student.guardianEmail)
+                    }
                 }
-                if let note = student.note { Section("dues.note") { Text(note) } }
-                Section("students.enrolments") {
+                if let note = student.note { KursbulSection("dues.note") { Text(note) } }
+                KursbulSection("students.enrolments") {
                     ForEach(student.enrolments ?? []) { enrolment in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(enrolment.courseName ?? "").bold()
+                            Text(enrolment.courseName ?? "").font(KursbulFont.item)
                             Text("\(dayText(enrolment.startDate)) – \(enrolment.open ? String(localized: "students.open") : dayText(enrolment.endDate))")
-                                .font(.subheadline)
-                            if let amount = enrolment.personalAmount { Text("students.personalAmount \(moneyText(amount))").font(.caption) }
+                                .font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                            if let amount = enrolment.personalAmount { Text("students.personalAmount \(moneyText(amount))").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
                             if enrolment.open {
                                 AsyncButton("students.endEnrolment", role: .destructive, confirm: "students.endEnrolment.confirm", runner: runner) {
                                     _ = try await api.send(StudentEndpoints.endEnrolment(providerId: p, studentId: id, enrolmentId: enrolment.id, EndEnrolmentRequest()))
@@ -227,7 +221,6 @@ struct StudentPage: View {
                     NavigationLink { StudentHistoryView(provider: provider, studentId: id) } label: { Label("students.history", systemImage: "clock") }
                 }
                 Section {
-                    Button("students.edit") { editing = student }
                     AsyncButton(student.status == .active ? "students.makePassive" : "students.makeActive", runner: runner) {
                         _ = try await api.send(StudentEndpoints.changeStatus(providerId: p, studentId: id,
                             StudentStatusRequest(status: student.status == .active ? .passive : .active)))
@@ -241,6 +234,9 @@ struct StudentPage: View {
                     }
                 }
             }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) { Button("action.edit") { editing = student } }
+            }
             .sheet(item: $editing, onDismiss: { Task { await reload() } }) { student in
                 NavigationStack { StudentFormView(provider: provider, student: student) }
             }
@@ -249,7 +245,6 @@ struct StudentPage: View {
             }
         }
         .navigationTitle("kurum.student")
-        .navigationBarTitleDisplayMode(.inline)
         .actionAlert(runner)
     }
 }
@@ -266,14 +261,14 @@ private struct EnrolView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             Picker("students.course", selection: $courseId) {
                 Text("form.choose").tag(UUID?.none)
                 ForEach(courses) { Text($0.name ?? "").tag(UUID?.some($0.id)) }
             }
             DatePicker("course.start", selection: $startDate.asDate, displayedComponents: .date)
             Toggle("students.keepDiscount", isOn: $keepDiscount)
-            AsyncButton("students.enrol", runner: runner) {
+            AsyncButton("students.enrol", prominent: true, runner: runner) {
                 guard let courseId else { return }
                 _ = try await appModel.api.send(StudentEndpoints.enrol(providerId: provider.id, studentId: studentId,
                     EnrolRequest(courseId: courseId, startDate: startDate, keepDiscountedPrice: keepDiscount ? true : nil)))
@@ -299,7 +294,7 @@ private struct StudentHistoryView: View {
         let api = appModel.api
         let p = provider.id
         let id = studentId
-        List {
+        KursbulList {
             Picker("students.history", selection: $tab) {
                 Text("course.attendance").tag(0)
                 Text("course.dues").tag(1)
@@ -311,18 +306,18 @@ private struct StudentHistoryView: View {
                 ResourceSection(fetch: { try await api.send(AttendanceStudentEndpoints.list(providerId: p, studentId: id, size: 100)) }) { page in
                     if let summary = page.summary { Text("att.counts \(summary.presentCount) \(summary.absentCount)") }
                     ForEach(Array((page.items ?? []).enumerated()), id: \.offset) { _, item in
-                        LabeledContent(item.courseName ?? "", value: "\(dayText(item.heldDate)) · \(String(localized: item.present ? "att.present" : "att.absent"))")
+                        ValueRow(verbatim: item.courseName ?? "", value: "\(dayText(item.heldDate)) · \(String(localized: item.present ? "att.present" : "att.absent"))")
                     }
                 }
             case 1:
                 PagedRows(fetch: { page in try await api.send(DuesProviderEndpoints.studentHistory(providerId: p, studentId: id, page: page, size: 30)) }) { record in
-                    LabeledContent(record.courseName ?? "", value: "\(moneyText(record.amount)) · \(dayText(record.paidOn))")
+                    ValueRow(verbatim: record.courseName ?? "", value: "\(moneyText(record.amount)) · \(dayText(record.paidOn))")
                 }
             default:
                 ResourceSection(fetch: { try await api.send(EquipmentLoanEndpoints.studentLoans(providerId: p, studentId: id)) }) { answer in
                     Text("equip.heldNow \(answer.heldNowQuantity)")
                     ForEach(answer.loans?.items ?? []) { loan in
-                        LabeledContent(loan.itemName ?? "", value: "\(loan.outstandingQuantity) / \(loan.quantity)")
+                        ValueRow(verbatim: loan.itemName ?? "", value: "\(loan.outstandingQuantity) / \(loan.quantity)")
                     }
                 }
             }
@@ -346,10 +341,10 @@ struct EquipmentPage: View {
         let api = appModel.api
         let p = provider.id
         let q = submitted
-        List {
+        KursbulList {
             Section {
                 NavigationLink { OverdueLoansView(provider: provider) } label: { Label("equip.overdue", systemImage: "exclamationmark.triangle") }
-                NavigationLink { EquipmentImportView(provider: provider) } label: { Label("equip.import", systemImage: "square.and.arrow.down.on.square") }
+                NavigationLink { EquipmentImportView(provider: provider) } label: { Label("equip.import", systemImage: "square.and.arrow.up") }
                 KvkkExportButton(title: "equip.export", runner: runner) {
                     try await api.send(EquipmentExportEndpoints.export(providerId: p, acknowledgeKvkk: true))
                 }
@@ -357,17 +352,14 @@ struct EquipmentPage: View {
             Section {
                 PagedRows(fetch: { page in try await api.send(EquipmentEndpoints.list(providerId: p, q: q, page: page, size: 30)) }) { item in
                     NavigationLink { EquipmentItemPage(provider: provider, itemId: item.id) } label: {
-                        VStack(alignment: .leading) {
-                            Text(item.name ?? "").bold()
-                            Text("equip.counts \(item.availableQuantity) \(item.outQuantity) \(item.totalQuantity)").foregroundStyle(.secondary)
-                        }
+                        TitledRow(item.name ?? "", String(localized: "equip.counts \(item.availableQuantity) \(item.outQuantity) \(item.totalQuantity)"))
                     }
                 }
                 .id("\(q ?? "")\(token)")
             }
         }
         .navigationTitle("kurum.equipment")
-        .searchable(text: $query)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
         .onSubmit(of: .search) { submitted = query.isEmpty ? nil : query }
         .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("equip.new", systemImage: "plus") } } }
         .sheet(isPresented: $adding, onDismiss: { token += 1 }) { NavigationStack { NewEquipmentView(provider: provider) } }
@@ -385,11 +377,11 @@ private struct NewEquipmentView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             TextField("equip.name", text: $request.name)
             Stepper("equip.quantity \(request.quantity)", value: $request.quantity, in: 0...1_000_000)
             TextField("dues.note", text: $request.note.orEmpty)
-            AsyncButton("action.save", runner: runner) {
+            AsyncButton("action.save", prominent: true, runner: runner) {
                 _ = try await appModel.api.send(EquipmentEndpoints.create(providerId: provider.id, request))
                 dismiss()
             }
@@ -427,46 +419,45 @@ struct EquipmentItemPage: View {
         let p = provider.id
         let id = itemId
         LoadingView(fetch: { try await api.send(EquipmentEndpoints.get(providerId: p, itemId: id)) }) { item, reload in
-            List {
+            KursbulList {
                 Section {
-                    Text(item.name ?? "").font(.title3.bold())
+                    Text(item.name ?? "").font(KursbulFont.section)
                     if let note = item.note { Text(note) }
-                    LabeledContent("equip.available", value: "\(item.availableQuantity)")
-                    LabeledContent("equip.out", value: "\(item.outQuantity)")
-                    LabeledContent("equip.total", value: "\(item.totalQuantity)")
+                    ValueRow(label: "equip.available", value: "\(item.availableQuantity)")
+                    ValueRow(label: "equip.out", value: "\(item.outQuantity)")
+                    ValueRow(label: "equip.total", value: "\(item.totalQuantity)")
                 }
                 Section {
-                    Button("equip.give") { sheet = .give }
+                    FilledButton("equip.give") { sheet = .give }
                     Button("equip.giveCourse") { sheet = .giveCourse }
                     Button("equip.increase") { sheet = .increase }
                     Button("equip.adjust") { sheet = .adjust }
-                    Button("action.edit") { sheet = .edit(item) }
                     AsyncButton("action.delete", role: .destructive, confirm: "equip.delete.confirm", runner: runner) {
                         _ = try await api.send(EquipmentEndpoints.delete(providerId: p, itemId: id))
                         dismiss()
                     }
                 }
-                Section("equip.loans") {
+                KursbulSection("equip.loans") {
                     PagedRows(fetch: { page in try await api.send(EquipmentLoanEndpoints.itemLoans(providerId: p, itemId: id, status: .open, page: page, size: 30)) }) { loan in
                         LoanRow(provider: provider, loan: loan, runner: runner) { await reload() }
                     }
                 }
-                Section("equip.history") {
+                KursbulSection("equip.history") {
                     PagedRows(fetch: { page in try await api.send(EquipmentEndpoints.history(providerId: p, itemId: id, page: page, size: 20)) }) { entry in
-                        VStack(alignment: .leading) {
-                            Text(entry.type == "LOAN" ? fullName(entry.firstName, entry.lastName) : enumText(entry.reason)).bold()
-                            Text(entry.type == "LOAN" ? "\(entry.quantity ?? 0)" : "\(entry.delta ?? 0) → \(entry.totalAfter ?? 0)")
-                            Text("\(dateTimeText(entry.at) ?? "") · \(entry.byName ?? "")").font(.caption).foregroundStyle(.secondary)
-                        }
+                        TitledRow(entry.type == "LOAN" ? fullName(entry.firstName, entry.lastName) : enumText(entry.reason),
+                                  entry.type == "LOAN" ? "\(entry.quantity ?? 0)" : "\(entry.delta ?? 0) → \(entry.totalAfter ?? 0)",
+                                  "\(dateTimeText(entry.at) ?? "") · \(entry.byName ?? "")")
                     }
                 }
+            }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) { Button("action.edit") { sheet = .edit(item) } }
             }
             .sheet(item: $sheet, onDismiss: { Task { await reload() } }) { which in
                 NavigationStack { EquipmentActionView(provider: provider, itemId: id, action: which) }
             }
         }
         .navigationTitle("kurum.equipment")
-        .navigationBarTitleDisplayMode(.inline)
         .actionAlert(runner)
     }
 }
@@ -481,9 +472,9 @@ private struct LoanRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(fullName(loan.firstName, loan.lastName)).bold()
+            Text(fullName(loan.firstName, loan.lastName)).font(KursbulFont.item)
             Text("equip.outstanding \(loan.outstandingQuantity) \(loan.quantity)")
-            if let back = loan.expectedBackOn { Text("equip.expectedBack \(dayText(back))").font(.caption).foregroundStyle(loan.overdue ? .red : .secondary) }
+            if let back = loan.expectedBackOn { Text("equip.expectedBack \(dayText(back))").font(KursbulFont.small).foregroundStyle(loan.overdue ? KursbulColor.error : KursbulColor.muted) }
             if loan.returnable && loan.outstandingQuantity > 0, let itemId = loan.itemId {
                 HStack {
                     EnumPicker(title: "equip.condition", selection: $condition)
@@ -519,12 +510,12 @@ private struct EquipmentActionView: View {
     @State private var courseId: UUID?
 
     var body: some View {
-        Form {
+        KursbulForm {
             switch action {
             case .edit(let item):
                 TextField("equip.name", text: $name)
                 TextField("dues.note", text: $note.orEmpty)
-                AsyncButton("action.save", runner: runner) {
+                AsyncButton("action.save", prominent: true, runner: runner) {
                     _ = try await api.send(EquipmentEndpoints.update(providerId: p, itemId: itemId,
                         EquipmentUpdateRequest(version: item.version ?? 0, name: name, note: note)))
                     dismiss()
@@ -533,7 +524,7 @@ private struct EquipmentActionView: View {
             case .increase:
                 Stepper("equip.quantity \(quantity)", value: $quantity, in: 1...1_000_000)
                 TextField("dues.note", text: $note.orEmpty)
-                AsyncButton("equip.increase", runner: runner) {
+                AsyncButton("equip.increase", prominent: true, runner: runner) {
                     _ = try await api.send(EquipmentEndpoints.increase(providerId: p, itemId: itemId, EquipmentIncreaseRequest(quantity: quantity, note: note)))
                     dismiss()
                 }
@@ -543,21 +534,21 @@ private struct EquipmentActionView: View {
                 }
                 Stepper("equip.delta \(delta)", value: $delta, in: -1_000_000...1_000_000)
                 TextField("dues.note", text: $note.orEmpty)
-                AsyncButton("equip.adjust", runner: runner) {
+                AsyncButton("equip.adjust", prominent: true, runner: runner) {
                     _ = try await api.send(EquipmentEndpoints.adjust(providerId: p, itemId: itemId, EquipmentAdjustRequest(delta: delta, reason: reason, note: note)))
                     dismiss()
                 }
                 .disabled(delta == 0)
             case .give:
                 giveOptions
-                Section("equip.students") {
+                KursbulSection("equip.students") {
                     ForEach(students) { student in
                         Toggle(fullName(student.firstName, student.lastName), isOn: Binding(
                             get: { chosen.contains(student.id) },
                             set: { if $0 { chosen.insert(student.id) } else { chosen.remove(student.id) } }))
                     }
                 }
-                AsyncButton("equip.give", runner: runner) {
+                AsyncButton("equip.give", prominent: true, runner: runner) {
                     _ = try await api.send(EquipmentLoanEndpoints.give(providerId: p, itemId: itemId, EquipmentGiveRequest(
                         returnable: returnable, expectedBackOn: returnable ? expectedBack : nil, note: note,
                         students: chosen.map { EquipmentLoanStudentRequest(studentId: $0, quantity: quantity) })))
@@ -570,7 +561,7 @@ private struct EquipmentActionView: View {
                     ForEach(courses) { Text($0.name ?? "").tag(UUID?.some($0.id)) }
                 }
                 giveOptions
-                AsyncButton("equip.giveCourse", runner: runner) {
+                AsyncButton("equip.giveCourse", prominent: true, runner: runner) {
                     guard let courseId else { return }
                     _ = try await api.send(EquipmentLoanEndpoints.giveToCourse(providerId: p, itemId: itemId, EquipmentGiveCourseRequest(
                         courseId: courseId, quantity: quantity, returnable: returnable,
@@ -619,10 +610,10 @@ private struct OverdueLoansView: View {
     var body: some View {
         let api = appModel.api
         let p = provider.id
-        List {
+        KursbulList {
             PagedRows(fetch: { page in try await api.send(EquipmentLoanEndpoints.overdue(providerId: p, page: page, size: 30)) }) { loan in
                 VStack(alignment: .leading) {
-                    Text(loan.itemName ?? "").font(.caption).foregroundStyle(.secondary)
+                    Text(loan.itemName ?? "").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                     LoanRow(provider: provider, loan: loan, runner: runner) { token += 1 }
                 }
             }
@@ -647,7 +638,7 @@ private struct EquipmentImportView: View {
         let api = appModel.api
         let p = provider.id
         let lang = self.lang
-        Form {
+        KursbulForm {
             Section {
                 DownloadButton(title: "equip.template", runner: runner) {
                     try await api.send(EquipmentImportTemplateEndpoint.template(providerId: p, lang: lang))
@@ -658,16 +649,16 @@ private struct EquipmentImportView: View {
                 }
             } footer: { Text("equip.import.footer") }
             if let check {
-                Section("equip.check \(check.rowCount)") {
+                KursbulSection("equip.check \(check.rowCount)") {
                     ForEach(Array((check.rows ?? []).enumerated()), id: \.offset) { _, row in
                         VStack(alignment: .leading) {
-                            Text("\(row.line). \(row.name ?? "")").bold()
+                            Text("\(row.line). \(row.name ?? "")").font(KursbulFont.item)
                             Text("\(enumText(row.status)) · \(row.quantity ?? 0)")
-                            if let message = row.message { Text(message).font(.caption).foregroundStyle(.red) }
+                            if let message = row.message { Text(message).font(KursbulFont.small).foregroundStyle(KursbulColor.error) }
                         }
                     }
                     if let token = check.checkToken {
-                        AsyncButton("equip.confirm", runner: runner) {
+                        AsyncButton("equip.confirm", prominent: true, runner: runner) {
                             let rows = (check.rows ?? []).filter { $0.status != .error }.map {
                                 EquipmentConfirmRequestRow(line: $0.line, name: $0.name ?? "", quantity: $0.quantity ?? 0, note: $0.note, skip: $0.skipped)
                             }
@@ -678,10 +669,10 @@ private struct EquipmentImportView: View {
                 }
             }
             if let result {
-                Section("equip.imported") {
-                    LabeledContent("equip.created", value: "\(result.createdCount)")
-                    LabeledContent("equip.increased", value: "\(result.increasedCount)")
-                    LabeledContent("equip.skipped", value: "\(result.skippedCount)")
+                KursbulSection("equip.imported") {
+                    ValueRow(label: "equip.created", value: "\(result.createdCount)")
+                    ValueRow(label: "equip.increased", value: "\(result.increasedCount)")
+                    ValueRow(label: "equip.skipped", value: "\(result.skippedCount)")
                 }
             }
         }
@@ -730,10 +721,10 @@ struct ProviderFormView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             if let provider {
-                Section("provider.logo") {
-                    RemoteImage(url: logo?.urls?.small).frame(width: 72, height: 72)
+                KursbulSection("provider.logo") {
+                    RemoteImage(url: logo?.urls?.small).frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: KursbulSpacing.logoRadius))
                     PhotoUploadButton(title: "provider.logo.upload", runner: runner) { file in
                         logo = try await appModel.api.send(ProviderImageEndpoints.putLogo(providerId: provider.id, file: file))
                     }
@@ -745,22 +736,22 @@ struct ProviderFormView: View {
                     }
                 }
             }
-            Section("form.basics") {
+            KursbulSection("form.basics") {
                 EnumPicker(title: "provider.type", selection: $form.providerType)
                 TextField("form.name", text: $form.name)
                 TextField("form.description", text: $form.description.orEmpty, axis: .vertical).lineLimit(3...8)
                 TextField("provider.activities", text: $form.activitiesText.orEmpty, axis: .vertical)
-                TextField("form.ageMin", text: $form.ageMin.asText).keyboardType(.numberPad)
-                TextField("form.ageMax", text: $form.ageMax.asText).keyboardType(.numberPad)
-                TextField("provider.athletes", text: $form.activeAthleteCount.asText).keyboardType(.numberPad)
+                LabeledField("form.ageMin") { TextField("", text: $form.ageMin.asText).keyboardType(.numberPad) }
+                LabeledField("form.ageMax") { TextField("", text: $form.ageMax.asText).keyboardType(.numberPad) }
+                LabeledField("provider.athletes") { TextField("", text: $form.activeAthleteCount.asText).keyboardType(.numberPad) }
             }
-            Section("course.contact") {
+            KursbulSection("course.contact") {
                 TextField("provider.phone", text: $form.phone.orEmpty).keyboardType(.phonePad)
                 TextField("provider.email", text: $form.email.orEmpty).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 TextField("provider.website", text: $form.website.orEmpty).keyboardType(.URL).textInputAutocapitalization(.never)
                 TextField("provider.hours", text: $form.workingHoursText.orEmpty, axis: .vertical)
             }
-            Section("course.accessibility") {
+            KursbulSection("course.accessibility") {
                 Toggle("provider.worksWithDisabilities", isOn: $form.worksWithDisabilities.orFalse)
                 if form.worksWithDisabilities == true {
                     OptionalEnumPicker(title: "provider.approach", selection: $form.disabilityApproach)
@@ -812,7 +803,7 @@ struct NoProviderActions: View {
 
     var body: some View {
         Section {
-            Button("provider.create") { creating = true }.frame(minHeight: KursbulSpacing.tapTarget)
+            FilledButton("provider.create") { creating = true }
         }
         Section {
             TextField("invite.token", text: $token).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -821,7 +812,7 @@ struct NoProviderActions: View {
                 await reload()
             }
             .disabled(token.count < 10)
-        } header: { Text("invite.title") } footer: { Text("invite.footer") }
+        } header: { SectionHeading("invite.title") } footer: { Text("invite.footer") }
         .actionAlert(runner)
         .sheet(isPresented: $creating) {
             NavigationStack { ProviderFormView(provider: nil, onCreated: reload).toolbar { CloseToolbarItem() } }
@@ -852,8 +843,8 @@ struct LocationFormView: View {
     static let features = AccessibilityFeature.allCases.filter { $0 != .unknown }.map(\.rawValue)
 
     var body: some View {
-        Form {
-            Section("loc.address") {
+        KursbulForm {
+            KursbulSection("loc.address") {
                 TextField("loc.label", text: $form.label.orEmpty)
                 Picker("filter.city", selection: $cityId) {
                     Text("form.choose").tag(Int?.none)
@@ -871,7 +862,7 @@ struct LocationFormView: View {
                 Toggle("loc.showExact", isOn: $form.showExactAddress.orFalse)
                 Toggle("loc.primary", isOn: $form.primary.orFalse)
             }
-            Section("loc.pin") {
+            KursbulSection("loc.pin") {
                 if let lat = form.latitude, let lng = form.longitude { Text(String(format: "%.5f, %.5f", lat, lng)) }
                 AsyncButton("loc.geocode", runner: runner) {
                     candidates = try await appModel.api.send(LocationEndpoints.geocode(providerId: provider.id,
@@ -882,7 +873,7 @@ struct LocationFormView: View {
                     Button(c.label ?? String(format: "%.5f, %.5f", c.lat, c.lng)) { form.latitude = c.lat; form.longitude = c.lng }
                 }
             }
-            Section("course.accessibility") {
+            KursbulSection("course.accessibility") {
                 ForEach(Self.features, id: \.self) { key in
                     Toggle(enumText(AccessibilityFeature(rawValue: key)), isOn: Binding(
                         get: { form.accessibility?[key] ?? false }, set: { form.accessibility?[key] = $0 }))
@@ -890,7 +881,7 @@ struct LocationFormView: View {
                 TextField("loc.otherAccessibility", text: $form.otherAccessibilityText.orEmpty)
             }
             if let location {
-                Section("loc.stops") {
+                KursbulSection("loc.stops") {
                     ForEach(location.transitStops ?? []) { stop in
                         HStack {
                             Text("\(enumText(stop.mode)): \(stop.stopName ?? "")")
@@ -911,10 +902,10 @@ struct LocationFormView: View {
                     }
                     .disabled(newStop.stopName.isEmpty)
                 }
-                Section("course.photos") {
+                KursbulSection("course.photos") {
                     ForEach(location.photos ?? []) { photo in
                         HStack {
-                            RemoteImage(url: photo.urls?.small).frame(width: 80, height: 60).clipped()
+                            RemoteImage(url: photo.urls?.small).frame(width: 96, height: 72).clipShape(RoundedRectangle(cornerRadius: KursbulSpacing.s3))
                             Spacer()
                             AsyncButton("photos.delete", role: .destructive, confirm: "photos.delete.confirm", runner: runner) {
                                 _ = try await appModel.api.send(LocationImageEndpoints.delete(providerId: provider.id, locationId: location.id, imageId: photo.id))
@@ -987,6 +978,7 @@ struct LocationFormView: View {
 
 // MARK: Ekip
 
+/// The team in one place: members with what the owner can do, the invitation form, then the invitations still waiting.
 struct TeamManageSection: View {
     let provider: ProviderSummary
     let reload: () -> Void
@@ -998,25 +990,11 @@ struct TeamManageSection: View {
     var body: some View {
         let api = appModel.api
         let p = provider.id
-        Section("team.invite") {
-            TextField("signIn.email", text: $email).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
-            EnumPicker(title: "team.role", selection: $role)
-            AsyncButton("team.sendInvite", runner: runner) {
-                _ = try await api.send(ProviderInvitationEndpoints.invite(providerId: p, InvitationRequest(email: email, role: role)))
-                email = ""
-                reload()
-            }
-            .disabled(!email.contains("@"))
-        }
-        ResourceSection(title: "team.manage", fetch: {
-            async let members = api.send(FullReadEndpoints.members(p))
-            async let invitations = api.send(FullReadEndpoints.invitations(p))
-            return try await (members, invitations)
-        }) { pair in
-            ForEach(Array(pair.0.enumerated()), id: \.offset) { _, member in
-                if let accountId = member.accountId {
-                    VStack(alignment: .leading) {
-                        Text(fullName(member.firstName, member.lastName)).bold()
+        ResourceSection(title: "team.members", fetch: { try await api.send(FullReadEndpoints.members(p)) }) { members in
+            ForEach(Array(members.enumerated()), id: \.offset) { _, member in
+                TitledRow(fullName(member.firstName, member.lastName), member.email) {
+                    if let role = member.role { TintLabel(text: enumText(role)) }
+                    if let accountId = member.accountId {
                         HStack {
                             AsyncButton(member.role == .owner ? "team.makeStaff" : "team.makeOwner", runner: runner) {
                                 _ = try await api.send(ProviderMemberEndpoints.changeRole(providerId: p, accountId: accountId,
@@ -1033,15 +1011,30 @@ struct TeamManageSection: View {
                     }
                 }
             }
-            ForEach(pair.1) { invitation in
-                HStack {
-                    Text(invitation.email ?? "")
-                    Spacer()
-                    AsyncButton("team.revoke", role: .destructive, confirm: "team.revoke.confirm", runner: runner) {
-                        _ = try await api.send(ProviderInvitationEndpoints.revoke(providerId: p, invitationId: invitation.id))
-                        reload()
+        }
+        KursbulSection("team.invite") {
+            TextField("signIn.email", text: $email).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+            EnumPicker(title: "team.role", selection: $role)
+            AsyncButton("team.sendInvite", prominent: true, runner: runner) {
+                _ = try await api.send(ProviderInvitationEndpoints.invite(providerId: p, InvitationRequest(email: email, role: role)))
+                email = ""
+                reload()
+            }
+            .disabled(!email.contains("@"))
+        }
+        ResourceSection(fetch: { try await api.send(FullReadEndpoints.invitations(p)) }) { invitations in
+            if !invitations.isEmpty {
+                KursbulSection("team.invitations") {
+                    ForEach(invitations) { invitation in
+                        TitledRow(invitation.email ?? "", invitation.expiresAt.map { String(localized: "team.expires \(shortDate($0))") }) {
+                            if let role = invitation.role { TintLabel(text: enumText(role)) }
+                            AsyncButton("team.revoke", role: .destructive, confirm: "team.revoke.confirm", runner: runner) {
+                                _ = try await api.send(ProviderInvitationEndpoints.revoke(providerId: p, invitationId: invitation.id))
+                                reload()
+                            }
+                            .buttonStyle(.borderless)
+                        }
                     }
-                    .buttonStyle(.borderless)
                 }
             }
         }
@@ -1076,9 +1069,9 @@ struct DeleteProviderView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             Section { Text("deleteProvider.message") }
-            Section("deleteProvider.password") {
+            KursbulSection("deleteProvider.password") {
                 SecureField("signIn.password", text: $password).textContentType(.password)
             }
             Section {
@@ -1087,7 +1080,7 @@ struct DeleteProviderView: View {
                     codeSent = true
                 }
                 if codeSent { TextField("forgot.code", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode) }
-            } header: { Text("deleteProvider.noPassword") }
+            } header: { SectionHeading("deleteProvider.noPassword") }
             Section {
                 AsyncButton("deleteProvider.confirm", role: .destructive, confirm: "deleteProvider.confirm.title", runner: runner) {
                     _ = try await appModel.api.send(ProviderEndpoints.delete(providerId: provider.id, DeleteProviderRequest(
@@ -1104,6 +1097,13 @@ struct DeleteProviderView: View {
 
 // MARK: Geçmiş
 
+/// The words of a log action; one newer than this app is "Diğer işlem", as on the web.
+private func activityText(_ action: String?) -> String {
+    let key = "activity.\(action ?? "")"
+    let text = String(localized: String.LocalizationValue(key))
+    return text == key ? String(localized: "activity.unknown") : text
+}
+
 /// Activity log of the kurum (doc 22): who did what, newest first.
 struct ActivityPage: View {
     let provider: ProviderSummary
@@ -1112,13 +1112,10 @@ struct ActivityPage: View {
     var body: some View {
         let api = appModel.api
         let p = provider.id
-        List {
+        KursbulList {
             IndexedPagedRows(fetch: { page in try await api.send(ActivityHistoryEndpoints.list(providerId: p, page: page, size: 30)) }) { entry in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(catalogText("activity.\(entry.action ?? "")", fallback: entry.action ?? "")).bold()
-                    Text([entry.actor?.name, entry.targetType].compactMap { $0 }.joined(separator: " · ")).foregroundStyle(.secondary)
-                    Text(dateTimeText(entry.occurredAt) ?? "").font(.caption).foregroundStyle(.secondary)
-                }
+                TitledRow(activityText(entry.action),
+                          entry.actor?.name, dateTimeText(entry.occurredAt))
             }
         }
         .navigationTitle("kurum.activity")
@@ -1141,21 +1138,21 @@ struct ServiceAreasEditView: View {
     static let limit = 50
 
     var body: some View {
-        Form {
+        KursbulForm {
             Section {
                 if areas.isEmpty {
-                    Text("serviceAreas.none").foregroundStyle(.secondary)
+                    Text("serviceAreas.none").foregroundStyle(KursbulColor.muted)
                 }
                 ForEach(areas, id: \.districtId) { area in
                     Text("\(area.districtName ?? "") · \(area.cityName ?? "")")
                 }
                 .onDelete { areas.remove(atOffsets: $0) }
             } header: {
-                Text("serviceAreas.count \(areas.count) \(Self.limit)")
+                SectionHeading("serviceAreas.count \(areas.count) \(Self.limit)")
             } footer: {
                 Text("serviceAreas.hint")
             }
-            Section("serviceAreas.add") {
+            KursbulSection("serviceAreas.add") {
                 Picker("acct.home.city", selection: $cityId) {
                     Text("common.choose").tag(Int?.none)
                     ForEach(cities) { Text($0.name).tag(Int?.some($0.id)) }
@@ -1169,7 +1166,7 @@ struct ServiceAreasEditView: View {
                             HStack {
                                 Text(district.name ?? "")
                                 Spacer()
-                                if taken { Image(systemName: "checkmark").accessibilityLabel(Text("serviceAreas.added")) }
+                                if taken { Image(systemName: "checkmark").foregroundStyle(KursbulColor.primary).accessibilityLabel(Text("serviceAreas.added")) }
                             }
                         }
                         .disabled(taken || areas.count >= Self.limit)

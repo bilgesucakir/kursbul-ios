@@ -1,34 +1,19 @@
 import SwiftUI
-import UIKit
 
-/// Alegreya Sans with Dynamic Type. Every font scales with the text style it is `relativeTo`.
-/// Until the .ttf files are in `Resources/Fonts` (see the README there) the system font of the same
-/// text style is used, so the app works without them.
-///
-/// Alegreya Sans looks small, so sizes are a little above the system defaults (the web base is 18 px).
+/// Figtree with Dynamic Type, for our own content. Native controls (navigation bar, tab bar, buttons, pickers) keep the system font
+/// (hybrid design, owner 2026-12-27).
 enum KursbulFont {
-    private static let regular = "AlegreyaSans-Regular"
-    private static let medium = "AlegreyaSans-Medium"
-    private static let bold = "AlegreyaSans-Bold"
-
-    /// Page title (web `--fs-title`).
-    static let title = font(bold, size: 34, relativeTo: .largeTitle, fallbackWeight: .bold)
-    /// Section heading (web `--fs-section`).
-    static let section = font(bold, size: 26, relativeTo: .title2, fallbackWeight: .bold)
-    /// List item title (web `--fs-item`).
-    static let item = font(medium, size: 21, relativeTo: .headline, fallbackWeight: .semibold)
-    /// Running text.
-    static let body = font(regular, size: 19, relativeTo: .body, fallbackWeight: .regular)
-    /// Button labels.
-    static let button = font(medium, size: 19, relativeTo: .body, fallbackWeight: .semibold)
-    /// Notes, captions (web `--fs-small`).
-    static let small = font(regular, size: 16, relativeTo: .footnote, fallbackWeight: .regular)
-
-    private static func font(_ name: String, size: CGFloat, relativeTo style: Font.TextStyle,
-                             fallbackWeight: Font.Weight) -> Font {
-        if UIFont(name: name, size: size) != nil {
-            return .custom(name, size: size, relativeTo: style)
-        }
-        return .system(style, weight: fallbackWeight)
-    }
+    /// Page title inside the content.
+    static let title = Font.custom("Figtree-Black", size: 30, relativeTo: .title)
+    /// Section heading.
+    static let section = Font.custom("Figtree-ExtraBold", size: 20, relativeTo: .title3)
+    /// Name of a course, a kurum, a person in a list.
+    static let item = Font.custom("Figtree-Bold", size: 17, relativeTo: .headline)
+    static let body = Font.custom("Figtree-Regular", size: 17, relativeTo: .body)
+    static let button = Font.custom("Figtree-SemiBold", size: 17, relativeTo: .body)
+    /// Facts under a name.
+    static let small = Font.custom("Figtree-Regular", size: 15, relativeTo: .subheadline)
+    static let smallStrong = Font.custom("Figtree-Bold", size: 15, relativeTo: .subheadline)
+    /// Labels on a tint.
+    static let label = Font.custom("Figtree-Bold", size: 13, relativeTo: .footnote)
 }

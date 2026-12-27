@@ -2,7 +2,7 @@ import KursbulKit
 import SwiftUI
 
 // Kurum paneli, one course: the course form (doc 16), photos (doc 25), Üyeler with the join code and join
-// requests (doc 31), Kurs alanı for staff (doc 20), Yoklama (doc 32) and Aidat (doc 33). Plain styling for now.
+// requests (doc 31), Kurs alanı for staff (doc 20), Yoklama (doc 32) and Aidat (doc 33).
 
 /// Exports carry personal data: the person confirms the KVKK note first (doc 24), then the file opens in the
 /// share sheet.
@@ -41,13 +41,14 @@ struct CourseToolsSection: View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
-        Section("course.tools") {
+        KursbulSection("course.tools") {
             NavigationLink { CourseFormView(provider: provider, courseId: courseId) } label: { Label("course.edit", systemImage: "pencil") }
             NavigationLink { CoursePhotosView(provider: provider, courseId: courseId) } label: { Label("course.photos", systemImage: "photo.on.rectangle") }
             NavigationLink { CourseMembersView(provider: provider, courseId: courseId) } label: { Label("course.members", systemImage: "person.3") }
             NavigationLink { StaffCourseSpaceView(provider: provider, courseId: courseId) } label: { Label("course.space", systemImage: "megaphone") }
             NavigationLink { AttendanceListView(provider: provider, courseId: courseId) } label: { Label("course.attendance", systemImage: "checklist") }
             NavigationLink { CourseDuesView(provider: provider, courseId: courseId) } label: { Label("course.dues", systemImage: "turkishlirasign.circle") }
+            NavigationLink(value: PanelRoute.courseApplications(courseId)) { Label("course.applications", systemImage: "tray.full") }
             KvkkExportButton(title: "export.applicants", runner: runner) {
                 try await api.send(ProviderExportEndpoints.applicants(providerId: p, courseId: c, acknowledgeKvkk: true))
             }
@@ -106,7 +107,7 @@ struct CourseFormView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             if !loaded {
                 ProgressView().frame(maxWidth: .infinity)
             } else {
@@ -128,7 +129,7 @@ struct CourseFormView: View {
     }
 
     @ViewBuilder private var fields: some View {
-        Section("form.basics") {
+        KursbulSection("form.basics") {
             TextField("form.name", text: $form.name)
             TextField("form.description", text: $form.description.orEmpty, axis: .vertical).lineLimit(3...8)
             EnumPicker(title: "form.type", selection: $form.type)
@@ -141,7 +142,7 @@ struct CourseFormView: View {
             OptionalEnumPicker(title: "course.level", selection: $form.level)
             Toggle("filter.para", isOn: $form.para.orFalse)
         }
-        Section("form.where") {
+        KursbulSection("form.where") {
             EnumPicker(title: "form.locationMode", selection: $form.locationMode)
             if form.locationMode == .venue {
                 Picker("form.location", selection: $form.locationId) {
@@ -150,22 +151,22 @@ struct CourseFormView: View {
                 }
             }
         }
-        Section("form.who") {
+        KursbulSection("form.who") {
             EnumPicker(title: "filter.gender", selection: $form.gender)
-            TextField("form.ageMin", text: $form.ageMin.asText).keyboardType(.numberPad)
-            TextField("form.ageMax", text: $form.ageMax.asText).keyboardType(.numberPad)
+            LabeledField("form.ageMin") { TextField("", text: $form.ageMin.asText).keyboardType(.numberPad) }
+            LabeledField("form.ageMax") { TextField("", text: $form.ageMax.asText).keyboardType(.numberPad) }
             if form.type == .education {
                 Toggle("form.allGrades", isOn: $form.allGradeLevels.orFalse)
                 if form.allGradeLevels != true {
-                    TextField("form.gradeMin", text: $form.gradeMin.asText).keyboardType(.numberPad)
-                    TextField("form.gradeMax", text: $form.gradeMax.asText).keyboardType(.numberPad)
+                    LabeledField("form.gradeMin") { TextField("", text: $form.gradeMin.asText).keyboardType(.numberPad) }
+                    LabeledField("form.gradeMax") { TextField("", text: $form.gradeMax.asText).keyboardType(.numberPad) }
                 }
             }
-            TextField("course.capacity", text: $form.capacity.asText).keyboardType(.numberPad)
+            LabeledField("course.capacity") { TextField("", text: $form.capacity.asText).keyboardType(.numberPad) }
             Toggle("course.tryoutRequired", isOn: $form.tryoutRequired.orFalse)
             Toggle("course.freeTrial", isOn: $form.freeTrial.orFalse)
         }
-        Section("course.schedule") {
+        KursbulSection("course.schedule") {
             EnumPicker(title: "course.period", selection: $form.periodType)
             if form.periodType != .allYear {
                 DatePicker("course.start", selection: $form.startDate.asDate, displayedComponents: .date)
@@ -179,15 +180,15 @@ struct CourseFormView: View {
                 form.scheduleSlots.append(ScheduleSlotRequest(dayOfWeek: 1, startTime: "17:00", endTime: "18:00"))
             }
         }
-        Section("course.price") {
+        KursbulSection("course.price") {
             Toggle("courses.free", isOn: $form.free)
             if !form.free {
-                TextField("form.price", text: $form.priceAmount.asText).keyboardType(.decimalPad)
+                LabeledField("form.price") { TextField("", text: $form.priceAmount.asText).keyboardType(.decimalPad) }
                 OptionalEnumPicker(title: "form.billingPeriod", selection: $form.billingPeriod)
                 TextField("form.priceNotes", text: $form.priceNotes.orEmpty)
-                OptionalEnumPicker(title: "form.discountType", selection: $form.discountType)
+                OptionalEnumPicker(title: "form.discountType", none: "common.none", selection: $form.discountType)
                 if form.discountType != nil {
-                    TextField("form.discountValue", text: $form.discountValue.asText).keyboardType(.decimalPad)
+                    LabeledField("form.discountValue") { TextField("", text: $form.discountValue.asText).keyboardType(.decimalPad) }
                     DatePicker("course.discountEnds", selection: $form.discountEndsAt.asDate, displayedComponents: .date)
                 }
             }
@@ -201,7 +202,7 @@ struct CourseFormView: View {
                 }
             }
         }
-        Section("course.equipment") {
+        KursbulSection("course.equipment") {
             Toggle("form.equipmentNeeded", isOn: $form.equipmentNeeded)
             if form.equipmentNeeded {
                 Toggle("form.equipmentProvided", isOn: $form.equipmentProvided.orFalse)
@@ -211,7 +212,7 @@ struct CourseFormView: View {
                 TextField("form.equipmentCost", text: $form.equipmentCostNote.orEmpty)
             }
         }
-        Section("course.accessibility") {
+        KursbulSection("course.accessibility") {
             EnumPicker(title: "provider.approach", selection: $form.disabilityApproach)
             if form.disabilityApproach != .standard {
                 EnumMultiSelect(selection: $form.disabilityTypes)
@@ -219,12 +220,12 @@ struct CourseFormView: View {
                 Toggle("course.companion", isOn: $form.companionAllowed.orFalse)
             }
         }
-        Section("course.health") {
+        KursbulSection("course.health") {
             TextField("form.healthWarnings", text: $form.healthWarnings.orEmpty, axis: .vertical)
             Toggle("form.healthReport", isOn: $form.healthReportRequired.orFalse)
         }
-        Section("detail.people") {
-            TextField("form.instructorCount", text: $form.instructorCount.asText).keyboardType(.numberPad)
+        KursbulSection("detail.people") {
+            LabeledField("form.instructorCount") { TextField("", text: $form.instructorCount.asText).keyboardType(.numberPad) }
             TextField("course.instructors", text: $form.instructorNames.orEmpty)
         }
     }
@@ -259,7 +260,7 @@ private struct ScheduleSlotEditor: View {
             Picker("form.day", selection: $slot.dayOfWeek) {
                 ForEach(1...7, id: \.self) { Text(Calendar.current.weekdaySymbols[$0 % 7]).tag($0) }
             }
-            HStack {
+            HStack(spacing: KursbulSpacing.s4) {
                 DatePicker("form.from", selection: time($slot.startTime), displayedComponents: .hourAndMinute)
                 DatePicker("form.to", selection: time($slot.endTime), displayedComponents: .hourAndMinute)
             }
@@ -291,7 +292,7 @@ struct CoursePhotosView: View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
-        List {
+        KursbulList {
             Section {
                 PhotoUploadButton(title: "photos.add", runner: runner) { file in
                     _ = try await api.send(CourseImageEndpoints.add(providerId: p, courseId: c, file: file))
@@ -299,10 +300,10 @@ struct CoursePhotosView: View {
                 }
             }
             ResourceSection(fetch: { try await api.send(FullReadEndpoints.course(p, c)).photos ?? [] }) { photos in
-                if photos.isEmpty { Text("page.empty").foregroundStyle(.secondary) }
+                if photos.isEmpty { Text("page.empty").foregroundStyle(KursbulColor.muted) }
                 ForEach(photos) { photo in
                     HStack {
-                        RemoteImage(url: photo.urls?.small).frame(width: 80, height: 60).clipped()
+                        RemoteImage(url: photo.urls?.small).frame(width: 96, height: 72).clipShape(RoundedRectangle(cornerRadius: KursbulSpacing.s3))
                         Spacer()
                         AsyncButton("photos.delete", role: .destructive, confirm: "photos.delete.confirm", runner: runner) {
                             _ = try await api.send(CourseImageEndpoints.delete(providerId: p, courseId: c, imageId: photo.id))
@@ -332,12 +333,12 @@ struct CourseMembersView: View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
-        List {
+        KursbulList {
             ResourceSection(title: "join.codeTitle", fetch: { try? await api.send(ProviderCourseJoinCodeEndpoints.get(providerId: p, courseId: c)) }) { code in
                 if let code, let text = code.code {
-                    Text(text).font(.title2.monospaced()).textSelection(.enabled)
+                    Text(text).font(.title2.monospaced().bold()).textSelection(.enabled)
                     InfoRow(label: "join.expires", value: dateTimeText(code.expiresAt))
-                    Text(code.usable ? "join.usable" : "join.notUsable").foregroundStyle(.secondary)
+                    Text(code.usable ? "join.usable" : "join.notUsable").foregroundStyle(KursbulColor.muted)
                     AsyncButton(code.enabled ? "join.disable" : "join.enable", runner: runner) {
                         _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
                             JoinCodeRequest(expiresAt: code.expiresAt ?? codeExpiry, enabled: !code.enabled)))
@@ -356,27 +357,20 @@ struct CourseMembersView: View {
                     }
                 }
             }
-            Section("join.pending") {
+            KursbulSection("join.pending") {
                 PagedRows(fetch: { page in
                     try await api.send(ProviderCourseJoinEndpoints.list(providerId: p, courseId: c, status: .pending, page: page, size: 20))
                 }) { join in
                     NavigationLink { JoinRequestPage(provider: provider, joinId: join.id) } label: {
-                        VStack(alignment: .leading) {
-                            Text(fullName(join.studentFirstName, join.studentLastName)).bold()
-                            Text("apps.age \(join.studentAge)").foregroundStyle(.secondary)
-                            if let requester = join.requesterName { Text(requester).font(.subheadline) }
-                        }
+                        TitledRow(nameWithAge(fullName(join.studentFirstName, join.studentLastName), join.studentAge), join.requesterName)
                     }
                 }
             }
-            Section("course.members") {
+            KursbulSection("course.members") {
                 IndexedPagedRows(fetch: { page in
                     try await api.send(ProviderCourseSpaceEndpoints.listMembers(providerId: p, courseId: c, page: page, size: 50))
                 }) { member in
-                    VStack(alignment: .leading) {
-                        Text(fullName(member.applicantFirstName, member.applicantLastName))
-                        Text(shortDate(member.acceptedAt)).font(.caption).foregroundStyle(.secondary)
-                    }
+                    TitledRow(fullName(member.applicantFirstName, member.applicantLastName), shortDate(member.acceptedAt))
                 }
             }
         }
@@ -403,36 +397,34 @@ struct JoinRequestPage: View {
         let p = provider.id
         let id = joinId
         LoadingView(fetch: { try await api.send(ProviderCourseJoinEndpoints.get(providerId: p, joinId: id)) }) { join, _ in
-            Form {
+            KursbulForm {
                 Section {
-                    Text(join.courseName ?? "").bold()
-                    Text(fullName(join.studentFirstName, join.studentLastName))
+                    TitledRow(fullName(join.studentFirstName, join.studentLastName), join.courseName) { join.status?.statusLabel }
                     InfoRow(label: "social.birthDate", value: dayText(join.studentBirthDate))
                     InfoRow(label: "filter.gender", value: enumText(join.studentGender))
                     InfoRow(label: "filter.grade", value: join.studentGrade.map(String.init))
                     InfoRow(label: "join.requester", value: join.requesterName)
-                    Text(enumText(join.status)).foregroundStyle(.secondary)
                 }
                 if let guardian = join.guardian {
-                    Section("apply.guardian") {
+                    KursbulSection("apply.guardian") {
                         Text(fullName(guardian.firstName, guardian.lastName))
                         InfoRow(label: "apply.phone", value: guardian.phone)
                     }
                 }
                 if join.status == .pending {
-                    Section("join.match") {
+                    KursbulSection("join.match") {
                         Picker("join.matchStudent", selection: $match) {
                             Text("join.newStudent").tag(UUID?.none)
                             ForEach(Array((join.suggestedMatches ?? []).filter(\.matchable).enumerated()), id: \.offset) { _, s in
                                 Text("\(fullName(s.firstName, s.lastName)) · \(dayText(s.birthDate))").tag(s.studentId)
                             }
                         }
-                        AsyncButton("join.accept", runner: runner) {
+                        AsyncButton("join.accept", prominent: true, runner: runner) {
                             _ = try await api.send(ProviderCourseJoinEndpoints.accept(providerId: p, joinId: id, AcceptJoinRequest(studentId: match)))
                             dismiss()
                         }
                     }
-                    Section("join.reject") {
+                    KursbulSection("join.reject") {
                         TextField("join.rejectReason", text: $reason)
                         AsyncButton("join.reject", role: .destructive, confirm: "join.reject.confirm", runner: runner) {
                             _ = try await api.send(ProviderCourseJoinEndpoints.reject(providerId: p, joinId: id,
@@ -457,15 +449,12 @@ struct KurumJoinRequestsPage: View {
     var body: some View {
         let api = appModel.api
         let p = provider.id
-        List {
+        KursbulList {
             PagedRows(fetch: { page in
                 try await api.send(ProviderCourseJoinEndpoints.list(providerId: p, status: .pending, page: page, size: 20))
             }) { join in
                 NavigationLink { JoinRequestPage(provider: provider, joinId: join.id) } label: {
-                    VStack(alignment: .leading) {
-                        Text(fullName(join.studentFirstName, join.studentLastName)).bold()
-                        Text(join.courseName ?? "").foregroundStyle(.secondary)
-                    }
+                    TitledRow(fullName(join.studentFirstName, join.studentLastName), join.courseName)
                 }
             }
             .id(token)
@@ -492,7 +481,7 @@ struct StaffCourseSpaceView: View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
-        List {
+        KursbulList {
             Picker("space.section", selection: $tab) {
                 Text("space.announcements").tag(0)
                 Text("space.events").tag(1)
@@ -504,7 +493,7 @@ struct StaffCourseSpaceView: View {
                 }) { item in
                     VStack(alignment: .leading) {
                         AnnouncementRow(item: item)
-                        if let read = item.readCount, let all = item.audienceCount { Text("space.reads \(read) \(all)").font(.caption) }
+                        if let read = item.readCount, let all = item.audienceCount { Text("space.reads \(read) \(all)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
                         HStack {
                             Button("action.edit") { editingAnnouncement = AnnouncementEdit(id: item.id,
                                 request: AnnouncementRequest(title: item.title ?? "", body: item.body ?? "", pinned: item.pinned)) }
@@ -524,7 +513,7 @@ struct StaffCourseSpaceView: View {
                 }) { event in
                     VStack(alignment: .leading) {
                         EventRow(event: event)
-                        if let read = event.readCount, let all = event.audienceCount { Text("space.reads \(read) \(all)").font(.caption) }
+                        if let read = event.readCount, let all = event.audienceCount { Text("space.reads \(read) \(all)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
                         HStack {
                             Button("action.edit") { editingEvent = EventEdit(id: event.id, request: EventRequest(
                                 title: event.title ?? "", startsAt: event.startsAt ?? Date(), endsAt: event.endsAt,
@@ -599,7 +588,7 @@ private struct AnnouncementForm: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             TextField("space.title", text: $edit.request.title)
             TextField("space.body", text: $edit.request.body, axis: .vertical).lineLimit(4...12)
             Toggle("space.pinned", isOn: $edit.request.pinned.orFalse)
@@ -623,7 +612,7 @@ private struct EventForm: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             TextField("space.title", text: $edit.request.title)
             DatePicker("space.startsAt", selection: $edit.request.startsAt)
             Toggle("space.hasEnd", isOn: Binding(get: { edit.request.endsAt != nil },
@@ -660,11 +649,11 @@ struct AttendanceListView: View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
-        List {
+        KursbulList {
             ResourceSection(fetch: { try await api.send(AttendanceEndpoints.summary(providerId: p, courseId: c)) }) { counts in
-                LabeledContent("att.sessions", value: "\(counts.sessionCount)")
-                LabeledContent("att.present", value: "\(counts.presentCount)")
-                LabeledContent("att.absent", value: "\(counts.absentCount)")
+                ValueRow(label: "att.sessions", value: "\(counts.sessionCount)")
+                ValueRow(label: "att.present", value: "\(counts.presentCount)")
+                ValueRow(label: "att.absent", value: "\(counts.absentCount)")
             }
             Section {
                 NavigationLink { AttendanceSessionView(provider: provider, courseId: courseId, sessionId: nil) } label: {
@@ -674,13 +663,11 @@ struct AttendanceListView: View {
                     try await api.send(AttendanceExportEndpoints.export(providerId: p, courseId: c, acknowledgeKvkk: true))
                 }
             }
-            Section("att.sessions") {
+            KursbulSection("att.sessions") {
                 PagedRows(fetch: { page in try await api.send(AttendanceEndpoints.list(providerId: p, courseId: c, page: page, size: 20)) }) { session in
                     NavigationLink { AttendanceSessionView(provider: provider, courseId: courseId, sessionId: session.id) } label: {
-                        VStack(alignment: .leading) {
-                            Text(dateTimeText(session.heldAt) ?? dayText(session.heldDate)).bold()
-                            Text("att.counts \(session.presentCount) \(session.absentCount)").foregroundStyle(.secondary)
-                        }
+                        TitledRow(dateTimeText(session.heldAt) ?? dayText(session.heldDate),
+                                  String(localized: "att.counts \(session.presentCount) \(session.absentCount)"))
                     }
                 }
             }
@@ -707,11 +694,11 @@ struct AttendanceSessionView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             DatePicker("att.heldAt", selection: $heldAt)
             if !loaded { ProgressView() }
-            Section("att.students") {
-                if loaded && rows.isEmpty { Text("page.empty").foregroundStyle(.secondary) }
+            KursbulSection("att.students") {
+                if loaded && rows.isEmpty { Text("page.empty").foregroundStyle(KursbulColor.muted) }
                 ForEach($rows) { $row in
                     Toggle(row.name, isOn: $row.present)
                 }
@@ -720,7 +707,7 @@ struct AttendanceSessionView: View {
                 }
             }
             Section {
-                AsyncButton("action.save", runner: runner) { try await save() }.disabled(rows.isEmpty)
+                AsyncButton("action.save", prominent: true, runner: runner) { try await save() }.disabled(rows.isEmpty)
                 if let sessionId {
                     AsyncButton("action.delete", role: .destructive, confirm: "att.delete.confirm", runner: runner) {
                         _ = try await appModel.api.send(AttendanceEndpoints.delete(providerId: provider.id, courseId: courseId, sessionId: sessionId))
@@ -787,7 +774,7 @@ struct CourseDuesView: View {
         let p = provider.id
         let c = courseId
         let chosen = period
-        List {
+        KursbulList {
             Section {
                 DatePicker("dues.period", selection: $period.asDate, displayedComponents: .date)
                 NavigationLink { DuesReminderView(provider: provider, courseId: courseId) } label: { Label("dues.reminder", systemImage: "bell") }
@@ -797,28 +784,26 @@ struct CourseDuesView: View {
             }
             ResourceSection(fetch: { try await api.send(DuesEndpoints.list(providerId: p, courseId: c, period: chosen)) }) { dues in
                 if dues.courseFree {
-                    Section { Text("dues.free").foregroundStyle(.secondary) }
+                    Section { Text("dues.free").foregroundStyle(KursbulColor.muted) }
                 } else {
                     Section {
-                        LabeledContent("dues.recorded", value: "\(dues.recordedCount) · \(moneyText(dues.recordedTotal, currency: dues.currency))")
+                        ValueRow(label: "dues.recorded", value: moneyText(dues.recordedTotal, currency: dues.currency))
                     }
-                    Section("dues.notRecorded") {
-                        if (dues.notRecorded ?? []).isEmpty { Text("page.empty").foregroundStyle(.secondary) }
+                    KursbulSection("dues.notRecorded") {
+                        if (dues.notRecorded ?? []).isEmpty { Text("page.empty").foregroundStyle(KursbulColor.muted) }
                         ForEach(Array((dues.notRecorded ?? []).enumerated()), id: \.offset) { _, row in
                             if let student = row.studentId {
                                 HStack {
                                     Toggle(isOn: Binding(get: { selected.contains(student) },
                                                          set: { if $0 { selected.insert(student) } else { selected.remove(student) } })) {
-                                        VStack(alignment: .leading) {
-                                            Text(fullName(row.firstName, row.lastName))
-                                            Text(moneyText(row.personalAmount ?? row.prefillAmount, currency: dues.currency)).font(.caption)
-                                        }
+                                        TitledRow(fullName(row.firstName, row.lastName),
+                                                  moneyText(row.personalAmount ?? row.prefillAmount, currency: dues.currency))
                                     }
                                 }
                             }
                         }
                         if !selected.isEmpty {
-                            AsyncButton("dues.recordSelected \(selected.count)", runner: runner) {
+                            AsyncButton("dues.recordSelected \(selected.count)", prominent: true, runner: runner) {
                                 _ = try await api.send(DuesEndpoints.bulk(providerId: p, courseId: c,
                                     DuesBulkRequest(studentIds: Array(selected), period: chosen, paidOn: .today)))
                                 selected = []
@@ -826,13 +811,12 @@ struct CourseDuesView: View {
                             }
                         }
                     }
-                    Section("dues.records") {
+                    KursbulSection("dues.records") {
                         ForEach(dues.records ?? []) { record in
                             NavigationLink { DuesRecordView(provider: provider, courseId: courseId, record: record) } label: {
-                                VStack(alignment: .leading) {
-                                    Text(fullName(record.firstName, record.lastName))
-                                    Text("\(moneyText(record.amount, currency: dues.currency)) · \(dayText(record.paidOn))").font(.caption)
-                                    if record.status == .cancelled { Text("dues.cancelled").font(.caption).foregroundStyle(.red) }
+                                TitledRow(fullName(record.firstName, record.lastName),
+                                          "\(moneyText(record.amount, currency: dues.currency)) · \(dayText(record.paidOn))") {
+                                    if record.status == .cancelled { StatusLabel(text: String(localized: "dues.cancelled"), tone: .bad) }
                                 }
                             }
                         }
@@ -861,19 +845,19 @@ struct DuesRecordView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             Section {
-                Text(fullName(record.firstName, record.lastName)).bold()
+                Text(fullName(record.firstName, record.lastName)).font(KursbulFont.item)
                 InfoRow(label: "dues.period", value: record.periodLabel ?? dayText(record.periodStart))
                 InfoRow(label: "dues.recordedBy", value: record.recordedByName)
-                Text(enumText(record.status)).foregroundStyle(.secondary)
+                Text(enumText(record.status)).foregroundStyle(KursbulColor.muted)
             }
             if record.status != .cancelled {
-                Section("dues.correct") {
-                    TextField("dues.amount", text: $amount.asText).keyboardType(.decimalPad)
+                KursbulSection("dues.correct") {
+                    LabeledField("dues.amount") { TextField("", text: $amount.asText).keyboardType(.decimalPad) }
                     DatePicker("dues.paidOn", selection: $paidOn.asDate, displayedComponents: .date)
                     TextField("dues.note", text: $note.orEmpty)
-                    AsyncButton("action.save", runner: runner) {
+                    AsyncButton("action.save", prominent: true, runner: runner) {
                         guard let amount else { return }
                         _ = try await appModel.api.send(DuesEndpoints.correct(providerId: provider.id, courseId: courseId, duesId: record.id,
                             DuesCorrectRequest(version: record.version, amount: amount, paidOn: paidOn, note: note)))
@@ -881,7 +865,7 @@ struct DuesRecordView: View {
                     }
                     .disabled(amount == nil)
                 }
-                Section("dues.cancel") {
+                KursbulSection("dues.cancel") {
                     TextField("dues.cancelReason", text: $reason)
                     AsyncButton("dues.cancel", role: .destructive, confirm: "dues.cancel.confirm", runner: runner) {
                         _ = try await appModel.api.send(DuesEndpoints.cancel(providerId: provider.id, courseId: courseId, duesId: record.id,
@@ -891,7 +875,7 @@ struct DuesRecordView: View {
                     .disabled(reason.isEmpty)
                 }
             } else if let reason = record.cancelReason {
-                Section("dues.cancelReason") { Text(reason) }
+                KursbulSection("dues.cancelReason") { Text(reason) }
             }
         }
         .navigationTitle("dues.record")
@@ -914,12 +898,12 @@ struct DuesReminderView: View {
     @State private var runner = ActionRunner()
 
     var body: some View {
-        Form {
+        KursbulForm {
             Section {
-                Text(enabled ? "dues.reminder.on" : "dues.reminder.off").foregroundStyle(.secondary)
+                Text(enabled ? "dues.reminder.on" : "dues.reminder.off").foregroundStyle(KursbulColor.muted)
                 Stepper("dues.reminder.start \(start)", value: $start, in: 1...28)
                 Stepper("dues.reminder.end \(end)", value: $end, in: start...28)
-                AsyncButton("action.save", runner: runner) {
+                AsyncButton("action.save", prominent: true, runner: runner) {
                     let answer = try await appModel.api.send(DuesReminderEndpoints.put(providerId: provider.id, courseId: courseId,
                                                                                        DuesReminderRequest(startDay: start, endDay: end)))
                     enabled = answer.enabled
@@ -954,11 +938,11 @@ struct KurumDuesPage: View {
         let api = appModel.api
         let p = provider.id
         let overdue = overdueOnly
-        List {
+        KursbulList {
             ResourceSection(title: "dues.totals", fetch: { try await api.send(DuesProviderEndpoints.totals(providerId: p)) }) { totals in
-                LabeledContent("dues.recorded", value: "\(totals.totalCount) · \(moneyText(totals.totalAmount, currency: totals.currency))")
+                ValueRow(label: "dues.recorded", value: moneyText(totals.totalAmount, currency: totals.currency))
                 ForEach(Array((totals.courses ?? []).enumerated()), id: \.offset) { _, row in
-                    LabeledContent(row.courseName ?? "", value: moneyText(row.total, currency: totals.currency))
+                    ValueRow(verbatim: row.courseName ?? "", value: moneyText(row.total, currency: totals.currency))
                 }
             }
             Section {
@@ -967,15 +951,13 @@ struct KurumDuesPage: View {
                 }
                 Toggle("dues.overdueOnly", isOn: $overdueOnly)
             }
-            Section("dues.status") {
+            KursbulSection("dues.status") {
                 IndexedPagedRows(fetch: { page in
                     try await api.send(DuesProviderEndpoints.status(providerId: p, overdueOnly: overdue, page: page, size: 30))
                 }) { row in
-                    VStack(alignment: .leading) {
-                        Text(fullName(row.firstName, row.lastName)).bold()
-                        Text(row.courseName ?? "").foregroundStyle(.secondary)
-                        if let until = row.paidUntil { Text("dues.paidUntil \(dayText(until))").font(.caption) }
-                        if row.overdue == true { Text("dues.overdue").font(.caption).foregroundStyle(.red) }
+                    TitledRow(fullName(row.firstName, row.lastName), row.courseName,
+                              row.paidUntil.map { String(localized: "dues.paidUntil \(dayText($0))") }) {
+                        if row.overdue == true && !overdue { StatusLabel(text: String(localized: "dues.overdue"), tone: .bad) }
                     }
                 }
                 .id(overdue)

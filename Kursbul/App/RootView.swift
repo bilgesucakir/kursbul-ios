@@ -94,8 +94,9 @@ private struct OfflineView: View {
             Button("action.retry") {
                 Task { await appModel.restore() }
             }
-            .buttonStyle(.borderedProminent)
+            .filledStyle()
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(KursbulColor.background)
     }
 }
@@ -113,6 +114,7 @@ private struct UnsupportedAccountView: View {
                 Task { await appModel.signOut() }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(KursbulColor.background)
     }
 }

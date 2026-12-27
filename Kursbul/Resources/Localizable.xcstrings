@@ -262,7 +262,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engellediğin kurum yok."
+            "value": "Engellediğiniz kurum yok."
           }
         }
       }
@@ -381,7 +381,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kursbul’da sende kayıtlı tüm verilerin bir JSON dosyası olarak hazırlanır. Günde en fazla 5 kez."
+            "value": "Kursbul’da sizinle ilgili kayıtlı tüm veriler bir JSON dosyası olarak hazırlanır. Günde en fazla 5 kez."
           }
         }
       }
@@ -415,7 +415,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "E-postana bir kod gönderildi. Geldiyse buraya yaz."
+            "value": "E-postanıza bir kod gönderildi. Geldiyse buraya yazın."
           }
         }
       }
@@ -466,7 +466,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir kurumun tek sahibiysen önce kurumu sil ya da başka bir sahip ekle."
+            "value": "Bir kurumun tek yöneticisiyseniz önce kurumu silin ya da başka bir yönetici ekleyin."
           }
         }
       }
@@ -483,7 +483,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hesabın, başvuruların ve mesajların kalıcı olarak silinir. Bu geri alınamaz."
+            "value": "Hesabınız, başvurularınız ve mesajlarınız kalıcı olarak silinir. Bu geri alınamaz."
           }
         }
       }
@@ -517,7 +517,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hesabın kalıcı olarak silinecek."
+            "value": "Hesabınız kalıcı olarak silinecek."
           }
         }
       }
@@ -585,7 +585,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "E-posta adresin değişti. Diğer oturumlar kapandı."
+            "value": "E-posta adresiniz değişti. Diğer oturumlar kapandı."
           }
         }
       }
@@ -619,7 +619,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeni adrese bir kod gönderildi. Geldiyse buraya yaz."
+            "value": "Yeni adrese bir kod gönderildi. Geldiyse buraya yazın."
           }
         }
       }
@@ -687,7 +687,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "E-posta adresini Güvenlik sayfasında değiştirebilirsin."
+            "value": "E-posta adresinizi Güvenlik sayfasında değiştirebilirsiniz."
           }
         }
       }
@@ -721,7 +721,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçtiğin branşlardan biri artık yok. Listeyi yenile."
+            "value": "Seçtiğiniz branşlardan biri artık yok. Listeyi yenileyin."
           }
         }
       }
@@ -772,7 +772,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son giriş yöntemini kaldıramazsın."
+            "value": "Son giriş yöntemini kaldıramazsınız."
           }
         }
       }
@@ -840,7 +840,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hesapta şifre yok; e-postana gelen kodu kullan."
+            "value": "Bu hesapta şifre yok; e-postanıza gelen kodu kullanın."
           }
         }
       }
@@ -857,7 +857,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giriş doğrulanamadı. Tekrar dene."
+            "value": "Giriş doğrulanamadı. Tekrar deneyin."
           }
         }
       }
@@ -874,7 +874,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurumun tek sahibisin. Önce kurumu sil ya da başka bir sahip ekle."
+            "value": "Kurumun tek yöneticisisiniz. Önce kurumu silin ya da başka bir yönetici ekleyin."
           }
         }
       }
@@ -1015,7 +1015,7 @@
         }
       }
     },
-    "acct.interests.hint %1$lld %2$lld": {
+    "acct.interests.hint %lld %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1032,16 +1032,6 @@
         }
       }
     },
-    "acct.interests.hint %lld %lld": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "new",
-            "value": "acct.interests.hint %1$lld %2$lld"
-          }
-        }
-      }
-    },
     "acct.interests.limit": {
       "extractionState": "manual",
       "localizations": {
@@ -1054,7 +1044,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En fazla 20 branş seçebilirsin."
+            "value": "En fazla 20 branş seçebilirsiniz."
           }
         }
       }
@@ -1343,7 +1333,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bununla bir daha giriş yapamazsın."
+            "value": "Bununla bir daha giriş yapamazsınız."
           }
         }
       }
@@ -1513,7 +1503,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mevcut şifreni yaz."
+            "value": "Mevcut şifrenizi yazın."
           }
         }
       }
@@ -1530,7 +1520,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şifre değişince tüm oturumlar kapanır, yeniden giriş yaparsın."
+            "value": "Şifre değişince tüm oturumlar kapanır, yeniden giriş yaparsınız."
           }
         }
       }
@@ -1938,7 +1928,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Planındaki kurs sınırına ulaştın."
+            "value": "Planınızdaki kurs sınırına ulaştınız."
           }
         }
       }
@@ -1955,7 +1945,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurum bilgilerini tamamlamadan kurs yayınlayamazsın."
+            "value": "Kurum bilgilerini tamamlamadan kurs yayınlayamazsınız."
           }
         }
       }
@@ -1972,7 +1962,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başka biri bu kaydı değiştirdi. Sayfa yenilendi, tekrar dene."
+            "value": "Başka biri bu kaydı değiştirdi. Sayfa yenilendi, tekrar deneyin."
           }
         }
       }
@@ -2313,6 +2303,1485 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mesajlara git"
+          }
+        }
+      }
+    },
+    "activity.ACCOUNT_DATA_EXPORTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data downloaded"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veriler indirildi"
+          }
+        }
+      }
+    },
+    "activity.ACCOUNT_EMAIL_CHANGED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email address changed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta adresi değişti"
+          }
+        }
+      }
+    },
+    "activity.ACCOUNT_INTERESTS_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interests updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlgi alanları güncellendi"
+          }
+        }
+      }
+    },
+    "activity.ACCOUNT_LEGAL_ACCEPTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legal texts accepted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yasal metinler kabul edildi"
+          }
+        }
+      }
+    },
+    "activity.ACCOUNT_PROFILE_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil güncellendi"
+          }
+        }
+      }
+    },
+    "activity.ACCOUNT_SESSION_REVOKED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session ended"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum sonlandırıldı"
+          }
+        }
+      }
+    },
+    "activity.ANNOUNCEMENT_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Announcement added"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duyuru eklendi"
+          }
+        }
+      }
+    },
+    "activity.ANNOUNCEMENT_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Announcement deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duyuru silindi"
+          }
+        }
+      }
+    },
+    "activity.ANNOUNCEMENT_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Announcement updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duyuru güncellendi"
+          }
+        }
+      }
+    },
+    "activity.APPLICATION_HEALTH_CONSENT_WITHDRAWN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health data consent withdrawn"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık bilgisi onayı geri çekildi"
+          }
+        }
+      }
+    },
+    "activity.APPLICATION_STATUS_CHANGED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Application status changed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvurunun durumu değişti"
+          }
+        }
+      }
+    },
+    "activity.APPLICATION_SUBMITTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Application sent"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuru gönderildi"
+          }
+        }
+      }
+    },
+    "activity.ATTENDANCE_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendance taken"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklama alındı"
+          }
+        }
+      }
+    },
+    "activity.ATTENDANCE_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendance deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklama silindi"
+          }
+        }
+      }
+    },
+    "activity.ATTENDANCE_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendance updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklama güncellendi"
+          }
+        }
+      }
+    },
+    "activity.CONVERSATION_BLOCKED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation blocked"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşma engellendi"
+          }
+        }
+      }
+    },
+    "activity.CONVERSATION_STARTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation started"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşma başlatıldı"
+          }
+        }
+      }
+    },
+    "activity.CONVERSATION_UNBLOCKED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation unblocked"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşmanın engeli kaldırıldı"
+          }
+        }
+      }
+    },
+    "activity.COURSE_ARCHIVED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course archived"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs arşivlendi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course added"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs eklendi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs silindi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_DISCOUNT_CHANGED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course discount changed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs indirimi değişti"
+          }
+        }
+      }
+    },
+    "activity.COURSE_DUPLICATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course copied"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs kopyalandı"
+          }
+        }
+      }
+    },
+    "activity.COURSE_JOIN_ACCEPTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join request accepted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteği kabul edildi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_JOIN_CODE_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join code created"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım kodu oluşturuldu"
+          }
+        }
+      }
+    },
+    "activity.COURSE_JOIN_CODE_RENEWED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join code renewed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım kodu yenilendi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_JOIN_CODE_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join code updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım kodu güncellendi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_JOIN_EXPIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join request expired"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteğinin süresi doldu"
+          }
+        }
+      }
+    },
+    "activity.COURSE_JOIN_REJECTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join request declined"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteği reddedildi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_JOIN_SUBMITTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join request sent"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteği gönderildi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_JOIN_WITHDRAWN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join request withdrawn"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteği geri çekildi"
+          }
+        }
+      }
+    },
+    "activity.COURSE_PUBLISHED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course published"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs yayınlandı"
+          }
+        }
+      }
+    },
+    "activity.COURSE_UNPUBLISHED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course unpublished"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs yayından kaldırıldı"
+          }
+        }
+      }
+    },
+    "activity.COURSE_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs güncellendi"
+          }
+        }
+      }
+    },
+    "activity.DUES_CANCELLED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dues cancelled"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aidat iptal edildi"
+          }
+        }
+      }
+    },
+    "activity.DUES_CORRECTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dues corrected"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aidat düzeltildi"
+          }
+        }
+      }
+    },
+    "activity.DUES_RECORDED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dues recorded"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aidat kaydedildi"
+          }
+        }
+      }
+    },
+    "activity.EQUIPMENT_ADJUSTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment count corrected"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme sayımı düzeltildi"
+          }
+        }
+      }
+    },
+    "activity.EQUIPMENT_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment added"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme eklendi"
+          }
+        }
+      }
+    },
+    "activity.EQUIPMENT_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme silindi"
+          }
+        }
+      }
+    },
+    "activity.EQUIPMENT_GIVEN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment given out"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme verildi"
+          }
+        }
+      }
+    },
+    "activity.EQUIPMENT_IMPORTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment uploaded from Excel"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme Excel dosyasından yüklendi"
+          }
+        }
+      }
+    },
+    "activity.EQUIPMENT_QUANTITY_INCREASED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment count raised"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme adedi artırıldı"
+          }
+        }
+      }
+    },
+    "activity.EQUIPMENT_RETURNED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment taken back"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme geri alındı"
+          }
+        }
+      }
+    },
+    "activity.EQUIPMENT_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme güncellendi"
+          }
+        }
+      }
+    },
+    "activity.EVENT_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event added"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinlik eklendi"
+          }
+        }
+      }
+    },
+    "activity.EVENT_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinlik silindi"
+          }
+        }
+      }
+    },
+    "activity.EVENT_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinlik güncellendi"
+          }
+        }
+      }
+    },
+    "activity.EXPORT_APPLICANTS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applicant list downloaded"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuru listesi indirildi"
+          }
+        }
+      }
+    },
+    "activity.EXPORT_ATTENDANCE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendance downloaded"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklama indirildi"
+          }
+        }
+      }
+    },
+    "activity.EXPORT_DUES": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dues list downloaded"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aidat listesi indirildi"
+          }
+        }
+      }
+    },
+    "activity.EXPORT_EQUIPMENT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment list downloaded"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme listesi indirildi"
+          }
+        }
+      }
+    },
+    "activity.EXPORT_STATS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics downloaded"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstatistik indirildi"
+          }
+        }
+      }
+    },
+    "activity.EXPORT_SUMMARY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary downloaded"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özet indirildi"
+          }
+        }
+      }
+    },
+    "activity.FA_ENABLED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two-step verification turned on"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki adımlı doğrulama açıldı"
+          }
+        }
+      }
+    },
+    "activity.FA_ENROLMENT_STARTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two-step verification setup started"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki adımlı doğrulama kurulumu başladı"
+          }
+        }
+      }
+    },
+    "activity.FA_RECOVERY_CODE_USED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery code used"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurtarma kodu kullanıldı"
+          }
+        }
+      }
+    },
+    "activity.IMAGE_ADDED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture added"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görsel eklendi"
+          }
+        }
+      }
+    },
+    "activity.IMAGE_REMOVED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görsel silindi"
+          }
+        }
+      }
+    },
+    "activity.IMAGE_REORDERED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pictures reordered"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görsellerin sırası değişti"
+          }
+        }
+      }
+    },
+    "activity.INVITATION_REVOKED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitation withdrawn"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davet geri alındı"
+          }
+        }
+      }
+    },
+    "activity.LOCATION_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location added"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konum eklendi"
+          }
+        }
+      }
+    },
+    "activity.LOCATION_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konum silindi"
+          }
+        }
+      }
+    },
+    "activity.LOCATION_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konum güncellendi"
+          }
+        }
+      }
+    },
+    "activity.MEMBERSHIP_ATTACHED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membership attached"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üyelik bağlandı"
+          }
+        }
+      }
+    },
+    "activity.MEMBERSHIP_CHANGED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membership changed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üyelik değişti"
+          }
+        }
+      }
+    },
+    "activity.MEMBERSHIP_REVOKED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membership revoked"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üyelik geri alındı"
+          }
+        }
+      }
+    },
+    "activity.MEMBER_INVITED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team invitation sent"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekibe davet gönderildi"
+          }
+        }
+      }
+    },
+    "activity.MEMBER_JOINED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined the team"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekibe katıldı"
+          }
+        }
+      }
+    },
+    "activity.MEMBER_LEFT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left the team"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekipten ayrıldı"
+          }
+        }
+      }
+    },
+    "activity.MEMBER_REMOVED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed from the team"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekipten çıkarıldı"
+          }
+        }
+      }
+    },
+    "activity.MEMBER_ROLE_CHANGED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team role changed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekip rolü değişti"
+          }
+        }
+      }
+    },
+    "activity.MESSAGE_SENT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message sent"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesaj gönderildi"
+          }
+        }
+      }
+    },
+    "activity.MONTHLY_SUMMARY_SENT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly summary sent"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık özet gönderildi"
+          }
+        }
+      }
+    },
+    "activity.PROVIDER_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider created"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum oluşturuldu"
+          }
+        }
+      }
+    },
+    "activity.PROVIDER_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum silindi"
+          }
+        }
+      }
+    },
+    "activity.PROVIDER_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider details updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum bilgileri güncellendi"
+          }
+        }
+      }
+    },
+    "activity.REPORT_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reported"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şikayet edildi"
+          }
+        }
+      }
+    },
+    "activity.RETENTION_RUN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Old records cleaned up"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eski kayıtlar temizlendi"
+          }
+        }
+      }
+    },
+    "activity.STUDENT_CREATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student added"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrenci eklendi"
+          }
+        }
+      }
+    },
+    "activity.STUDENT_DELETED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrenci silindi"
+          }
+        }
+      }
+    },
+    "activity.STUDENT_ENROLLED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student enrolled in a course"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrenci kursa eklendi"
+          }
+        }
+      }
+    },
+    "activity.STUDENT_ENROLMENT_ENDED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student enrolment ended"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrencinin kaydı bitti"
+          }
+        }
+      }
+    },
+    "activity.STUDENT_ENROLMENT_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student enrolment updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrencinin kaydı güncellendi"
+          }
+        }
+      }
+    },
+    "activity.STUDENT_STATUS_CHANGED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student status changed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrencinin durumu değişti"
+          }
+        }
+      }
+    },
+    "activity.STUDENT_UPDATED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student updated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrenci güncellendi"
+          }
+        }
+      }
+    },
+    "activity.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other action"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer işlem"
           }
         }
       }
@@ -2725,23 +4194,6 @@
         }
       }
     },
-    "apps.age %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Age %lld"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld yaş"
-          }
-        }
-      }
-    },
     "apps.ageLabel": {
       "extractionState": "manual",
       "localizations": {
@@ -2789,23 +4241,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Doğum tarihi"
-          }
-        }
-      }
-    },
-    "apps.course": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Course"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurs"
           }
         }
       }
@@ -2975,7 +4410,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buraya yazdığın neden ve not başvurana gösterilir."
+            "value": "Buraya yazdığınız neden ve not başvurana gösterilir."
           }
         }
       }
@@ -4850,57 +6285,6 @@
         }
       }
     },
-    "courses.accepting": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accepting applications"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Başvuru alıyor"
-          }
-        }
-      }
-    },
-    "courses.filter.all %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All (%lld)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tümü (%lld)"
-          }
-        }
-      }
-    },
-    "courses.filter.status %@ %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ (%2$lld)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ (%2$lld)"
-          }
-        }
-      }
-    },
     "courses.free": {
       "extractionState": "manual",
       "localizations": {
@@ -5492,23 +6876,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başlangıç"
-          }
-        }
-      }
-    },
-    "detail.status": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Status"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Durum"
           }
         }
       }
@@ -8882,16 +10249,16 @@
     "filter.clear": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temizle"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear"
+            "value": "Clear filters"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtreleri temizle"
           }
         }
       }
@@ -8943,6 +10310,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "District"
+          }
+        }
+      }
+    },
+    "filter.format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesson format"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ders biçimi"
           }
         }
       }
@@ -9168,19 +10552,19 @@
         }
       }
     },
-    "filter.what": {
+    "filter.type": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ne"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What"
+            "value": "Course type"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs türü"
           }
         }
       }
@@ -9300,6 +10684,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your password was changed. Sign in with the new one."
+          }
+        }
+      }
+    },
+    "forgot.lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta adresinizi yazın, size bir kod gönderelim."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your email address and we will send you a code."
           }
         }
       }
@@ -9888,7 +11289,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokasyon"
+            "value": "Konum"
           }
         },
         "en": {
@@ -10303,23 +11704,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapalı"
-          }
-        }
-      }
-    },
-    "info.complete": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The details are complete."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bilgiler tamam."
           }
         }
       }
@@ -11520,7 +12904,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokasyonu sil"
+            "value": "Konumu sil"
           }
         },
         "en": {
@@ -11537,7 +12921,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu lokasyon silinsin mi?"
+            "value": "Bu konum silinsin mi?"
           }
         },
         "en": {
@@ -11554,7 +12938,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokasyonu düzenle"
+            "value": "Konumu düzenle"
           }
         },
         "en": {
@@ -11588,7 +12972,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokasyon adı"
+            "value": "Konum adı"
           }
         },
         "en": {
@@ -11622,7 +13006,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeni lokasyon"
+            "value": "Yeni konum"
           }
         },
         "en": {
@@ -12279,23 +13663,6 @@
         }
       }
     },
-    "messages.placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mesajınız"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your message"
-          }
-        }
-      }
-    },
     "messages.unread %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -12455,7 +13822,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tümünü okundu yap"
+            "value": "Tümünü okundu işaretle"
           }
         },
         "en": {
@@ -12755,19 +14122,36 @@
         }
       }
     },
-    "panel.pages": {
+    "panel.pages.kurum": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provider pages"
-          }
-        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurum sayfaları"
+            "value": "Kurum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider"
+          }
+        }
+      }
+    },
+    "panel.pages.manage": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yönetim"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Management"
           }
         }
       }
@@ -13078,23 +14462,6 @@
         }
       }
     },
-    "profile.promotions": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Promotions"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kampanyalar"
-          }
-        }
-      }
-    },
     "profile.saved": {
       "extractionState": "manual",
       "localizations": {
@@ -13125,57 +14492,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çıkış yap"
-          }
-        }
-      }
-    },
-    "promo.code %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kod: %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Code: %@"
-          }
-        }
-      }
-    },
-    "promo.ends %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Son gün: %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ends %@"
-          }
-        }
-      }
-    },
-    "promo.open": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kampanyaya git"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open the promotion"
           }
         }
       }
@@ -13441,7 +14757,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokasyonlar"
+            "value": "Konumlar"
           }
         },
         "en": {
@@ -13554,19 +14870,36 @@
         }
       }
     },
+    "register.lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birkaç bilgiyle hesabınızı açın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open your account with a few details."
+          }
+        }
+      }
+    },
     "register.passwordHint": {
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En az 8 karakter."
+            "value": "10–128 karakter; en az bir harf ve bir rakam içermeli."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "At least 8 characters."
+            "value": "10–128 characters with at least one letter and one digit."
           }
         }
       }
@@ -13747,7 +15080,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şikâyet et"
+            "value": "Şikayet et"
           }
         },
         "en": {
@@ -13798,7 +15131,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şikâyetiniz alındı"
+            "value": "Şikayetiniz alındı"
           }
         },
         "en": {
@@ -13815,7 +15148,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şikâyet et"
+            "value": "Şikayet et"
           }
         },
         "en": {
@@ -13832,13 +15165,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Owner"
+            "value": "Provider manager"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sahip"
+            "value": "Kurum yöneticisi"
           }
         }
       }
@@ -13849,13 +15182,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Staff"
+            "value": "Provider staff"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personel"
+            "value": "Kurum çalışanı"
           }
         }
       }
@@ -13958,6 +15291,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Providers"
+          }
+        }
+      }
+    },
+    "search.types": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs türü"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course type"
           }
         }
       }
@@ -14144,7 +15494,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu e-postayla bir hesap var ama doğrulanmamış. Önce e-postanı doğrula, sonra giriş yap."
+            "value": "Bu e-postayla bir hesap var ama doğrulanmamış. Önce e-postanızı doğrulayın, sonra giriş yapın."
           }
         }
       }
@@ -14546,13 +15896,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accept the Terms of Use and the Privacy Notice to continue."
+            "value": "To continue, accept the Terms of Use and tick that you have read the Privacy Notice."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devam etmek için Kullanım Şartları'nı ve Aydınlatma Metni'ni kabul et."
+            "value": "Devam etmek için Kullanım Şartları'nı kabul edin ve Aydınlatma Metni'ni okuduğunuzu işaretleyin."
           }
         }
       }
@@ -14569,7 +15919,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Google hesabı veya e-posta için zaten bir hesap var. Vazgeçip giriş yap."
+            "value": "Bu Google hesabı veya e-posta için zaten bir hesap var. Vazgeçip giriş yapın."
           }
         }
       }
@@ -14586,7 +15936,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kayıt süresi doldu. Vazgeçip Google ile yeniden giriş yap."
+            "value": "Kayıt süresi doldu. Vazgeçip Google ile yeniden giriş yapın."
           }
         }
       }
@@ -14603,7 +15953,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yasal metinler güncellendi. Oku ve tekrar dene."
+            "value": "Yasal metinler güncellendi. Okuyup tekrar deneyin."
           }
         }
       }
@@ -14648,30 +15998,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I accept the Privacy Notice"
+            "value": "I have read the Privacy Notice"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aydınlatma Metni'ni kabul ediyorum"
-          }
-        }
-      }
-    },
-    "social.readDocument": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Read the text"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metni oku"
+            "value": "Aydınlatma Metni'ni okudum"
           }
         }
       }
@@ -14722,7 +16055,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaydını tamamla"
+            "value": "Kaydınızı tamamlayın"
           }
         }
       }
@@ -15050,23 +16383,6 @@
         }
       }
     },
-    "stats.accepted": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accepted"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kabul edilen"
-          }
-        }
-      }
-    },
     "stats.applications": {
       "extractionState": "manual",
       "localizations": {
@@ -15301,23 +16617,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Önceki dönem: %lld"
-          }
-        }
-      }
-    },
-    "stats.rejected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rejected"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reddedilen"
           }
         }
       }
@@ -15934,23 +17233,6 @@
         }
       }
     },
-    "students.total": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toplam öğrenci"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total students"
-          }
-        }
-      }
-    },
     "tab.account": {
       "extractionState": "manual",
       "localizations": {
@@ -16240,23 +17522,6 @@
         }
       }
     },
-    "team.manage": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ekibi yönet"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manage the team"
-          }
-        }
-      }
-    },
     "team.members": {
       "extractionState": "manual",
       "localizations": {
@@ -16405,7 +17670,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engellenen kişiye mesaj gönderemezsin ve o da sana yazamaz."
+            "value": "Engellenen kişiye mesaj gönderemezsiniz ve o da size yazamaz."
           }
         }
       }
@@ -16439,7 +17704,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kişiyi engelledin. Mesaj göndermek için engeli kaldır."
+            "value": "Bu kişiyi engellediniz. Mesaj göndermek için engeli kaldırın."
           }
         }
       }
@@ -16984,6 +18249,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Browse courses"
+          }
+        }
+      }
+    },
+    "feature.CHAT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaging"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajlaşma"
           }
         }
       }

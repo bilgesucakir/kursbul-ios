@@ -15,72 +15,30 @@ struct SocialSignupView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: KursbulSpacing.s3) {
-                Text("social.title")
-                    .font(KursbulFont.title)
-                    .foregroundStyle(KursbulColor.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, KursbulSpacing.s7)
+        NavigationStack {
+            AuthPage(lead: "register.lead") {
                 if let email = model.email {
-                    Text(email)
-                        .font(KursbulFont.body)
-                        .foregroundStyle(KursbulColor.muted)
+                    Text(email).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
                 }
-
-                TextField("social.firstName", text: $model.firstName)
+                TextField("social.firstName", text: $model.firstName, prompt: fieldPrompt("social.firstName"))
                     .textContentType(.givenName)
-                    .textFieldStyle(.roundedBorder)
-                TextField("social.lastName", text: $model.lastName)
+                    .authField()
+                TextField("social.lastName", text: $model.lastName, prompt: fieldPrompt("social.lastName"))
                     .textContentType(.familyName)
-                    .textFieldStyle(.roundedBorder)
-                DatePicker("social.birthDate", selection: $model.birthDate, in: ...Date(), displayedComponents: .date)
-
-                Picker("social.accountType", selection: $model.accountType) {
-                    Text("social.accountType.user").tag(SignUpAccountType.user)
-                    Text("social.accountType.provider").tag(SignUpAccountType.providerManager)
-                }
-                .pickerStyle(.segmented)
-
-                consent("social.terms", isOn: $model.acceptedTerms, document: model.versions?.terms)
-                consent("social.privacy", isOn: $model.acceptedPrivacy, document: model.versions?.privacy)
-
-                if let failure = model.failure {
-                    Text(failure.message)
-                        .font(KursbulFont.small)
-                        .foregroundStyle(KursbulColor.error)
-                        .accessibilityIdentifier("social.error")
-                }
-
-                Button {
-                    Task { await model.submit() }
-                } label: {
-                    Group {
-                        if model.isWorking { ProgressView() } else { Text("social.submit") }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: KursbulSpacing.tapTarget)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(model.isWorking)
-
-                Button("social.cancel") { appModel.cancelSocialSignup() }
-                    .frame(maxWidth: .infinity)
+                    .authField()
+                BirthDateAndTypeFields(birthDate: $model.birthDate, accountType: $model.accountType)
+                LegalToggle(title: "social.terms", isOn: $model.acceptedTerms, document: model.versions?.terms)
+                LegalToggle(title: "social.privacy", isOn: $model.acceptedPrivacy, document: model.versions?.privacy)
+                FieldProblem(text: model.failure?.message)
+                    .accessibilityIdentifier("social.error")
+                AuthSubmitButton("social.submit", isWorking: model.isWorking) { await model.submit() }
+            } footer: {}
+            .navigationTitle("social.title")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("social.cancel") { appModel.cancelSocialSignup() } }
             }
-            .padding(KursbulSpacing.s5)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .background(KursbulColor.background)
         .task { await model.loadLegal() }
-    }
-
-    private func consent(_ title: LocalizedStringKey, isOn: Binding<Bool>, document: LegalDocument?) -> some View {
-        HStack {
-            Toggle(title, isOn: isOn)
-            if let document, let url = URL(string: Locale.current.language.languageCode?.identifier == "tr" ? document.urlTr : document.urlEn) {
-                Link(destination: url) { Image(systemName: "doc.text") }
-                    .accessibilityLabel(Text("social.readDocument"))
-            }
-        }
     }
 }
 

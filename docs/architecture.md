@@ -24,11 +24,11 @@ kursbul-ios/
     Features/
       Auth/                   sign in, sign up, verify email, forgot password, social sign-up
       Search/                 Kurs ara: filters, list, map (MapKit), course page
-      MyCourses/  Saved/  Applications/  Messages/  Promotions/  Profile/
+      MyCourses/  Saved/  Applications/  Messages/  Profile/
       Panel/                  Genel bakış, Kurslar, Başvurular, Mesajlar, İstatistikler, Kurum (Bilgiler, Konumlar, Ekip, Üyelik, Ayarlar)
     Resources/
       Assets.xcassets         colours (light / dark), app icon
-      Fonts/                  Alegreya Sans .ttf + OFL.txt
+      Fonts/                  Figtree.ttf + Figtree-OFL.txt
       Localizable.xcstrings   tr (main), en
       PrivacyInfo.xcprivacy
   KursbulTests/               app-side unit tests (view models with a fake APIClient)
@@ -37,7 +37,7 @@ kursbul-ios/
 
 One feature folder holds its views and their `@Observable` models. Features talk to the API only through `KursbulKit`.
 
-Pages (2026-12-13): `Features/Search` (Ara, course and kurum pages, saved, promotions), `Features/User` (apply, Başvurularım, Kurslarım, Kurs alanı, joins, Mesajlar), `Features/Notifications`, `Features/Auth` (sign-in, sign-up, forgot password, gates), `Features/Panel` (`KurumCoursePages`, `KurumManagePages` next to the earlier panel pages); shared plain building blocks in `Design/PageKit.swift`. Regenerate the API layer with `python3 tools/generate-api.py` (reads `../kursbul-api`) after an API change, then run `swift test`. Earlier skeleton note (iOS 0): the empty screens lived together in `Features/Placeholders.swift` (removed), the user tab bar in `Features/UserTabView.swift`, the panel tab bar with Özet and the Kurum list in `Features/Panel/PanelTabView.swift`; each screen moves to its own folder when it is built. `Design/UserFacingText.swift` maps `ValidationIssue` and `APIError` to string-catalog keys. `KursbulKit` has `API/` (APIClient, Endpoint, APIError, JSONCoding, LocalDate, HTTPTransport, UnknownCaseCodable), `Auth/` (TokenStore, AuthSession), `Models/` (Auth, Accounts: doc 13 and 17) and `Validation/`.
+Pages (2026-12-13): `Features/Search` (Ara, course and kurum pages, saved), `Features/User` (apply, Başvurularım, Kurslarım, Kurs alanı, joins, Mesajlar), `Features/Notifications`, `Features/Auth` (sign-in, sign-up, forgot password, gates), `Features/Panel` (`KurumCoursePages`, `KurumManagePages` next to the earlier panel pages); shared plain building blocks in `Design/PageKit.swift`. Regenerate the API layer with `python3 tools/generate-api.py` (reads `../kursbul-api`) after an API change, then run `swift test`. Earlier skeleton note (iOS 0): the empty screens lived together in `Features/Placeholders.swift` (removed), the user tab bar in `Features/UserTabView.swift`, the panel tab bar with Özet and the Kurum list in `Features/Panel/PanelTabView.swift`; each screen moves to its own folder when it is built. `Design/UserFacingText.swift` maps `ValidationIssue` and `APIError` to string-catalog keys. `KursbulKit` has `API/` (APIClient, Endpoint, APIError, JSONCoding, LocalDate, HTTPTransport, UnknownCaseCodable), `Auth/` (TokenStore, AuthSession), `Models/` (Auth, Accounts: doc 13 and 17) and `Validation/`.
 
 ## 2. Layers
 
@@ -76,7 +76,7 @@ Same screens and words as the web spec (`kursbul-vue-ui/docs/sides/*.md`, `docs/
 
 | Side | Tab bar |
 |---|---|
-| User | **Ara** (search), **Kurslarım**, **Başvurularım**, **Mesajlar**, **Profil** (Kaydettiklerim and Kampanyalar inside Profil; Bildirimler from the bell on Ara and Kurslarım) |
+| User | **Ara** (search), **Kurslarım**, **Başvurularım**, **Mesajlar**, **Profil** (Kaydettiklerim inside Profil; Bildirimler from the bell on Ara and Kurslarım) |
 | Kurum manager | **Kurs ara**, **Kurum paneli**, **Bildirimler**, **Profil**. Kurum paneli opens on Özet with the page list: Kurslar, Öğrenciler, Aidat, Malzeme, Başvurular, Mesajlar, İstatistikler, Kurum (Bilgiler, Konumlar, Ekip, Üyelik, Ayarlar) |
 
 Owner decision 2026-12-13, same on iOS and Android; written in web `docs/sides/user.md` section 3 and `docs/sides/provider.md` section 7. Details: [roadmap.md](roadmap.md) section 1.
@@ -90,7 +90,6 @@ Owner decision 2026-12-13, same on iOS and Android; written in web `docs/sides/u
 | Membership | StoreKit 2 | `appAccountToken` = provider id; send the JWS to the attach endpoint (doc 27); restore purchases button |
 | Push | later | the API has no device-token endpoints yet (doc 20); the in-app notification list works without push |
 | Exports (xlsx / pdf) | share sheet | download to a temporary file, offer the share sheet, delete the file after |
-| Clipboard (promotion codes) | `UIPasteboard` | only on the button tap |
 
 ## 7. Tests
 

@@ -22,7 +22,7 @@ struct ThreadScreen: View {
         Group {
             switch model.state {
             case .loading: ProgressView()
-            case .forbidden(let code): Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(.secondary)
+            case .forbidden(let code): Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
             case .failed:
                 VStack(spacing: 12) {
                     Text("page.failed").font(KursbulFont.body)
@@ -32,6 +32,9 @@ struct ThreadScreen: View {
                 ThreadView(provider: provider, row: row, api: api)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(KursbulColor.background)
+        .navyBar()
         .task { await model.loadIfNeeded() }
     }
 }
@@ -41,7 +44,6 @@ struct ThreadView: View {
     @State private var draft = ""
     @State private var confirmBlock = false
     @State private var reportedMessage: UUID?
-    @FocusState private var focused: Bool
 
     init(provider: ProviderSummary, row: ConversationRow, api: APIClient) {
         _model = State(initialValue: ThreadModel(api: api, providerId: provider.id, thread: row))
@@ -52,11 +54,11 @@ struct ThreadView: View {
     var body: some View {
         VStack(spacing: 0) {
             messages
-            Divider()
             composer
         }
+        .background(KursbulColor.background)
+        .navyBar()
         .navigationTitle("\(model.thread.userFirstName) \(model.thread.userLastName)")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -66,7 +68,7 @@ struct ThreadView: View {
                         Button("thread.block", role: .destructive) { confirmBlock = true }
                     }
                 } label: {
-                    Label("thread.menu", systemImage: "ellipsis.circle")
+                    Label("thread.menu", systemImage: "ellipsis")
                 }
             }
         }
@@ -93,21 +95,21 @@ struct ThreadView: View {
     private var messages: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 8) {
+                VStack(spacing: KursbulSpacing.s2) { // not lazy: a lazy stack guesses heights and opens above the last message
                     if model.hasOlder {
                         Button("thread.older") { Task { await model.loadOlder() } }
                             .font(KursbulFont.body)
                             .frame(minHeight: KursbulSpacing.tapTarget)
                     }
                     if let code = model.forbidden {
-                        Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(.secondary)
+                        Text(forbiddenText(code)).font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
                     } else if model.failed {
                         Text("page.failed").font(KursbulFont.body)
                         Button("action.retry") { Task { await model.load() } }
                     } else if model.isLoading && model.messages.isEmpty {
                         ProgressView().padding()
                     } else if model.messages.isEmpty {
-                        Text("thread.empty").font(KursbulFont.body).foregroundStyle(.secondary).padding()
+                        Text("thread.empty").font(KursbulFont.body).foregroundStyle(KursbulColor.muted).padding()
                     }
                     ForEach(model.messages) { message in
                         MessageBubble(message: message, report: { reportedMessage = message.id }).id(message.id)
@@ -116,6 +118,7 @@ struct ThreadView: View {
                 .padding(.horizontal)
                 .padding(.vertical, 8)
             }
+            .defaultScrollAnchor(.bottom)
             .onChange(of: model.messages.last?.id) { _, last in
                 guard let last else { return }
                 withAnimation { proxy.scrollTo(last, anchor: .bottom) }
@@ -125,29 +128,14 @@ struct ThreadView: View {
 
     @ViewBuilder private var composer: some View {
         if model.canSend {
-            HStack(alignment: .bottom, spacing: 8) {
-                TextField("thread.placeholder", text: $draft, axis: .vertical)
-                    .lineLimit(1...5)
-                    .font(KursbulFont.body)
-                    .textFieldStyle(.roundedBorder)
-                    .focused($focused)
-                Button {
-                    let text = draft
-                    Task {
-                        if await model.send(text) { draft = "" }
-                    }
-                } label: {
-                    Image(systemName: "paperplane.fill").frame(minWidth: KursbulSpacing.tapTarget, minHeight: KursbulSpacing.tapTarget)
-                }
-                .accessibilityLabel(Text("action.send"))
-                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.count > Self.limit || model.isBusy)
+            ChatComposer(placeholder: "thread.placeholder", draft: $draft, limit: Self.limit, isBusy: model.isBusy) {
+                let text = draft
+                if await model.send(text) { draft = "" }
             }
-            .padding(.horizontal)
-            .padding(.vertical, 6)
         } else {
             Text(model.isBlocked ? "thread.blockedByMe" : "thread.cannotSend")
                 .font(KursbulFont.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(KursbulColor.muted)
                 .frame(maxWidth: .infinity)
                 .padding()
         }
@@ -168,27 +156,13 @@ private struct MessageBubble: View {
                 }
             }
             .font(KursbulFont.body)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(KursbulColor.muted)
             .frame(maxWidth: .infinity)
             .multilineTextAlignment(.center)
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)
         } else {
-            HStack {
-                if message.own { Spacer(minLength: 40) }
-                VStack(alignment: message.own ? .trailing : .leading, spacing: 2) {
-                    Text(message.body ?? "")
-                        .font(KursbulFont.body)
-                        .padding(10)
-                        .background(message.own ? Color.accentColor.opacity(0.2) : Color(.secondarySystemBackground),
-                                    in: RoundedRectangle(cornerRadius: 12))
-                    Text(dateTimeText(message.createdAt) ?? "")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                if !message.own { Spacer(minLength: 40) }
-            }
-            .accessibilityElement(children: .combine)
+            ChatBubble(text: message.body ?? "", own: message.own, date: message.createdAt)
             .contextMenu {
                 if !message.own {
                     Button("report.message", systemImage: "exclamationmark.bubble", role: .destructive, action: report)

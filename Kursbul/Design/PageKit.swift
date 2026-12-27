@@ -3,8 +3,7 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-// Plain building blocks shared by the pages built from the generated API layer. They use system styling on
-// purpose: the visual pass (DESIGN.md) comes later and will restyle these in one place.
+// Building blocks shared by the pages built from the generated API layer. The look is in `KursbulLists` and `KursbulPieces`.
 
 // MARK: Account
 
@@ -65,29 +64,46 @@ struct AsyncButton: View {
     let title: LocalizedStringKey
     var role: ButtonRole?
     var confirm: LocalizedStringKey?
+    /// The one main action of a form: a filled button over the whole width.
+    var prominent = false
     let runner: ActionRunner
     let action: @MainActor () async throws -> Void
     @State private var asking = false
 
-    init(_ title: LocalizedStringKey, role: ButtonRole? = nil, confirm: LocalizedStringKey? = nil,
+    init(_ title: LocalizedStringKey, role: ButtonRole? = nil, confirm: LocalizedStringKey? = nil, prominent: Bool = false,
          runner: ActionRunner, action: @escaping @MainActor () async throws -> Void) {
         self.title = title
         self.role = role
         self.confirm = confirm
+        self.prominent = prominent
         self.runner = runner
         self.action = action
     }
 
     var body: some View {
-        Button(role: role) {
-            if confirm != nil { asking = true } else { Task { await runner.run(action) } }
-        } label: {
-            Text(title).frame(minHeight: KursbulSpacing.tapTarget)
+        Group {
+            if prominent {
+                button.filledStyle()
+            } else {
+                button.compactRow()
+            }
         }
         .disabled(runner.isBusy)
         .confirmationDialog(confirm ?? "", isPresented: $asking, titleVisibility: .visible) {
             Button(title, role: role) { Task { await runner.run(action) } }
             Button("action.cancel", role: .cancel) {}
+        }
+    }
+
+    private var button: some View {
+        Button(role: role) {
+            if confirm != nil { asking = true } else { Task { await runner.run(action) } }
+        } label: {
+            if prominent {
+                Text(title).font(KursbulFont.button).frame(maxWidth: .infinity, minHeight: KursbulSpacing.s6)
+            } else {
+                Text(title)
+            }
         }
     }
 }
@@ -110,6 +126,7 @@ struct LoadingView<Value: Sendable, Content: View>: View {
             switch model.state {
             case .loading:
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(KursbulColor.background)
             case .forbidden(let code):
                 ContentUnavailableView { Text(forbiddenText(code)) }
             case .failed:
@@ -122,6 +139,7 @@ struct LoadingView<Value: Sendable, Content: View>: View {
                 content(value) { await model.load() }
             }
         }
+        .navyBar()
         .task { await model.loadIfNeeded() }
     }
 }
@@ -185,12 +203,19 @@ func fullName(_ first: String?, _ last: String?) -> String {
 
 func moneyText(_ amount: Decimal?, currency: String? = "TRY") -> String {
     guard let amount else { return "" }
-    return amount.formatted(.currency(code: currency ?? "TRY").locale(Locale.current))
+    // Whole amounts without ",00", as on the web.
+    let digits = amount == amount.rounded(0) ? 0 : 2
+    return amount.formatted(.currency(code: currency ?? "TRY").precision(.fractionLength(digits)).locale(Locale.current))
 }
 
 func dayText(_ date: LocalDate?) -> String {
     guard let date else { return "" }
     return date.date.formatted(date: .abbreviated, time: .omitted)
+}
+
+/// The same for a plain "2026-12-27" text from the API; the text itself when it is not a date.
+func dayText(iso text: String?) -> String? {
+    text.map { value in LocalDate(isoString: value).map { dayText($0) } ?? value }
 }
 
 extension LocalDate {
@@ -214,7 +239,7 @@ struct InfoRow: View {
 
     var body: some View {
         if let value, !value.isEmpty {
-            LabeledContent(label) { Text(value).multilineTextAlignment(.trailing) }
+            ValueRow(label: label, value: value)
         }
     }
 }
@@ -276,11 +301,12 @@ struct EnumPicker<Value: UnknownCaseCodable & CaseIterable>: View where Value.Al
 /// The same with "any" as the first choice.
 struct OptionalEnumPicker<Value: UnknownCaseCodable & CaseIterable>: View where Value.AllCases: RandomAccessCollection {
     let title: LocalizedStringKey
+    var none: LocalizedStringKey = "common.any"
     @Binding var selection: Value?
 
     var body: some View {
         Picker(title, selection: $selection) {
-            Text("common.any").tag(Value?.none)
+            Text(none).tag(Value?.none)
             ForEach(Array(Value.allCases.filter { $0 != Value.unknown }), id: \.self) { value in
                 Text(enumText(value)).tag(Value?.some(value))
             }
@@ -306,6 +332,51 @@ struct EnumMultiSelect<Value: UnknownCaseCodable & CaseIterable>: View where Val
     }
 }
 
+/// The values of an API enum this app knows.
+func knownCases<Value: UnknownCaseCodable & CaseIterable>(_ type: Value.Type) -> [Value] {
+    Value.allCases.filter { $0 != Value.unknown }
+}
+
+/// Several choices in one row: a native menu that stays open while picking; the picked ones show on the right.
+struct MultiChoiceRow<Value: Hashable>: View {
+    let title: LocalizedStringKey
+    let options: [Value]
+    let name: (Value) -> String
+    @Binding var selection: [Value]?
+
+    var body: some View {
+        LabeledContent {
+            Menu {
+                ForEach(options, id: \.self) { value in
+                    Toggle(name(value), isOn: Binding(
+                        get: { selection?.contains(value) ?? false },
+                        set: { on in
+                            // Kept in the order of the options.
+                            let list = options.filter { $0 == value ? on : selection?.contains($0) ?? false }
+                            selection = list.isEmpty ? nil : list
+                        }))
+                }
+            } label: {
+                HStack(spacing: KursbulSpacing.s1) {
+                    Text(picked).multilineTextAlignment(.trailing)
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
+                }
+                .foregroundStyle(KursbulColor.primary)
+            }
+            .menuActionDismissBehavior(.disabled)
+            .accessibilityLabel(Text(title))
+            .accessibilityValue(picked)
+        } label: {
+            Text(title).foregroundStyle(KursbulColor.ink)
+        }
+    }
+
+    private var picked: String {
+        guard let selection, !selection.isEmpty else { return String(localized: "common.any") }
+        return selection.map(name).joined(separator: ", ")
+    }
+}
+
 // MARK: Files
 
 /// Asks the API for a file (Excel, CSV, PDF) and opens the share sheet with it. The file lives in the temporary
@@ -319,26 +390,44 @@ struct DownloadButton: View {
     var body: some View {
         Button {
             Task {
-                await runner.run {
-                    let file = try await fetch()
-                    let name = file.fileName ?? "kursbul-export"
-                    let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
-                    try file.data.write(to: url, options: [.atomic, .completeFileProtection])
-                    fileURL = url
-                }
+                await runner.run { fileURL = try await fetch().temporaryURL() }
             }
         } label: {
             Label(title, systemImage: "square.and.arrow.down")
         }
         .disabled(runner.isBusy)
-        .sheet(item: Binding(get: { fileURL.map(SharedFile.init) }, set: { if $0 == nil { removeFile() } })) { shared in
-            ShareSheet(items: [shared.url]) { removeFile() }
+        .shareFile($fileURL)
+    }
+}
+
+extension DownloadedFile {
+    /// Puts the file in the temporary folder so it can be shared; `shareFile` deletes it afterwards.
+    func temporaryURL() throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName ?? "kursbul-export")
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        return url
+    }
+}
+
+extension View {
+    /// Opens the share sheet for the file and deletes the file when it closes. Put it outside a `Menu`.
+    func shareFile(_ url: Binding<URL?>) -> some View {
+        modifier(ShareFile(url: url))
+    }
+}
+
+private struct ShareFile: ViewModifier {
+    @Binding var url: URL?
+
+    func body(content: Content) -> some View {
+        content.sheet(item: Binding(get: { url.map(SharedFile.init) }, set: { if $0 == nil { remove() } })) { shared in
+            ShareSheet(items: [shared.url]) { remove() }
         }
     }
 
-    private func removeFile() {
-        if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
-        fileURL = nil
+    private func remove() {
+        if let url { try? FileManager.default.removeItem(at: url) }
+        url = nil
     }
 }
 
@@ -426,7 +515,7 @@ struct RemoteImage: View {
             AsyncImage(url: url) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
-                Color.secondary.opacity(0.1)
+                KursbulColor.sunk
             }
             .accessibilityHidden(true)
         }
