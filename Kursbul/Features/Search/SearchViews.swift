@@ -622,7 +622,9 @@ private struct PublicProviderContent: View {
                 InfoRow(label: "provider.activities", value: provider.activitiesText)
                 if let min = provider.ageMin, let max = provider.ageMax { InfoRow(label: "provider.ages", value: "\(min)–\(max)") }
                 InfoRow(label: "provider.athletes", value: provider.activeAthleteCount.map(String.init))
-                InfoRow(label: "provider.hours", value: provider.workingHoursText)
+            }
+            if provider.workingHours != nil || provider.workingHoursText?.isEmpty == false {
+                KursbulSection("info.hours") { WorkingHoursRows(hours: provider.workingHours, note: provider.workingHoursText) }
             }
             if hasContact {
                 KursbulSection("course.contact") {

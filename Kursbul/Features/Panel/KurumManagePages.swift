@@ -1,4 +1,5 @@
 import KursbulKit
+import MapKit
 import SwiftUI
 
 // Kurum paneli: Öğrenciler (doc 30), Malzeme (doc 34), kurum info edit and logo (docs 15, 25; no cover photo,
@@ -459,7 +460,7 @@ struct EquipmentPage: View {
             try await api.send(EquipmentLoanEndpoints.allLoans(providerId: p, itemId: chosen.itemId, q: q, status: chosen.apiLoanStatus,
                                                                overdueOnly: chosen.loanStatus == .late, sort: chosen.loanSort, page: page, size: 30))
         }) { loan in
-            LoanRow(provider: provider, loan: loan, showsItem: true, runner: runner) { token += 1 }
+            LoanRow(provider: provider, loan: loan, showsItem: true) { token += 1 }
         }
         .id(ListKey(query, token))
     }
@@ -470,18 +471,20 @@ private struct NewEquipmentView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismiss) private var dismiss
     @State private var request = EquipmentCreateRequest(name: "", quantity: 0)
+    @State private var quantity: Int?
     @State private var runner = ActionRunner()
 
     var body: some View {
         KursbulForm {
             TextField("equip.name", text: $request.name)
-            Stepper("equip.quantity \(request.quantity)", value: $request.quantity, in: 0...1_000_000)
+            LabeledField("equip.pieces") { TextField("", text: $quantity.asText).keyboardType(.numberPad) }
             TextField("dues.note", text: $request.note.orEmpty)
             AsyncButton("action.save", prominent: true, runner: runner) {
+                request.quantity = quantity ?? 0
                 _ = try await appModel.api.send(EquipmentEndpoints.create(providerId: provider.id, request))
                 dismiss()
             }
-            .disabled(request.name.isEmpty)
+            .disabled(request.name.isEmpty || !(1...EquipmentRules.mostPieces).contains(quantity ?? 0))
         }
         .navigationTitle("equip.new")
         .toolbar { CloseToolbarItem() }
@@ -498,7 +501,7 @@ struct EquipmentItemPage: View {
     @State private var sheet: EquipmentSheet?
 
     enum EquipmentSheet: Identifiable {
-        case edit(EquipmentItemResponse), increase, adjust, give, giveCourse
+        case edit(EquipmentItemResponse), increase(EquipmentItemResponse), adjust(EquipmentItemResponse), give(EquipmentItemResponse), giveCourse(EquipmentItemResponse)
         var id: String {
             switch self {
             case .edit: "edit"
@@ -524,10 +527,12 @@ struct EquipmentItemPage: View {
                     ValueRow(label: "equip.total", value: "\(item.totalQuantity)")
                 }
                 Section {
-                    FilledButton("equip.give") { sheet = .give }
-                    Button("equip.giveCourse") { sheet = .giveCourse }
-                    Button("equip.increase") { sheet = .increase }
-                    Button("equip.adjust") { sheet = .adjust }
+                    if item.availableQuantity > 0 {
+                        FilledButton("equip.give") { sheet = .give(item) }
+                        Button("equip.giveCourse") { sheet = .giveCourse(item) }
+                    }
+                    Button("equip.increase") { sheet = .increase(item) }
+                    Button("equip.adjust") { sheet = .adjust(item) }
                     AsyncButton("action.delete", role: .destructive, confirm: "equip.delete.confirm", runner: runner) {
                         _ = try await api.send(EquipmentEndpoints.delete(providerId: p, itemId: id))
                         dismiss()
@@ -535,7 +540,7 @@ struct EquipmentItemPage: View {
                 }
                 KursbulSection("equip.loans") {
                     PagedRows(fetch: { page in try await api.send(EquipmentLoanEndpoints.itemLoans(providerId: p, itemId: id, status: .open, page: page, size: 30)) }) { loan in
-                        LoanRow(provider: provider, loan: loan, runner: runner) { await reload() }
+                        LoanRow(provider: provider, loan: loan) { await reload() }
                     }
                 }
                 KursbulSection("equip.history") {
@@ -562,10 +567,8 @@ private struct LoanRow: View {
     let provider: ProviderSummary
     let loan: EquipmentLoanResponse
     var showsItem = false
-    let runner: ActionRunner
     let reload: () async -> Void
-    @Environment(AppModel.self) private var appModel
-    @State private var condition: ReturnCondition = .saglam
+    @State private var takesBack = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -575,17 +578,54 @@ private struct LoanRow: View {
             if let given = loan.givenOn { Text("equip.givenOn \(dayText(given))").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
             if let back = loan.expectedBackOn { Text("equip.expectedBack \(dayText(back))").font(KursbulFont.small).foregroundStyle(loan.overdue ? KursbulColor.error : KursbulColor.muted) }
             if loan.returnable && loan.outstandingQuantity > 0, let itemId = loan.itemId {
-                HStack(spacing: 20) {
-                    EnumPicker(title: "equip.condition", selection: $condition)
-                    AsyncButton("equip.takeBack", runner: runner) {
-                        _ = try await appModel.api.send(EquipmentLoanEndpoints.takeBack(providerId: provider.id, itemId: itemId, loanId: loan.id,
-                            EquipmentReturnRequest(quantity: loan.outstandingQuantity, condition: condition)))
-                        await reload()
+                Button("equip.takeBack") { takesBack = true }
+                    .buttonStyle(.borderless)
+                    .frame(minHeight: KursbulSpacing.tapTarget)
+                    .sheet(isPresented: $takesBack) {
+                        NavigationStack { TakeBackView(provider: provider, itemId: itemId, loan: loan, reload: reload) }
                     }
-                }
-                .buttonStyle(.borderless)
             }
         }
+    }
+}
+
+/// Geri al: how many, in which condition and on which day (web panel-equipment.md section 6).
+private struct TakeBackView: View {
+    let provider: ProviderSummary
+    let itemId: UUID
+    let loan: EquipmentLoanResponse
+    let reload: () async -> Void
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var quantity = 1
+    @State private var condition: ReturnCondition?
+    @State private var returnedOn = LocalDate.today
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        KursbulForm {
+            Section {
+                TitledRow(fullName(loan.firstName, loan.lastName), loan.itemName)
+                Stepper("equip.quantity \(quantity)", value: $quantity, in: 1...max(1, loan.outstandingQuantity))
+                Picker("equip.condition", selection: $condition) {
+                    Text("form.choose").tag(ReturnCondition?.none)
+                    ForEach([ReturnCondition.saglam, .hasarli, .kayip], id: \.self) { Text(verbatim: enumText($0)).tag(ReturnCondition?.some($0)) }
+                }
+                DatePicker("equip.returnedOn", selection: $returnedOn.asDate, in: (loan.givenOn ?? .today).date...LocalDate.today.date, displayedComponents: .date)
+                AsyncButton("action.save", prominent: true, runner: runner) {
+                    guard let condition else { return }
+                    _ = try await appModel.api.send(EquipmentLoanEndpoints.takeBack(providerId: provider.id, itemId: itemId, loanId: loan.id,
+                        EquipmentReturnRequest(quantity: quantity, condition: condition, returnedOn: returnedOn)))
+                    dismiss()
+                    await reload()
+                }
+                .disabled(condition == nil)
+            } footer: { if condition == .hasarli || condition == .kayip { Text("equip.leavesTotal") } }
+        }
+        .navigationTitle("equip.takeBack")
+        .toolbar { CloseToolbarItem() }
+        .actionAlert(runner)
+        .onAppear { quantity = max(1, loan.outstandingQuantity) }
     }
 }
 
@@ -596,12 +636,16 @@ private struct EquipmentActionView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismiss) private var dismiss
     @State private var runner = ActionRunner()
+    /// Pieces for each student of a course.
     @State private var quantity = 1
-    @State private var delta = -1
-    @State private var reason: AdjustmentReason = .lost
+    /// Pieces for each chosen student.
+    @State private var pieces: [UUID: Int] = [:]
+    @State private var typed: Int?
+    @State private var reason: AdjustmentReason?
     @State private var note: String?
     @State private var name = ""
-    @State private var returnable = true
+    @State private var returnable: Bool?
+    @State private var givenOn = LocalDate.today
     @State private var expectedBack: LocalDate?
     @State private var students: [StudentSummaryResponse] = []
     @State private var chosen: [StudentSummaryResponse] = []
@@ -621,26 +665,37 @@ private struct EquipmentActionView: View {
                     dismiss()
                 }
                 .onAppear { name = item.name ?? ""; note = item.note }
-            case .increase:
-                Stepper("equip.quantity \(quantity)", value: $quantity, in: 1...1_000_000)
+            case .increase(let item):
+                LabeledField("equip.howManyMore") { TextField("", text: $typed.asText).keyboardType(.numberPad) }
+                if let typed, typed > 0 { ValueRow(label: "equip.newTotal", value: "\(item.totalQuantity + typed)") }
                 TextField("dues.note", text: $note.orEmpty)
                 AsyncButton("equip.increase", prominent: true, runner: runner) {
-                    _ = try await api.send(EquipmentEndpoints.increase(providerId: p, itemId: itemId, EquipmentIncreaseRequest(quantity: quantity, note: note)))
+                    _ = try await api.send(EquipmentEndpoints.increase(providerId: p, itemId: itemId, EquipmentIncreaseRequest(quantity: typed ?? 0, note: note)))
                     dismiss()
                 }
-            case .adjust:
+                .disabled(typed.map { $0 < 1 || item.totalQuantity + $0 > EquipmentRules.mostPieces } ?? true)
+            case .adjust(let item):
+                let delta = EquipmentRules.delta(reason, typed: typed, total: item.totalQuantity, out: item.outQuantity)
                 Picker("equip.reason", selection: $reason) {
-                    ForEach([AdjustmentReason.lost, .damaged, .countCorrection, .givenAway], id: \.self) { Text(enumText($0)).tag($0) }
+                    Text("form.choose").tag(AdjustmentReason?.none)
+                    ForEach(EquipmentRules.reasons, id: \.self) { Text(enumText($0)).tag(AdjustmentReason?.some($0)) }
                 }
-                Stepper("equip.delta \(delta)", value: $delta, in: -1_000_000...1_000_000)
+                if let reason {
+                    LabeledField(reason == .countCorrection ? "equip.correctTotal" : "equip.howManyFewer") { TextField("", text: $typed.asText).keyboardType(.numberPad) }
+                }
+                if let delta { ValueRow(label: "equip.newTotal", value: "\(item.totalQuantity + delta)") }
+                if EquipmentRules.isBelowOut(reason, typed: typed, total: item.totalQuantity, out: item.outQuantity) {
+                    Text("equip.belowOut \(item.outQuantity)").font(KursbulFont.small).foregroundStyle(KursbulColor.error)
+                }
                 TextField("dues.note", text: $note.orEmpty)
                 AsyncButton("equip.adjust", prominent: true, runner: runner) {
+                    guard let delta, let reason else { return }
                     _ = try await api.send(EquipmentEndpoints.adjust(providerId: p, itemId: itemId, EquipmentAdjustRequest(delta: delta, reason: reason, note: note)))
                     dismiss()
                 }
-                .disabled(delta == 0)
-            case .give:
-                giveOptions
+                .disabled(delta == nil)
+            case .give(let item):
+                giveOptions(item)
                 KursbulSection("equip.students") {
                     TextField("students.search", text: $search).autocorrectionDisabled()
                     // Who is chosen stays on top, whatever is searched next.
@@ -648,29 +703,36 @@ private struct EquipmentActionView: View {
                         Toggle(fullName(student.firstName, student.lastName), isOn: Binding(
                             get: { chosen.contains { $0.id == student.id } },
                             set: { if $0 { chosen.append(student) } else { chosen.removeAll { $0.id == student.id } } }))
+                        if chosen.contains(where: { $0.id == student.id }) {
+                            Stepper("equip.quantity \(pieces[student.id] ?? 1)", value: Binding(get: { pieces[student.id] ?? 1 }, set: { pieces[student.id] = $0 }), in: 1...max(1, item.availableQuantity))
+                        }
                     }
                 }
+                let sum = chosen.reduce(0) { $0 + (pieces[$1.id] ?? 1) }
+                if sum > item.availableQuantity { Text("equip.notEnough \(item.availableQuantity) \(sum)").font(KursbulFont.small).foregroundStyle(KursbulColor.error) }
                 AsyncButton("equip.give", prominent: true, runner: runner) {
+                    guard let returnable else { return }
                     _ = try await api.send(EquipmentLoanEndpoints.give(providerId: p, itemId: itemId, EquipmentGiveRequest(
-                        returnable: returnable, expectedBackOn: returnable ? expectedBack : nil, note: note,
-                        students: chosen.map { EquipmentLoanStudentRequest(studentId: $0.id, quantity: quantity) })))
+                        returnable: returnable, givenOn: givenOn, expectedBackOn: returnable ? expectedBack : nil, note: note,
+                        students: chosen.map { EquipmentLoanStudentRequest(studentId: $0.id, quantity: pieces[$0.id] ?? 1) })))
                     dismiss()
                 }
-                .disabled(chosen.isEmpty)
-            case .giveCourse:
+                .disabled(chosen.isEmpty || returnable == nil || sum > item.availableQuantity)
+            case .giveCourse(let item):
                 Picker("students.course", selection: $courseId) {
                     Text("form.choose").tag(UUID?.none)
                     ForEach(courses) { Text($0.name ?? "").tag(UUID?.some($0.id)) }
                 }
-                giveOptions
+                Stepper("equip.quantityEach \(quantity)", value: $quantity, in: 1...max(1, item.availableQuantity))
+                giveOptions(item)
                 AsyncButton("equip.giveCourse", prominent: true, runner: runner) {
-                    guard let courseId else { return }
+                    guard let courseId, let returnable else { return }
                     _ = try await api.send(EquipmentLoanEndpoints.giveToCourse(providerId: p, itemId: itemId, EquipmentGiveCourseRequest(
-                        courseId: courseId, quantity: quantity, returnable: returnable,
+                        courseId: courseId, quantity: quantity, returnable: returnable, givenOn: givenOn,
                         expectedBackOn: returnable ? expectedBack : nil, note: note)))
                     dismiss()
                 }
-                .disabled(courseId == nil)
+                .disabled(courseId == nil || returnable == nil)
             }
         }
         .navigationTitle("kurum.equipment")
@@ -696,10 +758,15 @@ private struct EquipmentActionView: View {
     private var api: APIClient { appModel.api }
     private var p: UUID { provider.id }
 
-    @ViewBuilder private var giveOptions: some View {
-        Stepper("equip.quantityEach \(quantity)", value: $quantity, in: 1...1000)
-        Toggle("equip.returnable", isOn: $returnable)
-        if returnable {
+    @ViewBuilder private func giveOptions(_ item: EquipmentItemResponse) -> some View {
+        ValueRow(label: "equip.available", value: "\(item.availableQuantity)")
+        Picker("equip.returnType", selection: $returnable) {
+            Text("form.choose").tag(Bool?.none)
+            Text("equip.returnable").tag(Bool?.some(true))
+            Text("equip.notReturnable").tag(Bool?.some(false))
+        }
+        DatePicker("equip.givenDay", selection: $givenOn.asDate, in: ...LocalDate.today.date, displayedComponents: .date)
+        if returnable == true {
             Toggle("equip.hasExpectedBack", isOn: Binding(get: { expectedBack != nil }, set: { expectedBack = $0 ? .today : nil }))
             if expectedBack != nil {
                 DatePicker("equip.expectedBackOn", selection: $expectedBack.asDate, in: Date()..., displayedComponents: .date)
@@ -801,6 +868,8 @@ struct ProviderFormView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismiss) private var dismiss
     @State private var form = ProviderRequest(providerType: .club, name: "")
+    @State private var hours: WorkingHoursForm?
+    @State private var hadHours = false
     @State private var logo: ImageResponse?
     @State private var loaded = false
     @State private var runner = ActionRunner()
@@ -834,7 +903,10 @@ struct ProviderFormView: View {
                 TextField("provider.phone", text: $form.phone.orEmpty).keyboardType(.phonePad)
                 TextField("provider.email", text: $form.email.orEmpty).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 TextField("provider.website", text: $form.website.orEmpty).keyboardType(.URL).textInputAutocapitalization(.never)
-                TextField("provider.hours", text: $form.workingHoursText.orEmpty, axis: .vertical)
+            }
+            KursbulSection("info.hours") {
+                WorkingHoursEditor(hours: $hours, isSaved: hadHours)
+                TextField("hours.note", text: $form.workingHoursText.orEmpty, axis: .vertical)
             }
             KursbulSection("course.accessibility") {
                 Toggle("provider.worksWithDisabilities", isOn: $form.worksWithDisabilities.orFalse)
@@ -853,6 +925,8 @@ struct ProviderFormView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("action.save") {
                     Task {
+                        // Left out, the API keeps what it has.
+                        form.workingHours = hours?.request
                         let ok = await runner.run {
                             if let provider {
                                 _ = try await appModel.api.send(ProviderEndpoints.update(providerId: provider.id, form))
@@ -863,7 +937,7 @@ struct ProviderFormView: View {
                         if ok { await onCreated?(); dismiss() }
                     }
                 }
-                .disabled(form.name.isEmpty || runner.isBusy)
+                .disabled(form.name.isEmpty || runner.isBusy || hours?.isValid == false)
             }
         }
         .actionAlert(runner)
@@ -873,6 +947,8 @@ struct ProviderFormView: View {
             if let provider, let full = try? await appModel.api.send(FullReadEndpoints.provider(provider.id)) {
                 form = ProviderRequest(full)
                 logo = full.logo
+                hours = WorkingHoursForm(full.workingHours)
+                hadHours = hours != nil
             }
         }
     }
@@ -918,7 +994,7 @@ struct LocationFormView: View {
     @State private var cities: [City] = []
     @State private var districts: [DistrictResponse] = []
     @State private var neighborhoods: [NeighborhoodResponse] = []
-    @State private var candidates: [GeocodeCandidate] = []
+    @State private var picksPin = false
     @State private var location: LocationResponse?
     @State private var runner = ActionRunner()
     @State private var newStop = TransitStopRequest(stopName: "", mode: .bus, lineRefs: [])
@@ -927,15 +1003,30 @@ struct LocationFormView: View {
     /// Every feature must be answered true or false (doc 15).
     static let features = AccessibilityFeature.allCases.filter { $0 != .unknown }.map(\.rawValue)
 
+    private var pin: CLLocationCoordinate2D? {
+        guard let latitude = form.latitude, let longitude = form.longitude else { return nil }
+        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+
+    private var districtCentre: CLLocationCoordinate2D? {
+        districts.first { $0.id == form.districtId }?.centroid.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+    }
+
+    private var geocodeRequest: GeocodeRequest? {
+        guard form.neighborhoodId != 0, let address = form.addressLine, !address.isEmpty else { return nil }
+        return GeocodeRequest(addressLine: address, neighborhoodId: form.neighborhoodId)
+    }
+
     var body: some View {
         KursbulForm {
             KursbulSection("loc.address") {
                 TextField("loc.label", text: $form.label.orEmpty)
-                Picker("filter.city", selection: $cityId) {
+                // Another city or district empties what was chosen inside the old one.
+                Picker("filter.city", selection: Binding(get: { cityId }, set: { if $0 != cityId { cityId = $0; form.districtId = 0; form.neighborhoodId = 0 } })) {
                     Text("form.choose").tag(Int?.none)
                     ForEach(cities) { Text($0.name).tag(Int?.some($0.id)) }
                 }
-                Picker("filter.district", selection: $form.districtId) {
+                Picker("filter.district", selection: Binding(get: { form.districtId }, set: { if $0 != form.districtId { form.districtId = $0; form.neighborhoodId = 0 } })) {
                     Text("form.choose").tag(0)
                     ForEach(districts, id: \.id) { Text($0.name ?? "").tag($0.id ?? 0) }
                 }
@@ -944,18 +1035,16 @@ struct LocationFormView: View {
                     ForEach(neighborhoods, id: \.id) { Text($0.name ?? "").tag($0.id ?? 0) }
                 }
                 TextField("course.address", text: $form.addressLine.orEmpty)
-                Toggle("loc.showExact", isOn: $form.showExactAddress.orFalse)
+                Toggle("loc.showExact", isOn: $form.showExactAddress.orFalse).disabled(pin == nil)
                 Toggle("loc.primary", isOn: $form.primary.orFalse)
             }
-            KursbulSection("loc.pin") {
-                if let lat = form.latitude, let lng = form.longitude { Text(String(format: "%.5f, %.5f", lat, lng)) }
-                AsyncButton("loc.geocode", runner: runner) {
-                    candidates = try await appModel.api.send(LocationEndpoints.geocode(providerId: provider.id,
-                        GeocodeRequest(addressLine: form.addressLine ?? "", neighborhoodId: form.neighborhoodId))).candidates ?? []
-                }
-                .disabled(form.neighborhoodId == 0 || (form.addressLine ?? "").isEmpty)
-                ForEach(Array(candidates.enumerated()), id: \.offset) { _, c in
-                    Button(c.label ?? String(format: "%.5f, %.5f", c.lat, c.lng)) { form.latitude = c.lat; form.longitude = c.lng }
+            KursbulSection("search.map") {
+                if let pin { VenueMap(points: [VenuePoint(latitude: pin.latitude, longitude: pin.longitude, name: form.label ?? "")]) }
+                Button(pin == nil ? "loc.pick" : "loc.movePin", systemImage: "mappin.and.ellipse") { picksPin = true }
+                    .disabled(form.districtId == 0)
+                    .foregroundStyle(form.districtId == 0 ? KursbulColor.muted : KursbulColor.action)
+                if pin != nil {
+                    Button("loc.removePin", role: .destructive) { form.latitude = nil; form.longitude = nil; form.showExactAddress = false }
                 }
             }
             KursbulSection("course.accessibility") {
@@ -1019,6 +1108,12 @@ struct LocationFormView: View {
             }
         }
         .actionAlert(runner)
+        .sheet(isPresented: $picksPin) {
+            PinPicker(provider: provider, start: pin, district: districtCentre, address: geocodeRequest) {
+                form.latitude = $0.latitude
+                form.longitude = $0.longitude
+            }
+        }
         .task { await load() }
         .task(id: cityId) {
             guard let cityId else { districts = []; return }
@@ -1045,7 +1140,9 @@ struct LocationFormView: View {
         var answers = Dictionary(uniqueKeysWithValues: Self.features.map { ($0, false) })
         for (key, value) in l.accessibility ?? [:] { answers[key] = value }
         form = LocationRequest(version: l.version, label: l.label, addressLine: l.addressLine, districtId: l.districtId,
-                               neighborhoodId: l.neighborhoodId ?? 0, latitude: l.latitude, longitude: l.longitude,
+                               neighborhoodId: l.neighborhoodId ?? 0,
+                               // Without a pin the API answers the centre of the district; sending it back would make it a pin.
+                               latitude: l.hasCoordinates ? l.latitude : nil, longitude: l.hasCoordinates ? l.longitude : nil,
                                showExactAddress: l.showExactAddress, primary: l.primary, accessibility: answers,
                                otherAccessibilityText: l.otherAccessibilityText)
     }

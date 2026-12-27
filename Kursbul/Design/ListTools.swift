@@ -137,7 +137,10 @@ func periodText(_ billing: BillingPeriod?, _ start: LocalDate?, _ end: LocalDate
     guard let start else { return "" }
     switch billing {
     case .monthly: return start.date.formatted(.dateTime.month(.wide).year())
-    case .yearly: return String(start.year)
+    case .yearly:
+        // A course year seldom starts in January, so the days are shown when both are known.
+        guard let end, end != start else { return String(start.year) }
+        return "\(dayText(start)) – \(dayText(end))"
     default:
         guard let end, end != start else { return dayText(start) }
         if billing == .perTerm, let months = termText(start, end) { return months }
@@ -149,5 +152,19 @@ extension View {
     /// The switch between two lists at the top of a page: on the page colour, without a card of its own.
     func listSwitch() -> some View {
         listRowBackground(Color.clear).listRowInsets(EdgeInsets()).listRowSeparator(.hidden)
+    }
+}
+
+extension View {
+    /// The main action for what is ticked in a list: it stands over the end of the list, however long that is.
+    func bottomAction(_ title: LocalizedStringKey, isShown: Bool, action: @escaping () -> Void) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            if isShown {
+                Button(action: action) { Text(title).font(KursbulFont.button).frame(maxWidth: .infinity, minHeight: KursbulSpacing.s6) }
+                    .filledStyle()
+                    .padding(.horizontal)
+                    .padding(.vertical, KursbulSpacing.s2)
+            }
+        }
     }
 }

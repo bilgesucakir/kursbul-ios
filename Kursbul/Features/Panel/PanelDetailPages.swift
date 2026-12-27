@@ -18,6 +18,18 @@ func panelErrorText(_ error: APIError) -> LocalizedStringResource {
     case "ALREADY_REPORTED": "act.err.alreadyReported"
     case "MESSAGE_NOT_FOUND": "act.err.messageGone"
     case "UNKNOWN_DISTRICT", "UNKNOWN_CITY": "act.err.unknownPlace"
+    case "PLAN_FEATURE_NOT_INCLUDED": "page.forbidden.plan"
+    case "EQUIPMENT_NOT_AVAILABLE", "EQUIPMENT_STOCK_CHANGED", "EQUIPMENT_BELOW_OUT": "equip.err.stock"
+    case "EQUIPMENT_ALREADY_EXISTS": "equip.err.exists"
+    case "EQUIPMENT_HAS_LOANS", "EQUIPMENT_OUT": "equip.err.hasLoans"
+    case "EQUIPMENT_LOAN_ALREADY_RETURNED", "EQUIPMENT_RETURN_TOO_MANY": "equip.err.returned"
+    case "EQUIPMENT_COURSE_HAS_NO_STUDENTS": "equip.err.noStudents"
+    case "DUES_ALREADY_RECORDED": "dues.err.already"
+    case "DUES_PAID_ON_INVALID": "dues.err.paidOn"
+    case "DUES_PERIOD_INVALID", "DUES_PERIOD_REQUIRED", "DUES_DUPLICATE_PERIOD": "dues.err.period"
+    case "DUES_COURSE_FREE": "dues.free"
+    case "COORDINATES_OUTSIDE_DISTRICT", "LOCATION_OUTSIDE_TURKEY": "loc.err.outside"
+    case "GEOCODER_BUSY", "GEOCODER_UNAVAILABLE": "loc.err.geocoder"
     default: error.message
     }
 }

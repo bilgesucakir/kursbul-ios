@@ -15,7 +15,7 @@ public struct ProviderDetail: Decodable, Sendable, Equatable {
     public let email: String?
     public let website: String?
     public let socialLinks: [String: String]?
-    public let workingHours: WorkingHours?
+    public let workingHours: WorkingHoursResponse?
     public let workingHoursText: String?
     public let ageMin: Int?
     public let ageMax: Int?
@@ -44,19 +44,6 @@ public struct KeyPerson: Decodable, Sendable, Equatable {
     public let title: String?
     public let phone: String?
     public let email: String?
-}
-
-public struct WorkingHours: Decodable, Sendable, Equatable {
-    public let days: [Day]
-    public let publicHolidaysClosed: Bool
-
-    public struct Day: Decodable, Sendable, Equatable {
-        /// `MONDAY` … `SUNDAY`.
-        public let day: String
-        public let open: Bool
-        public let opensAt: String?
-        public let closesAt: String?
-    }
 }
 
 public struct ServiceArea: Decodable, Sendable, Equatable {

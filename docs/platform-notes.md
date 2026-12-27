@@ -32,3 +32,5 @@ The screens and words come from the web spec (`kursbul-vue-ui/docs/sides/` and `
 | Course › Takvim | a month | one week in rows; of the dues period only the first and last day | small screen, as on Android |
 | İstatistikler | a filter panel | period and course menus at the top left; charts with Swift Charts | the same place as the other filters |
 | Course › Aidat, paid by term | Başlangıç ayı and Bitiş ayı as two selects above a table with a column per term | the same two months as native menus; below them one term at a time | small screen |
+| Course › Aidat, entering payments | a table with fields in each row | tick students, then a sheet with a card per student (Tutar, Ödeme tarihi, Not) and one Kaydet | small screen |
+| Konum › pin | the pin is dragged on the map | the pin stands in the middle, the map moves under it | easier with one finger |

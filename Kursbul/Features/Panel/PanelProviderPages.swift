@@ -65,14 +65,8 @@ struct ProviderInfoPage: View {
 
     @ViewBuilder
     private func hours(_ detail: ProviderDetail) -> some View {
-        if let hours = detail.workingHours {
-            KursbulSection("info.hours") {
-                ForEach(hours.days, id: \.day) { day in
-                    ValueRow(label: day.weekdayKey, value: day.open ? "\(day.opensAt ?? "") – \(day.closesAt ?? "")" : String(localized: "info.closed"))
-                }
-                if hours.publicHolidaysClosed { Text("info.holidaysClosed").font(KursbulFont.body) }
-                if let note = detail.workingHoursText, !note.isEmpty { Text(note).font(KursbulFont.body) }
-            }
+        if detail.workingHours != nil || detail.workingHoursText?.isEmpty == false {
+            KursbulSection("info.hours") { WorkingHoursRows(hours: detail.workingHours, note: detail.workingHoursText) }
         }
     }
 
@@ -104,10 +98,6 @@ struct ProviderInfoPage: View {
             }
         }
     }
-}
-
-private extension WorkingHours.Day {
-    var weekdayKey: LocalizedStringKey { LocalizedStringKey("weekday." + day) }
 }
 
 extension ProviderRole {
