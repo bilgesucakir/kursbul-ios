@@ -17,6 +17,7 @@ Finish one step before the next. When a step is done, say which one comes next.
 
 | For | Read |
 |---|---|
+| **What to build next on iOS**, item by item (2026-12-28) | [comparison-todo.md](comparison-todo.md) |
 | Every page on a phone, and the decisions behind it | kursbul-android `docs/STATUS.md` |
 | Colours, buttons, labels, message fields on a phone | kursbul-android `docs/design-3.0.md` |
 | Differences found between web and Android (don't repeat them on iOS) | kursbul-android `docs/comparison-investigation.md` (user) and `docs/comparison-investigation-kurum.md` (kurum) |
