@@ -17,15 +17,23 @@ func loadCourseRefs(_ api: APIClient, _ providerId: UUID) async -> [CourseRefRes
 struct StudentsPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
+    @Environment(PanelPlan.self) private var plan
     @State private var query = StudentsQuery()
     @State private var courses: [CourseRefResponse] = []
     @State private var token = 0
     @State private var adding = false
 
     var body: some View {
+        let api = appModel.api
+        let p = provider.id
         KursbulList {
             Section {
                 NavigationLink { KurumJoinRequestsPage(provider: provider) } label: { Label("join.requests", systemImage: "person.badge.clock") }
+                if !plan.hides("ATTENDANCE") {
+                    RangeExportButton(title: "att.export", courses: courses) { days, course in
+                        try await api.send(AttendanceProviderExportEndpoints.export(providerId: p, courseId: course, from: days.from, to: days.to, acknowledgeKvkk: true))
+                    }
+                }
             }
             Section { StudentRows(provider: provider, query: $query, token: token) }
         }
@@ -199,6 +207,7 @@ struct StudentPage: View {
     @State private var token = 0
     @State private var editing: StudentResponse?
     @State private var enrolling = false
+    @State private var enrolment: EnrolmentResponse?
 
     var body: some View {
         let api = appModel.api
@@ -233,6 +242,11 @@ struct StudentPage: View {
                                 .font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                             if let amount = enrolment.personalAmount { Text("students.personalAmount \(moneyText(amount))").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
                             if enrolment.open {
+                                Button("students.editEnrolment") { self.enrolment = enrolment }.buttonStyle(.borderless).compactRow()
+                            }
+                            if enrolment.open, enrolment.applicationId != nil {
+                                Text("students.fromApplication").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                            } else if enrolment.open {
                                 AsyncButton("students.endEnrolment", role: .destructive, confirm: "students.endEnrolment.confirm", runner: runner) {
                                     _ = try await api.send(StudentEndpoints.endEnrolment(providerId: p, studentId: id, enrolmentId: enrolment.id, EndEnrolmentRequest()))
                                     await reload()
@@ -266,6 +280,9 @@ struct StudentPage: View {
             .sheet(item: $editing, onDismiss: { Task { await reload() } }) { student in
                 NavigationStack { StudentFormView(provider: provider, student: student) }
             }
+            .sheet(item: $enrolment, onDismiss: { Task { await reload() } }) { enrolment in
+                NavigationStack { EnrolmentEditView(provider: provider, studentId: id, enrolment: enrolment) }
+            }
             .sheet(isPresented: $enrolling, onDismiss: { Task { await reload() } }) {
                 NavigationStack { EnrolView(provider: provider, studentId: id) }
             }
@@ -287,7 +304,7 @@ private struct EnrolView: View {
     let studentId: UUID
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismiss) private var dismiss
-    @State private var courses: [CourseRefResponse] = []
+    @State private var courses: [CourseRow] = []
     @State private var courseId: UUID?
     @State private var startDate = LocalDate.today
     @State private var keepDiscount = false
@@ -297,14 +314,14 @@ private struct EnrolView: View {
         KursbulForm {
             Picker("students.course", selection: $courseId) {
                 Text("form.choose").tag(UUID?.none)
-                ForEach(courses) { Text($0.name ?? "").tag(UUID?.some($0.id)) }
+                ForEach(courses) { Text($0.name).tag(UUID?.some($0.id)) }
             }
             DatePicker("course.start", selection: $startDate.asDate, displayedComponents: .date)
-            Toggle("students.keepDiscount", isOn: $keepDiscount)
+            if let discounted { KeepDiscountToggle(price: discounted, isOn: $keepDiscount) }
             AsyncButton("students.enrol", prominent: true, runner: runner) {
                 guard let courseId else { return }
                 _ = try await appModel.api.send(StudentEndpoints.enrol(providerId: provider.id, studentId: studentId,
-                    EnrolRequest(courseId: courseId, startDate: startDate, keepDiscountedPrice: keepDiscount ? true : nil)))
+                    EnrolRequest(courseId: courseId, startDate: startDate, keepDiscountedPrice: discounted != nil && keepDiscount ? true : nil)))
                 dismiss()
             }
             .disabled(courseId == nil)
@@ -312,7 +329,67 @@ private struct EnrolView: View {
         .pageTitle("students.enrol")
         .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
-        .task { courses = await loadCourseRefs(appModel.api, provider.id) }
+        .task {
+            let all = (try? await appModel.api.send(ProviderPagesAPI.courses(provider.id, status: nil, sort: .nameAsc, page: 0, size: 100)).items) ?? []
+            courses = all.filter { $0.status != .archived }
+        }
+    }
+
+    /// The chosen course's price while it has a discount.
+    private var discounted: Decimal? {
+        guard let course = courses.first(where: { $0.id == courseId }), course.hasActiveDiscount == true else { return nil }
+        return course.discountedPriceAmount.map { Decimal($0) }
+    }
+}
+
+/// The start, the first aidat period and the personal price of one enrolment (doc 30; the API replaces all three).
+private struct EnrolmentEditView: View {
+    let provider: ProviderSummary
+    let studentId: UUID
+    let enrolment: EnrolmentResponse
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var startDate = LocalDate.today
+    @State private var firstDues: LocalDate?
+    @State private var amount: Decimal?
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        KursbulForm {
+            Section {
+                Text(verbatim: enrolment.courseName ?? "").font(KursbulFont.item)
+                DatePicker("course.start", selection: $startDate.asDate, displayedComponents: .date)
+            }
+            if !enrolment.courseFree {
+                Section {
+                    Toggle("students.ownFirstDues", isOn: Binding(get: { firstDues != nil }, set: { firstDues = $0 ? startDate.monthStart : nil }))
+                    if firstDues != nil { DatePicker("students.firstDues", selection: $firstDues.asDate, displayedComponents: .date) }
+                } footer: { Text("students.firstDues.hint") }
+                Section {
+                    DecimalField("students.personalPrice", amount: $amount)
+                } footer: {
+                    if let price = enrolment.coursePriceAmount { Text("students.personalPrice.hint \(moneyText(price, currency: enrolment.courseCurrency))") }
+                }
+            }
+        }
+        .pageTitle("students.editEnrolment")
+        .toolbar {
+            CloseToolbarItem()
+            ToolbarItem(placement: .confirmationAction) {
+                Button("action.save") { Task { if await runner.run({ try await save() }) { dismiss() } } }.disabled(runner.isBusy)
+            }
+        }
+        .actionAlert(runner)
+        .onAppear {
+            startDate = enrolment.startDate ?? .today
+            firstDues = enrolment.firstDuesPeriodStart
+            amount = enrolment.personalAmount
+        }
+    }
+
+    private func save() async throws {
+        _ = try await appModel.api.send(StudentEndpoints.updateEnrolment(providerId: provider.id, studentId: studentId, enrolmentId: enrolment.id,
+            EnrolmentUpdateRequest(startDate: startDate, firstDuesPeriodStart: firstDues, personalAmount: amount)))
     }
 }
 

@@ -182,6 +182,8 @@ struct TeamPage: View {
 struct MembershipPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
+    @Environment(PanelPlan.self) private var plan
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var reload = 0
 
     var body: some View {
@@ -189,33 +191,29 @@ struct MembershipPage: View {
         let id = provider.id
         KursbulList {
             ResourceSection(fetch: { try await api.send(ProviderPagesAPI.membership(id)) }) { membership in
-                Section {
-                    ValueRow(label: "membership.state", value: String(localized: membership.state.label))
-                    if let ends = membership.freePeriodEndsAt, membership.state == .freePeriod {
-                        Text("fact.freePeriodEnds \(shortDate(ends))").font(KursbulFont.body)
-                    }
-                    if let ends = membership.expiresAt { ValueRow(label: "membership.expires", value: shortDate(ends)) }
-                    if let renew = membership.autoRenew {
-                        ValueRow(label: "membership.autoRenew", value: String(localized: renew ? "info.yes" : "info.no"))
-                    }
-                    if let source = membership.source {
-                        ValueRow(label: "membership.source", value: localizedValue("membership.source." + source))
-                    }
-                    if !membership.enforce { Text("membership.notEnforced").font(KursbulFont.body).foregroundStyle(KursbulColor.muted) }
-                }
-                if let entitlements = membership.entitlements, !entitlements.isEmpty {
-                    KursbulSection("membership.entitlements") {
-                        // A feature this app has no words for (new or unused, like FEATURED_PLACEMENT) is left out.
-                        ForEach(entitlements.filter { localizedValue("feature." + $0.key) != "feature." + $0.key }, id: \.key) { entitlement in
-                            LabeledContent {
-                                Text(entitlementValue(entitlement)).foregroundStyle(KursbulColor.ink)
-                            } label: {
-                                Text(LocalizedStringKey("feature." + entitlement.key)).foregroundStyle(KursbulColor.muted)
+                Section { card(membership) }
+                    // The menu follows a plan bought or changed since it was read.
+                    .onAppear { plan.membership = membership }
+                let limits = (membership.entitlements ?? []).filter { $0.key.hasPrefix("MAX_") }
+                if !limits.isEmpty {
+                    KursbulSection("membership.limits") {
+                        ForEach(PlanRules.comparison.filter { $0.key.hasPrefix("MAX_") }) { row in
+                            if let entitlement = limits.first(where: { $0.key == row.key }) {
+                                ValueRow(label: LocalizedStringKey("feature." + row.key), value: usage(entitlement, membership))
                             }
                         }
                     }
                 }
-                Section { Text("membership.buyHint").font(KursbulFont.body).foregroundStyle(KursbulColor.muted) }
+                KursbulSection("membership.compare") {
+                    if !typeSize.isAccessibilitySize {
+                        columns { Text("membership.feature") } starter: { planTitle("STARTER", membership) } pro: { planTitle("PRO", membership) }
+                            .font(KursbulFont.smallStrong)
+                    }
+                    ForEach(PlanRules.comparison) { row in comparison(row) }
+                }
+                if provider.myRole != .owner {
+                    Section { Text("membership.ownerNote").font(KursbulFont.body).foregroundStyle(KursbulColor.muted) }
+                }
             }
             .id(reload)
         }
@@ -223,12 +221,93 @@ struct MembershipPage: View {
         .refreshable { reload += 1 }
     }
 
-    private func entitlementValue(_ e: Entitlement) -> String {
-        guard e.enabled else { return String(localized: "info.no") }
-        guard let limit = e.limit else {
-            return String(localized: e.key.hasPrefix("MAX_") ? "membership.unlimited" : "info.yes")
+    /// The plan, what it is now and until when, as on the web's plan card.
+    @ViewBuilder private func card(_ m: MembershipDetail) -> some View {
+        let state = String(localized: m.state.label)
+        let now = m.freeTrial == true && m.state != .none ? String(localized: "membership.freeMonth") : state
+        VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+            if m.state != .none, let code = m.planCode {
+                Text(verbatim: planName(code)).font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
+            }
+            Text(verbatim: now).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
+            if now != state { Text(verbatim: state) }
+            if let ends = m.expiresAt {
+                Text(m.freeTrial == true ? "membership.freeUntil \(shortDate(ends))" : "membership.until \(shortDate(ends))")
+            }
+            if let renews = m.autoRenew, m.state == .active || m.state == .grace {
+                Text(renews ? "membership.renews" : "membership.doesNotRenew")
+            }
+            if let source = m.source, ["APP_STORE", "GOOGLE_PLAY"].contains(source) { Text(verbatim: localizedValue("membership.managed." + source)) }
+            if m.purchasedByYou == true { Text("membership.boughtByYou") }
         }
-        return e.used.map { "\($0) / \(limit)" } ?? String(localized: "membership.upTo \(limit)")
+        .font(KursbulFont.body)
+        .foregroundStyle(KursbulColor.muted)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func planName(_ code: String) -> String { catalogText("membership.plan." + code, fallback: code) }
+
+    private func planTitle(_ code: String, _ m: MembershipDetail) -> some View {
+        let isOwn = m.planCode == code && (m.state == .active || m.state == .grace)
+        return VStack(spacing: 0) {
+            Text(verbatim: planName(code))
+            if isOwn { Text("membership.yours").font(KursbulFont.small) }
+        }
+        .foregroundStyle(isOwn ? KursbulColor.action : KursbulColor.ink)
+    }
+
+    /// Before launch a limit is only announced, so it does not read like one that applies now.
+    private func usage(_ e: Entitlement, _ m: MembershipDetail) -> String {
+        let used = e.used ?? 0
+        let most = PlanRules.isStarter(m) || m.state == .none ? PlanRules.limit(e.key, in: m) : e.limit
+        guard let most else { return String(localized: "membership.usedUnlimited \(used)") }
+        return m.enforce ? "\(used) / \(most)" : String(localized: "membership.usedUpTo \(used) \(most)")
+    }
+
+    @ViewBuilder private func comparison(_ row: PlanRules.Row) -> some View {
+        let label = Text(LocalizedStringKey("feature." + row.key))
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
+                    label.font(KursbulFont.item)
+                    Text(verbatim: "\(planName("STARTER")): \(text(row.starter))")
+                    Text(verbatim: "\(planName("PRO")): \(text(row.pro))")
+                }
+            } else {
+                columns { label } starter: { value(row.starter) } pro: { value(row.pro) }
+            }
+        }
+        .font(KursbulFont.small)
+        .foregroundStyle(KursbulColor.ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(Text(verbatim: "\(planName("STARTER")): \(text(row.starter)), \(planName("PRO")): \(text(row.pro))"))
+    }
+
+    private func columns(@ViewBuilder label: () -> some View, @ViewBuilder starter: () -> some View, @ViewBuilder pro: () -> some View) -> some View {
+        HStack(spacing: KursbulSpacing.s2) {
+            label().multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+            starter().frame(width: 84)
+            pro().frame(width: 84)
+        }
+        .multilineTextAlignment(.center)
+    }
+
+    @ViewBuilder private func value(_ v: PlanRules.Row.Value) -> some View {
+        if case .has(let yes) = v {
+            Image(systemName: yes ? "checkmark" : "minus").fontWeight(.semibold).foregroundStyle(yes ? KursbulColor.success : KursbulColor.muted)
+        } else {
+            Text(verbatim: text(v))
+        }
+    }
+
+    private func text(_ v: PlanRules.Row.Value) -> String {
+        switch v {
+        case .has(let yes): String(localized: yes ? "membership.included" : "membership.notIncluded")
+        case .limit(nil): String(localized: "membership.unlimited")
+        case .limit(let most?): String(localized: "membership.upTo \(most)")
+        case .onlyOwner: String(localized: "membership.managerOnly")
+        }
     }
 }
 
@@ -250,6 +329,7 @@ extension MembershipState {
 struct SettingsPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
+    @Environment(PanelPlan.self) private var plan
     @State private var reload = 0
 
     var body: some View {
@@ -258,7 +338,7 @@ struct SettingsPage: View {
         let owner = provider.myRole == .owner
         KursbulList {
             ResourceSection(fetch: { try await api.send(ProviderPagesAPI.provider(id)) }) { detail in
-                ValueRow(label: "settings.summaryEmail", value: String(localized: detail.monthlySummaryEmail ? "info.yes" : "info.no"))
+                if !plan.hides("REPORT_PDF") { ValueRow(label: "settings.summaryEmail", value: String(localized: detail.monthlySummaryEmail ? "info.yes" : "info.no")) }
                 ValueRow(label: "info.role", value: (detail.myRole ?? provider.myRole)?.title ?? "")
             }
             if owner {

@@ -1902,16 +1902,16 @@
     "act.err.planLimit": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You reached the course limit of your plan."
-          }
-        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Planınızdaki kurs sınırına ulaştınız."
+            "value": "Planınızdaki sınıra ulaştınız."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You reached the limit of your plan."
           }
         }
       }
@@ -4540,13 +4540,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Herkesi geldi işaretle"
+            "value": "Hepsini işaretle"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mark everyone present"
+            "value": "Tick all"
           }
         }
       }
@@ -4598,40 +4598,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Download attendance"
-          }
-        }
-      }
-    },
-    "att.heldAt": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tarih ve saat"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Date and time"
-          }
-        }
-      }
-    },
-    "att.new": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeni yoklama"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New attendance"
           }
         }
       }
@@ -9739,16 +9705,16 @@
     "feature.STATS_FUNNEL": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Application funnel in statistics"
-          }
-        },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İstatistiklerde başvuru hunisi"
+            "value": "İstatistiklerde görüntülenme ve başvuru sayıları"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View and application numbers in statistics"
           }
         }
       }
@@ -14186,176 +14152,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoom in to see all"
-          }
-        }
-      }
-    },
-    "membership.autoRenew": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-renew"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otomatik yenileme"
-          }
-        }
-      }
-    },
-    "membership.buyHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The membership is bought in the Kursbul app (iOS / Android)."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Üyelik Kursbul uygulamasından (iOS / Android) alınır."
-          }
-        }
-      }
-    },
-    "membership.entitlements": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What your plan includes"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Planınızın kapsamı"
-          }
-        }
-      }
-    },
-    "membership.expires": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ends on"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bitiş tarihi"
-          }
-        }
-      }
-    },
-    "membership.notEnforced": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A membership is not required yet."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Üyelik şu an zorunlu değil."
-          }
-        }
-      }
-    },
-    "membership.source": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bought through"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satın alındığı yer"
-          }
-        }
-      }
-    },
-    "membership.source.APP_STORE": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App Store"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App Store"
-          }
-        }
-      }
-    },
-    "membership.source.FREE_PERIOD": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free period"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ücretsiz dönem"
-          }
-        }
-      }
-    },
-    "membership.source.GOOGLE_PLAY": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Play"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Play"
-          }
-        }
-      }
-    },
-    "membership.state": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Status"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Durum"
           }
         }
       }
@@ -19126,13 +18922,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İndirimli ücret devam etsin"
+            "value": "İndirimli fiyat bu öğrenciye kalsın"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep the discounted price"
+            "value": "Keep the discounted price for this student"
           }
         }
       }
@@ -23689,6 +23485,2896 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terms of use"
+          }
+        }
+      }
+    },
+    "membership.plan.STARTER": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlangıç"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starter"
+          }
+        }
+      }
+    },
+    "membership.plan.PRO": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profesyonel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro"
+          }
+        }
+      }
+    },
+    "membership.freeMonth": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz ay"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free month"
+          }
+        }
+      }
+    },
+    "membership.freeUntil %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz ay %@ tarihinde bitiyor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The free month ends on %@."
+          }
+        }
+      }
+    },
+    "membership.until %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitiş tarihi: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends on: %@"
+          }
+        }
+      }
+    },
+    "membership.renews": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik yenilenir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renews automatically."
+          }
+        }
+      }
+    },
+    "membership.doesNotRenew": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik yenilenmez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Does not renew automatically."
+          }
+        }
+      }
+    },
+    "membership.managed.APP_STORE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üyelik App Store üzerinden yönetiliyor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The membership is managed through the App Store."
+          }
+        }
+      }
+    },
+    "membership.managed.GOOGLE_PLAY": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üyelik Google Play üzerinden yönetiliyor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The membership is managed through Google Play."
+          }
+        }
+      }
+    },
+    "membership.boughtByYou": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üyeliği siz satın aldınız."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You bought this membership."
+          }
+        }
+      }
+    },
+    "membership.limits": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan limitleri"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan limits"
+          }
+        }
+      }
+    },
+    "membership.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan detayları"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan details"
+          }
+        }
+      }
+    },
+    "membership.feature": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özellik"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feature"
+          }
+        }
+      }
+    },
+    "membership.yours": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planınız"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        }
+      }
+    },
+    "membership.included": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Var"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Included"
+          }
+        }
+      }
+    },
+    "membership.notIncluded": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yok"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not included"
+          }
+        }
+      }
+    },
+    "membership.managerOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca yönetici"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manager only"
+          }
+        }
+      }
+    },
+    "membership.usedUnlimited %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kullanılıyor, sınırsız"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld in use, unlimited"
+          }
+        }
+      }
+    },
+    "membership.usedUpTo %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld kullanılıyor, en çok %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld in use, at most %2$lld"
+          }
+        }
+      }
+    },
+    "membership.ownerNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üyeliği yalnızca kurum yöneticisi satın alabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the provider manager can buy the membership."
+          }
+        }
+      }
+    },
+    "att.take": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklama al"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take attendance"
+          }
+        }
+      }
+    },
+    "att.takenBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklamayı alan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taken by"
+          }
+        }
+      }
+    },
+    "att.lesson.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi dersin yoklaması?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which lesson is it for?"
+          }
+        }
+      }
+    },
+    "att.lesson.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu haftada ders yok."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lessons this week."
+          }
+        }
+      }
+    },
+    "att.lesson.notYet": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz başlamadı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not started yet"
+          }
+        }
+      }
+    },
+    "att.lesson.taken": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklama alındı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendance taken"
+          }
+        }
+      }
+    },
+    "att.lesson.extra": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programda olmayan ders"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesson outside the schedule"
+          }
+        }
+      }
+    },
+    "att.lesson.extraDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dersin günü"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day of the lesson"
+          }
+        }
+      }
+    },
+    "att.lesson.noSchedule": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kursun ders programı yok, bu yüzden yalnızca günü seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The course has no schedule, so only choose the day."
+          }
+        }
+      }
+    },
+    "att.lesson.choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrencileri görmek için bir ders seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a lesson to see the students."
+          }
+        }
+      }
+    },
+    "att.lesson.change": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dersi değiştir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the lesson"
+          }
+        }
+      }
+    },
+    "att.noStudents": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu günde kursa kayıtlı öğrenci yok."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No students are enrolled in the course on this day."
+          }
+        }
+      }
+    },
+    "att.tickHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelen öğrencileri işaretleyin. İşaretlenmeyen öğrenci gelmedi sayılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick the students who came. A student you leave unticked counts as absent."
+          }
+        }
+      }
+    },
+    "att.noneTicked": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşaretleri kaldır"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear all ticks"
+          }
+        }
+      }
+    },
+    "att.noteFor %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ için not"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note for %@"
+          }
+        }
+      }
+    },
+    "export.kvkk.read": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okudum, sorumluluk bende"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I have read this and take responsibility"
+          }
+        }
+      }
+    },
+    "form.leave.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydedilmemiş değişiklikler var"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are unsaved changes"
+          }
+        }
+      }
+    },
+    "form.leave.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkarsanız yazdıklarınız kaydedilmez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you leave, what you typed is not saved."
+          }
+        }
+      }
+    },
+    "form.leave": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çık"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave"
+          }
+        }
+      }
+    },
+    "form.stay": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenlemeye devam et"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep editing"
+          }
+        }
+      }
+    },
+    "form.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "form.discountHasEnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirimin bitiş tarihi var"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The discount has an end date"
+          }
+        }
+      }
+    },
+    "form.disabilityOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer engel türü"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other type of disability"
+          }
+        }
+      }
+    },
+    "students.keepDiscount.hint %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu anki indirimli fiyat %@. İndirim bittikten sonra da bu fiyat geçerli olur."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The discounted price now is %@. It stays after the discount ends."
+          }
+        }
+      }
+    },
+    "students.editEnrolment": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydı düzenle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit enrolment"
+          }
+        }
+      }
+    },
+    "students.fromApplication": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kayıt bir başvuruyla açıldı. Kurstan çıkarma başvuru üzerinden yapılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An application opened this enrolment. It is ended by removing the person through the application."
+          }
+        }
+      }
+    },
+    "students.ownFirstDues": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk aidat dönemini seç"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the first dues period"
+          }
+        }
+      }
+    },
+    "students.firstDues": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk aidat dönemi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First dues period"
+          }
+        }
+      }
+    },
+    "students.firstDues.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçmezseniz kaydın başladığı ay kullanılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a choice, the month the enrolment started is used."
+          }
+        }
+      }
+    },
+    "students.personalPrice": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kişisel ücret"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal price"
+          }
+        }
+      }
+    },
+    "students.personalPrice.hint %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boş bırakırsanız kursun ücreti kullanılır: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave it empty to use the course price: %@."
+          }
+        }
+      }
+    },
+    "acct.notif.phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon bildirimleri"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone notifications"
+          }
+        }
+      }
+    },
+    "acct.notif.weekly": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlgilendiğim branşlarda yeni kurslar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New courses in branches I follow"
+          }
+        }
+      }
+    },
+    "acct.notif.weekly.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni kurs varsa haftada bir, pazartesi günü gelir. Branşları İlgi alanlarım sayfasından seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrives once a week on Monday when there are new courses. Choose the branches in My interests."
+          }
+        }
+      }
+    },
+    "err.NOTE_TOO_LONG": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not en çok 500 karakter olabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The note can be at most 500 characters."
+          }
+        }
+      }
+    },
+    "err.APPLICATION_NOT_ACTIVE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu başvuru artık açık değil; yeni bir yazışma başlatılamaz. Var olan yazışmayı Mesajlar bölümünde bulabilirsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This application is no longer open, so a new conversation cannot be started. You can find an existing conversation under Messages."
+          }
+        }
+      }
+    },
+    "err.CONVERSATION_UNAVAILABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu konuşmada şu an mesaj gönderilemiyor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages cannot be sent in this conversation right now."
+          }
+        }
+      }
+    },
+    "err.CHAT_START_LIMIT_REACHED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün çok fazla yeni konuşma başlattınız. Yarın tekrar deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You started too many new conversations today. Try again tomorrow."
+          }
+        }
+      }
+    },
+    "err.CONVERSATION_EXISTS": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşma şu an açılamadı. Lütfen tekrar deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The conversation could not be opened just now. Please try again."
+          }
+        }
+      }
+    },
+    "err.OWN_PROVIDER": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yönettiğiniz kuruma mesaj gönderemezsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You cannot message a provider you manage."
+          }
+        }
+      }
+    },
+    "err.CONVERSATION_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu konuşma bulunamadı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This conversation was not found."
+          }
+        }
+      }
+    },
+    "err.JOIN_NOT_PENDING": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu katılım isteği artık yanıt beklemiyor. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This join request is no longer waiting for an answer. Reload the list."
+          }
+        }
+      }
+    },
+    "err.EVENT_END_BEFORE_START": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitiş, başlangıçtan önce olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end cannot be before the start."
+          }
+        }
+      }
+    },
+    "err.ANNOUNCEMENT_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu duyuru artık yok. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This announcement no longer exists. Reload the list."
+          }
+        }
+      }
+    },
+    "err.EVENT_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu etkinlik artık yok. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This event no longer exists. Reload the list."
+          }
+        }
+      }
+    },
+    "err.INVALID_URL": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web sitesi ve sosyal medya adresleri http:// veya https:// ile başlamalı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The website and social media addresses must start with http:// or https://."
+          }
+        }
+      }
+    },
+    "err.CONTACT_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon ya da e-posta adreslerinden en az birini yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter at least one of phone or email."
+          }
+        }
+      }
+    },
+    "err.INVALID_AGE_RANGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En büyük yaş, en küçük yaştan küçük olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The highest age cannot be lower than the lowest age."
+          }
+        }
+      }
+    },
+    "err.WORKING_HOURS_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışma saatlerinde bir sorun var. Açık her gün için açılış ve kapanış saatini yazın; kapanış, açılıştan sonra olmalı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is a problem with the working hours. Give an opening and closing time for each open day; the closing time must be after the opening time."
+          }
+        }
+      }
+    },
+    "err.DISABILITY_APPROACH_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engelli bireylerle çalışıyorsanız yaklaşımınızı seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you work with people with disabilities, choose your approach."
+          }
+        }
+      }
+    },
+    "err.DISABILITY_TYPES_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engelli bireylerle çalışıyorsanız en az bir engel türü seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you work with people with disabilities, choose at least one type."
+          }
+        }
+      }
+    },
+    "err.DISABILITY_OTHER_TEXT_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Diğer” engel türünü seçtiyseniz kısaca yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you chose “Other” as a type of disability, write it briefly."
+          }
+        }
+      }
+    },
+    "err.DISABILITY_INFO_INCONSISTENT": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engel türü bilgileri seçtiğiniz yaklaşımla uyuşmuyor. Seçimlerinizi kontrol edin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The disability types do not match the approach you chose. Check your choices."
+          }
+        }
+      }
+    },
+    "err.KEY_PEOPLE_NOT_ALLOWED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilit kişiler yalnızca kulüp ve okullar için eklenebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key people can only be added for clubs and schools."
+          }
+        }
+      }
+    },
+    "err.COORDINATES_INCOMPLETE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin eksik kaydedilemedi. Pini yeniden yerleştirin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pin is incomplete and could not be saved. Place it again."
+          }
+        }
+      }
+    },
+    "err.COORDINATES_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu işlem için konumun haritada bir pini olmalı. Önce pini yerleştirip kaydedin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs the location to have a pin on the map. Place the pin and save first."
+          }
+        }
+      }
+    },
+    "err.ADDRESS_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam adresi göstermek için sokak ve kapı numarasını yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show the exact address, write the street and door number."
+          }
+        }
+      }
+    },
+    "err.LOCATION_LIMIT_REACHED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En fazla 30 konum ekleyebilirsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can add at most 30 locations."
+          }
+        }
+      }
+    },
+    "err.TRANSIT_STOP_LIMIT_REACHED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir konuma en fazla 30 durak kaydedilebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A location can have at most 30 saved stops."
+          }
+        }
+      }
+    },
+    "err.LOCATION_IN_USE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu konumu arşivlenmemiş kurslarınız kullanıyor. Önce o kursları başka bir konuma taşıyın ya da arşivleyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courses that are not archived use this location. Move those courses to another location or archive them first."
+          }
+        }
+      }
+    },
+    "err.LOCATION_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konum bulunamadı. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The location was not found. Reload the list."
+          }
+        }
+      }
+    },
+    "err.TRANSIT_STOP_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durak bulunamadı. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stop was not found. Reload the list."
+          }
+        }
+      }
+    },
+    "err.MEMBER_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekip üyesi bulunamadı. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The team member was not found. Reload the list."
+          }
+        }
+      }
+    },
+    "err.INVITATION_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davet bulunamadı. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invitation was not found. Reload the list."
+          }
+        }
+      }
+    },
+    "err.LAST_OWNER": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurumda en az bir kurum yöneticisi kalmalı. Önce başka birini kurum yöneticisi yapın, sonra tekrar deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The provider must keep at least one provider manager. Make someone else a provider manager first, then try again."
+          }
+        }
+      }
+    },
+    "err.TOO_MANY_INVITATIONS": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En fazla 50 bekleyen davet olabilir. Önce bazılarını geri alın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There can be at most 50 open invitations. Revoke some first."
+          }
+        }
+      }
+    },
+    "err.ALREADY_PROVIDER_MEMBER": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesabınız zaten bir kurumun yöneticisi. Bir hesap yalnızca bir kuruma bağlı olabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account already manages a provider. An account can belong to one provider only."
+          }
+        }
+      }
+    },
+    "err.INVALID_INVITATION": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davet kodu hatalı, süresi dolmuş ya da geri alınmış."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invitation code is wrong, expired or revoked."
+          }
+        }
+      }
+    },
+    "err.INVITATION_EMAIL_MISMATCH": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu davet başka bir e-posta adresi için gönderilmiş. Davet edilen adresle giriş yapın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This invitation was sent to another email address. Sign in with the invited address."
+          }
+        }
+      }
+    },
+    "err.INVALID_IMAGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya okunamadı. Başka bir fotoğraf deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file could not be read. Try another photo."
+          }
+        }
+      }
+    },
+    "err.IMAGE_TOO_LARGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf çok büyük (en fazla 10000 piksel ve 40 megapiksel)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The picture is too large (at most 10000 pixels a side and 40 megapixels)."
+          }
+        }
+      }
+    },
+    "err.FILE_TOO_LARGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya en fazla 10 MB olabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file can be at most 10 MB."
+          }
+        }
+      }
+    },
+    "err.UNSUPPORTED_IMAGE_TYPE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca JPEG ve PNG fotoğraflar yüklenebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only JPEG and PNG pictures can be uploaded."
+          }
+        }
+      }
+    },
+    "err.IMAGE_STORAGE_FAILED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf kaydedilemedi. Lütfen tekrar deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The picture could not be saved. Please try again."
+          }
+        }
+      }
+    },
+    "err.IMAGES_NOT_CONFIGURED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf yükleme şu an kullanılamıyor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture upload is not available right now."
+          }
+        }
+      }
+    },
+    "err.IMAGE_PROCESSING_BUSY": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf işleme şu an meşgul. Birkaç saniye sonra tekrar deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture processing is busy. Try again in a few seconds."
+          }
+        }
+      }
+    },
+    "err.INVALID_BRANCH": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir branş seçin ya da “Diğer” ile branşın adını kendiniz yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a branch, or pick “Other” and type the branch name yourself."
+          }
+        }
+      }
+    },
+    "err.TYPE_BRANCH_MISMATCH": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiğiniz branş bu kurs türüne ait değil. Branşı yeniden seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The branch you chose does not belong to this course type. Choose the branch again."
+          }
+        }
+      }
+    },
+    "err.SUB_BRANCH_MISMATCH": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiğiniz alt branşlar bu branşa ait değil. Yeniden seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sub-branches you chose do not belong to this branch. Choose them again."
+          }
+        }
+      }
+    },
+    "err.LOCATION_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kursun yapılacağı konumu seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the location where the course takes place."
+          }
+        }
+      }
+    },
+    "err.UNKNOWN_LOCATION": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiğiniz konum bulunamadı. Listeyi yenileyip tekrar seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The location you chose was not found. Reload the list and choose again."
+          }
+        }
+      }
+    },
+    "err.LOCATION_MODE_NOT_ALLOWED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurum türünüz bu yeri kullanamıyor. Kurumunuzun bir konumunu ya da çevrimiçi seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your provider type cannot use this place. Choose one of your locations or online."
+          }
+        }
+      }
+    },
+    "err.GRADES_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk ve son sınıfı seçin ya da “Tüm düzeyler”i işaretleyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the first and last grade, or tick “All levels”."
+          }
+        }
+      }
+    },
+    "err.INVALID_GRADE_RANGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son sınıf, ilk sınıftan önce olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last grade cannot be before the first grade."
+          }
+        }
+      }
+    },
+    "err.AGE_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En küçük yaşı yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the youngest age."
+          }
+        }
+      }
+    },
+    "err.PERIOD_DATES_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sezonluk ve belirli süreli kurslar için başlangıç ve bitiş tarihini yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seasonal and fixed-duration courses need a start and an end date."
+          }
+        }
+      }
+    },
+    "err.INVALID_DATE_RANGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitiş tarihi, başlangıç tarihinden önce olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end date cannot be before the start date."
+          }
+        }
+      }
+    },
+    "err.INVALID_SCHEDULE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her dersin bitiş saati başlangıç saatinden sonra olmalı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each lesson must end after it starts."
+          }
+        }
+      }
+    },
+    "err.SCHEDULE_OVERLAP": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı günde iki ders çakışıyor. Saatleri kontrol edin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two lessons overlap on the same day. Check the times."
+          }
+        }
+      }
+    },
+    "err.PRICE_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretli bir kurs için 0’dan büyük bir tutar yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A paid course needs an amount above 0."
+          }
+        }
+      }
+    },
+    "err.BILLING_PERIOD_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme dönemini seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the billing period."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_METHOD_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekipmanın nasıl sağlandığını en az bir seçenekle belirtin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say how the equipment is provided with at least one option."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_DESCRIPTION_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alınacak ya da kiralanacak ekipmanı yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write which equipment is bought or rented."
+          }
+        }
+      }
+    },
+    "err.OTHER_FEES_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka ücret var dediyseniz en az bir ücretin adını yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If there are other fees, write the name of at least one."
+          }
+        }
+      }
+    },
+    "err.INVALID_DISCOUNT": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirim yüzdesi 1 ile 99 arasında, indirim tutarı ise kurs ücretinden düşük olmalı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A discount percent must be from 1 to 99, and a discount amount must be below the course price."
+          }
+        }
+      }
+    },
+    "err.DISCOUNT_INCONSISTENT": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirimin türü ve değeri birlikte yazılmalı; bitiş tarihi tek başına olmaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The discount type and value go together; an end date alone is not allowed."
+          }
+        }
+      }
+    },
+    "err.STUDENT_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrenci bulunamadı. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Student not found. Reload the list."
+          }
+        }
+      }
+    },
+    "err.ENROLMENT_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs kaydı bulunamadı. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enrolment not found. Reload the list."
+          }
+        }
+      }
+    },
+    "err.STUDENT_CONTACT_ADULT_ONLY": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrencinin kendi telefonu ve e-postası yalnızca 18 yaşından büyükler için yazılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The student’s own phone and email can only be given for people over 18."
+          }
+        }
+      }
+    },
+    "err.INVALID_START_DATE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlangıç tarihi 2000’den önce ya da bir yıldan fazla ilerisi olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The start date cannot be before 2000 or more than a year ahead."
+          }
+        }
+      }
+    },
+    "err.INVALID_END_DATE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitiş tarihi başlangıçtan önce ya da gelecekte olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end date cannot be before the start or in the future."
+          }
+        }
+      }
+    },
+    "err.INVALID_FIRST_DUES_PERIOD": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk aidat dönemi 2000’den önce olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first dues period cannot be before 2000."
+          }
+        }
+      }
+    },
+    "err.PERSONAL_AMOUNT_ON_FREE_COURSE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz kursta kişisel ücret yazılamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A free course cannot have a personal price."
+          }
+        }
+      }
+    },
+    "err.TOO_MANY_COURSES": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir öğrenciyi aynı anda en çok 20 kursa ekleyebilirsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can enrol a student in at most 20 courses at once."
+          }
+        }
+      }
+    },
+    "err.NO_ACTIVE_DISCOUNT": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kursta şu an geçerli bir indirim yok. İndirimli fiyat seçeneğini kaldırıp tekrar deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course has no active discount right now. Untick the discounted price and try again."
+          }
+        }
+      }
+    },
+    "err.STUDENT_PASSIVE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasif öğrenci kursa eklenemez. Önce öğrenciyi aktif yapın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A passive student cannot be enrolled. Make the student active first."
+          }
+        }
+      }
+    },
+    "err.ENROLMENT_ALREADY_ENDED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurs kaydı zaten bitmiş. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This enrolment has already ended. Reload the list."
+          }
+        }
+      }
+    },
+    "err.ENROLMENT_FROM_APPLICATION": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kayıt bir başvuruyla açıldı. Kurstan çıkarma başvuru üzerinden yapılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An application opened this enrolment. It is ended by removing the person through the application."
+          }
+        }
+      }
+    },
+    "err.STUDENT_HAS_APPLICATION_ENROLMENTS": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuruyla açılmış kurs kayıtları var. Önce öğrenciyi bu kurslardan çıkarın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are enrolments opened by an application. Remove the student from those courses first."
+          }
+        }
+      }
+    },
+    "err.STUDENT_FROM_APPLICATION": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başvuruyla gelen öğrenci silinemez. Pasife alabilirsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A student who came through an application cannot be deleted. You can make them passive."
+          }
+        }
+      }
+    },
+    "err.STUDENT_NOT_MANUAL": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca elle eklenen öğrenci silinebilir. Pasife alabilirsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only students added by hand can be deleted. You can make them passive."
+          }
+        }
+      }
+    },
+    "err.COURSE_HAS_STUDENTS": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrencisi olan kurs silinemez. Kursu arşivleyebilirsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A course with students cannot be deleted. You can archive it."
+          }
+        }
+      }
+    },
+    "err.STUDENT_HAS_EQUIPMENT_OUT": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğrencide geri alınmamış malzeme var. Önce malzemeyi geri alın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The student still has equipment that was not taken back. Take it back first."
+          }
+        }
+      }
+    },
+    "err.JOIN_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılım isteği bulunamadı. Listeyi yenileyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join request not found. Reload the list."
+          }
+        }
+      }
+    },
+    "err.JOIN_CODE_EXPIRY_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitiş tarihi gelecekte olmalı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end date must be in the future."
+          }
+        }
+      }
+    },
+    "err.JOIN_CODE_EXPIRY_TOO_FAR": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitiş tarihi en çok 180 gün sonra olabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end date can be at most 180 days ahead."
+          }
+        }
+      }
+    },
+    "err.JOIN_CODE_UNAVAILABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu an yeni kod üretilemedi. Biraz sonra tekrar deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new code could not be made right now. Try again in a moment."
+          }
+        }
+      }
+    },
+    "err.STUDENT_LINKED_TO_OTHER_ACCOUNT": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu öğrenci başka bir hesaba bağlı. Yeni öğrenci olarak ekleyin ya da başka bir öğrenci seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This student is linked to another account. Add a new student or choose another one."
+          }
+        }
+      }
+    },
+    "err.ATTENDANCE_TIME_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklama saati geçerli değil. Bugünden en çok bir gün sonrası ve 2000 yılından sonrası seçilebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The attendance time is not valid. You can choose up to one day from today, and nothing before the year 2000."
+          }
+        }
+      }
+    },
+    "err.STUDENT_NOT_ENROLLED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listedeki bir öğrenci o gün bu kursa kayıtlı değil. Tarihi kontrol edin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A student on the list was not enrolled in this course that day. Check the date."
+          }
+        }
+      }
+    },
+    "err.ATTENDANCE_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoklama bulunamadı. Silinmiş olabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendance not found. It may have been deleted."
+          }
+        }
+      }
+    },
+    "err.ATTENDANCE_ALREADY_EXISTS": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kursun bu saatte zaten bir yoklaması var. Başka bir saat seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course already has attendance at this time. Choose another time."
+          }
+        }
+      }
+    },
+    "err.EXPORT_RANGE_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarih aralığı geçerli değil. Başlangıç tarihi gerekli, bitiş ondan önce olamaz ve en çok 366 gün seçilebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The date range is not valid. The from date is needed, the to date cannot be before it and at most 366 days can be chosen."
+          }
+        }
+      }
+    },
+    "err.EXPORT_TOO_LARGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiğiniz aralıkta çok fazla satır var. Daha kısa bir aralık seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The range you chose has too many rows. Choose a shorter range."
+          }
+        }
+      }
+    },
+    "err.DUES_REMINDER_MONTHLY_ONLY": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme hatırlatması yalnızca aylık ücretli kurslarda kullanılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The payment reminder is only for paid monthly courses."
+          }
+        }
+      }
+    },
+    "err.DUES_WINDOW_ONE_TIME_ONLY": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme tarihleri yalnızca tek seferlik ücretli kurslarda kullanılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment dates are only for courses with a one-time price."
+          }
+        }
+      }
+    },
+    "err.DUES_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aidat kaydı bulunamadı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dues record not found."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_NAME_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme tipi geçerli değil. Boş olamaz ve en çok 100 karakter olabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The item type is not valid. It cannot be empty and can be at most 100 characters."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_NOTE_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not geçerli değil. Kısaltıp tekrar deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The note is not valid. Shorten it and try again."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_TOTAL_TOO_LARGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplam adet 10.000.000’u geçemez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The total cannot go above 10,000,000."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_DATE_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarih geçerli değil. Veriliş tarihi bugünden sonra, beklenen iade tarihi veriliş tarihinden önce olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The date is not valid. The given-on date cannot be after today and the expected return date cannot be before the given-on date."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_TOO_MANY_STUDENTS": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir seferde en çok 200 öğrenciye verilebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can give to at most 200 students at a time."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_REASON_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neden geçerli değil. Listeden bir neden seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reason is not valid. Choose one from the list."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_DELTA_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklik geçerli değil. Kayıp ve hasarda adet azalır; sayım düzeltmesinde fark sıfır olamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The change is not valid. Lost and damaged lower the quantity; a count correction cannot be zero."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_FILE_TYPE_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya türü desteklenmiyor. Yalnızca .xlsx veya .csv yükleyebilirsiniz; uzantıyı değiştirmek işe yaramaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file type is not supported. You can only upload .xlsx or .csv; renaming the file does not help."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_FILE_UNREADABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya okunamadı. Şablonu indirip malzemeleri onun içine yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be read. Download the template and write the equipment into it."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_FILE_EMPTY": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyada malzeme satırı yok. Başlık satırının altına malzemeleri yazın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file has no equipment rows. Write the equipment under the heading row."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_HEADINGS_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk satırda Malzeme tipi ve Adet başlıkları olmalı (Not isteğe bağlı). Şablonu indirip kullanın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first row must have the headings Item type and Quantity (Note is optional). Download the template and use it."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_TOO_MANY_ROWS": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyada en çok 500 satır olabilir. Dosyayı bölüp ayrı ayrı yükleyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file can have at most 500 rows. Split it and upload the parts one by one."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_ROW_INVALID": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir satır geçerli değil. Dosyayı yeniden yükleyip kontrol edin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A row is not valid. Upload the file again and check it."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_DUPLICATE_ROW": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı malzeme listede iki kez geçiyor. Dosyayı yeniden yükleyip kontrol edin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same item is in the list twice. Upload the file again and check it."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_NOTHING_TO_IMPORT": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İçe aktarılacak satır yok: hepsi atlanmış."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no row to import: all of them are skipped."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_FILE_TOO_LARGE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya 1 MB’tan büyük. Daha küçük bir dosya seçin ya da dosyayı bölün."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is larger than 1 MB. Choose a smaller file or split it."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malzeme bulunamadı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item not found."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_LOAN_NOT_FOUND": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verilen malzemenin kaydı bulunamadı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The record of the given equipment was not found."
+          }
+        }
+      }
+    },
+    "err.EQUIPMENT_LOAN_NOT_RETURNABLE": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu malzeme geri alınmamak üzere verilmiş; geri alınamaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This was given out not to be returned; it cannot be taken back."
+          }
+        }
+      }
+    },
+    "err.TRYOUT_DATE_IN_PAST": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçme zamanı gelecekte olmalı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tryout must be in the future."
+          }
+        }
+      }
+    },
+    "err.TRYOUT_NOT_REQUIRED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kursta seçme yok. Başvuruyu doğrudan kabul edebilirsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course has no tryouts. You can accept the application directly."
+          }
+        }
+      }
+    },
+    "err.DUES_CANCELLED": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kayıt iptal edilmiş; düzeltilemez ve yeniden iptal edilemez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This record is cancelled; it cannot be corrected or cancelled again."
+          }
+        }
+      }
+    },
+    "err.COURSE_FULL": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kursta boş yer yok."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course has no free place."
           }
         }
       }

@@ -136,7 +136,7 @@ Privacy notice: https://kursbul.app/en/legal/privacy-notice
 
 | Alan | Değer |
 |---|---|
-| Support URL | Türkçe `https://kursbul.app/destek`, İngilizce `https://kursbul.app/en/support` (site değişikliği yayına girince) |
+| Support URL | Türkçe `https://kursbul.app/destek`, İngilizce `https://kursbul.app/en/support` |
 | Marketing URL | `https://kursbul.app` |
 | Version | 1.0 |
 | Copyright | Yıl ve uygulamanın sahibi |

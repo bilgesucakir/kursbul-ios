@@ -113,3 +113,14 @@ Yalnızca gerçekten sağlanan özellik işaretlenir (sahibi). Sonradan eklenebi
 | Larger Text | Boş | Yazılar büyüyor; %200'de sayfalar denenmedi |
 | VoiceOver, Voice Control | Boş | Düğmelerin adları var; baştan sona denenmedi |
 | Captions, Audio Descriptions | Boş | Uygulamada video yok |
+
+## 6. Sürüm sayfası, Product Page Information (2026-12-28)
+
+Metinler: [app-store-texts.md](app-store-texts.md).
+
+| Alan | Türkçe | English (U.S.) | Durum |
+|---|---|---|---|
+| Support URL | `https://kursbul.app/destek` | `https://kursbul.app/en/support` | Yazıldı, kaydedildiği görülmedi |
+| Marketing URL | `https://kursbul.app` | `https://kursbul.app` | Yazıldı, kaydedildiği görülmedi. Ana sayfanın tek adresi var |
+| Version | 1.0 | 1.0 | Var |
+| Copyright | Yıl ve uygulamanın sahibi | Aynı | Yazıldı (sahibi söyledi), © işareti olmadan |

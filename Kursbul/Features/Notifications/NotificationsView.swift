@@ -11,6 +11,8 @@ enum NotificationTarget: Hashable {
     case conversation(UUID)
     case courseSpace(UUID, UserCourseSpaceView.Tab)
     case course(UUID)
+    /// The search with the filters of the weekly list of new courses.
+    case search(branchIds: [Int], cityId: Int?, districtId: Int?)
 }
 
 extension NotificationResponse {
@@ -28,11 +30,25 @@ extension NotificationResponse {
         if let id = uuid("conversationId") { return .conversation(id) }
         if let id = uuid("applicationId") { return .application(id) }
         switch type {
+        case .newCourseMatch: return weeklySearch ?? uuid("courseId").map { .course($0) }
         case .newAnnouncement: return uuid("courseId").map { .courseSpace($0, .announcements) }
         case .newEvent: return uuid("courseId").map { .courseSpace($0, .events) }
         case .duesReminder: return uuid("courseId").map { .courseSpace($0, .dues) }
         default: return uuid("courseId").map(NotificationTarget.course)
         }
+    }
+}
+
+extension NotificationResponse {
+    /// `searchQuery` holds the names of doc 18: "branchIds=3,7&districtId=12&cityId=34".
+    private var weeklySearch: NotificationTarget? {
+        guard let query = text("searchQuery") else { return nil }
+        var parts = URLComponents()
+        parts.percentEncodedQuery = query.contains("%") ? query : query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
+        func value(_ name: String) -> String? { parts.queryItems?.first { $0.name == name }?.value }
+        let branches = (value("branchIds") ?? "").split(separator: ",").compactMap { Int($0) }
+        guard !branches.isEmpty else { return nil }
+        return .search(branchIds: branches, cityId: value("cityId").flatMap { Int($0) }, districtId: value("districtId").flatMap { Int($0) })
     }
 }
 

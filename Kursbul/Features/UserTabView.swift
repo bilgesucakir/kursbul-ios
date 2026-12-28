@@ -1,3 +1,4 @@
+import KursbulKit
 import SwiftUI
 
 /// The user side (web `docs/sides/user.md` section 3): Ara, Kurslarım, Başvurularım, Mesajlar, Profil.
@@ -57,5 +58,7 @@ func userDestination(_ target: NotificationTarget) -> AnyView? {
     case .conversation(let id): AnyView(UserThreadScreen(conversationId: id))
     case .courseSpace(let id, let tab): AnyView(UserCourseSpaceView(courseId: id, courseName: "", tab: tab))
     case .course(let id): AnyView(PublicCoursePage(courseId: id))
+    case .search(let branches, let city, let district):
+        AnyView(SearchView(request: CourseSearchRequest(branchIds: branches, cityId: city, districtId: district)))
     }
 }

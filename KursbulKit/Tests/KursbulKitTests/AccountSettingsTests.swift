@@ -92,6 +92,22 @@ final class AccountSettingsTests: XCTestCase {
         XCTAssertEqual(list?.first?["channel"] as? String, "EMAIL")
     }
 
+    func testWeeklyNewCoursesIsAnOffPushSwitchForUsers() async {
+        let (api, transport) = client { _ in (200, Data(#"{"preferences":[]}"#.utf8)) }
+        let model = NotificationSwitchesModel(api: api, accountId: accountId, accountType: .user)
+        await model.loadIfNeeded()
+        XCTAssertEqual(model.enabled[NotificationSwitches.weekly], false)
+        model.enabled[NotificationSwitches.weekly] = true
+        XCTAssertTrue(model.hasChanges)
+        await model.save()
+        let put = transport.requests(toPath: "/api/v1/accounts/\(accountId.uuidString.lowercased())/notification-preferences").last { $0.httpMethod == "PUT" }
+        let list = Fixture.body(of: put!)["preferences"] as? [[String: Any]]
+        let weekly = list?.first { $0["type"] as? String == "NEW_COURSE_MATCH" }
+        XCTAssertEqual(list?.count, 4)
+        XCTAssertEqual(weekly?["channel"] as? String, "PUSH")
+        XCTAssertEqual(weekly?["enabled"] as? Bool, true)
+    }
+
     func testInterestsStopAtTwentyAndDropUnlistedBranches() async {
         let branches = (1...25).map { #"{"id":\#($0),"slug":"b\#($0)","type":"SPORTS","nameTr":"B\#($0)","nameEn":"B\#($0)"}"# }.joined(separator: ",")
         let (api, transport) = client { request in

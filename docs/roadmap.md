@@ -70,14 +70,14 @@ The new look (Design 3.0 colours, Figtree) is on every page; the app icon is sti
 | Mesajlar (user) | List, thread, both refresh by themselves, block, unblock, report | – |
 | Bildirimler | List by day, badge, aidat reminder dates, opens pages | – |
 | Profil | All account pages, saved courses, Görünüm (theme, language) | – |
-| Kurum: Kurslar | List, create, edit, publish, Takvim (no photos, owner 2026-12-27) | Tab counts, warning before losing changes |
-| Kurum: Üyeler, Yoklama, Aidat | All tabs, aidat per student, date filters | Web's Yoklama flow |
-| Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | Editing an enrolment, attendance Excel for all courses |
+| Kurum: Kurslar | List, create, edit, publish, Takvim (no photos, owner 2026-12-27) | Tab counts |
+| Kurum: Üyeler, Yoklama, Aidat | All tabs, aidat per student, date filters | – |
+| Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | – |
 | Kurum: Bilgiler, Konumlar, Ekip | Forms, geocoding, stops, team | Stop suggestions |
 | Kurum: İstatistikler | Tiles and charts per question, period and course menus | – |
-| Kurum: Üyelik | State and limits | Plan name, free month, comparison, buying |
-| Plan rules (Başlangıç / Profesyonel) | none | Everything is shown to every plan |
-| Push | Register, remove, open the page on tap | A real push on an iPhone; weekly digest opens the search |
+| Kurum: Üyelik | State and limits | Buying |
+| Plan rules (Başlangıç / Profesyonel) | Pages follow the plan and the role | – |
+| Push | Register, remove, open the page on tap, weekly digest opens the search | A real push on an iPhone |
 | Buying | none | Phase 8 |
 
 ## 3. Phases
@@ -101,10 +101,10 @@ Before the look, because these can save something false. Android had most of the
 | Aidat can only be recorded in bulk, dated today, with no amount or note | **Done 2026-12-27:** amount, date and note per student, one or several |
 | Malzeme starts pre-answered: "returnable", "lost", "good condition" | **Done 2026-12-27:** empty and required |
 | Başvur starts with today as birth date and "Kadın" as gender | **Done 2026-12-27:** empty and required |
-| Course form hides "Uyarlamalar" and "Refakatçi" for the standard approach but still sends old values | Always show them |
-| Accepting a join request cannot keep the discounted price | Add the choice |
-| Every kurum sees every page, whatever its plan or role | One `PlanAccess` + role check: hide what the plan lacks, only Üyelik explains Profesyonel |
-| Many API errors show a general sentence | Add the texts, at the field where possible |
+| Course form hides "Uyarlamalar" and "Refakatçi" for the standard approach but still sends old values | **Done 2026-12-28** |
+| Accepting a join request cannot keep the discounted price | **Done 2026-12-28** |
+| Every kurum sees every page, whatever its plan or role | **Done 2026-12-28:** `PlanRules`, only Üyelik explains Profesyonel |
+| Many API errors show a general sentence | **Done 2026-12-28** in the error alert; at the field still open |
 
 Rules go into `KursbulKit` with tests, as Android has them in `core`.
 

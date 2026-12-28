@@ -127,6 +127,11 @@ struct NotificationSwitchesPage: View {
                         }
                     }
                 }
+                if model.hasWeekly {
+                    Section {
+                        Toggle("acct.notif.weekly", isOn: Binding(get: { model.enabled[NotificationSwitches.weekly] ?? false }, set: { model.enabled[NotificationSwitches.weekly] = $0 }))
+                    } header: { SectionHeading("acct.notif.phone") } footer: { Text("acct.notif.weekly.hint") }
+                }
                 Section {
                     AccountErrorText(error: model.error)
                     if model.saved { Text("acct.saved").foregroundStyle(KursbulColor.success) }
