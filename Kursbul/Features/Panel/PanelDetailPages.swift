@@ -30,8 +30,15 @@ func panelErrorText(_ error: APIError) -> LocalizedStringResource {
     case "DUES_COURSE_FREE": "dues.free"
     case "COORDINATES_OUTSIDE_DISTRICT", "LOCATION_OUTSIDE_TURKEY": "loc.err.outside"
     case "GEOCODER_BUSY", "GEOCODER_UNAVAILABLE": "loc.err.geocoder"
-    default: error.message
+    default: codeText(error) ?? error.message
     }
+}
+
+/// The catalog's own text of an API code ("err.LOCATION_IN_USE"); nil when it has none.
+private func codeText(_ error: APIError) -> LocalizedStringResource? {
+    guard let code = error.code?.rawValue else { return nil }
+    let key = "err." + code
+    return catalogText(key, fallback: "").isEmpty ? nil : LocalizedStringResource(String.LocalizationValue(key))
 }
 
 func dateTimeText(_ date: Date?) -> String? {

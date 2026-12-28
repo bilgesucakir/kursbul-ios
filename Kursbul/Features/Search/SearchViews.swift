@@ -55,12 +55,14 @@ struct SearchView: View {
     enum Mode: Hashable { case list, map }
 
     @Environment(AppModel.self) private var appModel
-    @State private var request = CourseSearchRequest()
+    @State private var request: CourseSearchRequest
     @State private var query = ""
     @State private var mode: Mode = .list
     @State private var showsFilters = false
     @State private var showsFinder = false
     @State private var token = 0
+
+    init(request: CourseSearchRequest = CourseSearchRequest()) { _request = State(initialValue: request) }
 
     var body: some View {
         Group {

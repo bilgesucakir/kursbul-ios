@@ -166,6 +166,9 @@ public enum NotificationSwitches {
             ? ["NEW_APPLICATION", "APPLICATION_STATUS", "NEW_MESSAGE"]
             : ["APPLICATION_STATUS", "TRYOUT_INVITE", "NEW_MESSAGE"]
     }
+
+    /// The weekly list of new courses in the branches a user follows. It is a push, and off until the person turns it on (doc 20).
+    public static let weekly = "NEW_COURSE_MATCH"
 }
 
 // MARK: Models
@@ -309,6 +312,8 @@ public final class NotificationSwitchesModel {
     public private(set) var error: APIError?
     public var enabled: [String: Bool] = [:]
     public let types: [String]
+    /// Users only: `NotificationSwitches.weekly`.
+    public let hasWeekly: Bool
 
     @ObservationIgnored private var savedValues: [String: Bool] = [:]
     @ObservationIgnored private let api: APIClient
@@ -319,9 +324,10 @@ public final class NotificationSwitchesModel {
         self.api = api
         self.accountId = accountId
         self.types = NotificationSwitches.types(for: accountType)
+        self.hasWeekly = accountType == .user
     }
 
-    public var hasChanges: Bool { types.contains { enabled[$0] != savedValues[$0] } }
+    public var hasChanges: Bool { enabled != savedValues }
 
     public func loadIfNeeded() async {
         guard !started else { return }
@@ -335,6 +341,10 @@ public final class NotificationSwitchesModel {
             var values: [String: Bool] = [:]
             for type in types {
                 values[type] = answer.preferences.first { $0.type == type && $0.channel == "EMAIL" }?.enabled ?? true
+            }
+            if hasWeekly {
+                let weekly = NotificationSwitches.weekly
+                values[weekly] = answer.preferences.first { $0.type == weekly && $0.channel == "PUSH" }?.enabled ?? false
             }
             enabled = values
             savedValues = values
@@ -354,7 +364,11 @@ public final class NotificationSwitchesModel {
         saved = false
         error = nil
         defer { isSaving = false }
-        let list = types.map { NotificationPreference(type: $0, channel: "EMAIL", enabled: enabled[$0] ?? true) }
+        var list = types.map { NotificationPreference(type: $0, channel: "EMAIL", enabled: enabled[$0] ?? true) }
+        if hasWeekly {
+            let weekly = NotificationSwitches.weekly
+            list.append(NotificationPreference(type: weekly, channel: "PUSH", enabled: enabled[weekly] ?? false))
+        }
         do {
             _ = try await api.send(AccountSettingsAPI.savePreferences(accountId, list))
             savedValues = enabled

@@ -104,7 +104,8 @@ public struct Entitlement: Decodable, Sendable, Equatable {
 public struct MembershipDetail: Decodable, Sendable, Equatable {
     public let state: MembershipState
     public let planCode: String?
-    public let freePeriodEndsAt: Date?
+    /// The store's free month.
+    public let freeTrial: Bool?
     public let expiresAt: Date?
     /// `APP_STORE`, `GOOGLE_PLAY` or `FREE_PERIOD`.
     public let source: String?

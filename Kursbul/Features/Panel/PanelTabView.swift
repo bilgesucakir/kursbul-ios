@@ -12,6 +12,7 @@ struct PanelTabView: View {
     @State private var selection: Tab = .panel
     @State private var saved = SavedCourses()
     @State private var badge = UnreadBadge()
+    @State private var plan = PanelPlan()
 
     var body: some View {
         TabView(selection: $selection) {
@@ -32,6 +33,7 @@ struct PanelTabView: View {
         .opensPushes(manager: true, badge: badge) { AnyView(KurumPushPage(target: $0, account: account)) }
         .environment(saved)
         .environment(badge)
+        .environment(plan)
         .environment(\.publicActions, PublicActions(canSaveAndApply: false))
         .task { await badge.poll(appModel.api) }
         .task { await AppPermissions.askNotifications() }
@@ -40,11 +42,13 @@ struct PanelTabView: View {
 
 /// The panel page a notification opens.
 @MainActor
-private func panelDestination(_ target: NotificationTarget, provider: ProviderSummary) -> PanelRouteView {
+private func panelDestination(_ target: NotificationTarget, provider: ProviderSummary) -> PanelRouteView? {
     switch target {
     case .application(let id): PanelRouteView(route: .application(id), provider: provider)
     case .conversation(let id): PanelRouteView(route: .thread(id), provider: provider)
     case .course(let id), .courseSpace(let id, _): PanelRouteView(route: .course(id), provider: provider)
+    // Only users follow branches.
+    case .search: nil
     }
 }
 
@@ -94,7 +98,7 @@ private struct KurumNotificationsView: View {
     var body: some View {
         // Captured here, so the rows become links as soon as the kurum is read.
         NotificationsView { [provider] target in
-            provider.map { AnyView(panelDestination(target, provider: $0)) }
+            provider.flatMap { panelDestination(target, provider: $0) }.map { AnyView($0) }
         }
         .navigationDestination(for: PanelRoute.self) { route in
             if let provider { PanelRouteView(route: route, provider: provider) }
@@ -110,6 +114,7 @@ private struct KurumNotificationsView: View {
 struct PanelOverviewView: View {
     let account: AccountResponse
     @Environment(AppModel.self) private var appModel
+    @Environment(PanelPlan.self) private var plan
     @State private var model: PanelOverviewModel?
 
     var body: some View {
@@ -132,13 +137,17 @@ struct PanelOverviewView: View {
             let created = model ?? PanelOverviewModel(accountId: account.id, api: appModel.api)
             model = created
             await created.load()
+            if let provider = readyProvider { await plan.load(appModel.api, provider.id) }
         }
-        .refreshable { await model?.load() }
+        .refreshable {
+            await model?.load()
+            if let provider = readyProvider { await plan.load(appModel.api, provider.id) }
+        }
     }
 
     private func pages(_ title: LocalizedStringKey, _ list: [PanelPageID]) -> some View {
         Section {
-            ForEach(list) { page in
+            ForEach(list.filter { PlanRules.shows($0, role: readyProvider?.myRole, in: plan.membership) }) { page in
                 NavigationLink(value: PanelRoute.page(page)) {
                     Label { Text(page.title).foregroundStyle(KursbulColor.ink) } icon: {
                         Image(systemName: page.systemImage).foregroundStyle(KursbulColor.primary)

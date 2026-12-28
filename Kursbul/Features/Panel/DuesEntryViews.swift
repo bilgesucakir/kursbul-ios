@@ -64,8 +64,8 @@ struct CourseDuesView: View {
                 if billing == .oneTime {
                     NavigationLink { DuesWindowView(provider: provider, courseId: courseId) } label: { Label("dues.window", systemImage: "calendar") }
                 }
-                KvkkExportButton(title: "dues.export", runner: runner) {
-                    try await api.send(DuesExportEndpoints.exportCourse(providerId: p, courseId: c, acknowledgeKvkk: true))
+                RangeExportButton(title: "dues.export") { days, _ in
+                    try await api.send(DuesExportEndpoints.exportCourse(providerId: p, courseId: c, from: days.from, to: days.to, acknowledgeKvkk: true))
                 }
             }
             ResourceSection(fetch: {

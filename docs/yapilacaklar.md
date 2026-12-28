@@ -2,6 +2,47 @@
 
 Kimin neyi yapacağı. Biten satır işaretlenir. Güncelleme: 2026-12-28. Aşamaların ayrıntısı: [roadmap.md](roadmap.md).
 
+## Sıra (sahibi, 2026-12-28)
+
+1. iOS: bölüm 3'teki eksikler
+2. Android'de kalan değişiklikler (sahibi, öbür bilgisayarda)
+3. Web, Android ve iOS'u bir subagent ile karşılaştırma; sahibi de sayfalara tek tek bakıp eksikleri not eder. Hedef: üçü birbiriyle uyumlu
+4. En son: App Review Information (deneme hesapları, notlar)
+
+Ayrı: aylık maliyet tablosu (veritabanı Neon, mail Brevo, sunucu Render, mağaza ücretleri; güncel fiyatlarla); vergi muafiyeti (sahibi bakacak); özel yükleniyor göstergesi (sonra).
+
+## Unutulmasın (şimdi yapılmıyor)
+
+**App Store Connect**
+- [ ] App Privacy: cevaplara son kez bakıp **Publish**
+- [ ] App Review Information: iki deneme hesabı (kurum ve kullanıcı), iletişim bilgileri, notlar; "Manually release this version"
+- [ ] Satın almayı denemek için sandbox deneme hesabı (sahibi açacak)
+- [ ] Abonelik açıklamaları iki dilde de tamam mı
+- [ ] Ekran görüntüleri (iki dilde), uygulama simgesi, build
+- [ ] Projedeki sürüm numarası 1.0.0 olsun
+
+**Google Play Console** (uygulama bilgileri hiç doldurulmadı, 2026-12-28; App Store'daki gibi adım adım, metinler ve cevaplar oradan)
+- [ ] Mağaza sayfası, Türkçe ve İngilizce: ad, kısa ve uzun açıklama
+- [ ] Görseller: simge, öne çıkan görsel, telefon ekran görüntüleri
+- [ ] Data safety formu (App Privacy cevaplarıyla aynı), gizlilik adresi, hesap silme adresi
+- [ ] Yaş sınırı anketi, hedef kitle, reklam yok beyanı, sağlık beyanı
+- [ ] İnceleme için giriş bilgileri (App access), iletişim bilgileri, kategori, ülke
+- [ ] Abonelikler: iki plan, fiyatlar, ilk ay ücretsiz
+- [ ] Yayından önce kapalı test şartı bu hesap için var mı, bak
+
+**Maliyet ve vergi**
+- [ ] Aylık maliyet tablosu, güncel fiyatlarla: Neon (veritabanı), Brevo (mail), Render (sunucu), Cloudflare, Apple ve Google ücretleri ve komisyonları
+- [ ] Vergi muafiyeti (sahibi bakacak)
+
+**Hukuk ve API**
+- [ ] Aydınlatma metninde yoklama ve aidat geçmiyor; avukata sorulacak
+- [ ] API kurum üyelerinin işlem geçmişini okumasına izin veriyor; sahibi yalnızca yöneticinin (admin) görmesini istiyor
+
+**Uygulama ve site**
+- [ ] Özel yükleniyor göstergesi
+- [ ] Erişilebilirlik: Hareketi Azalt açıkken geçişleri kapat, açık temada en soluk yazıyı koyulaştır, büyük yazı ve VoiceOver ile dene
+- [ ] Sitede Kurumlar için sayfasının ayrı bir İngilizce adresi olsun mu (sahibi karar verecek)
+
 ## 1. Sizin kontrol edecekleriniz
 
 iPhone 17 simülatörü canlı veriye bağlı: kaydettiğiniz, gönderdiğiniz ve sildiğiniz her şey gerçektir.
@@ -17,6 +58,14 @@ iPhone 17 simülatörü canlı veriye bağlı: kaydettiğiniz, gönderdiğiniz v
 - [ ] Bildirimler: satıra dokununca ilgili sayfa açılıyor mu
 - [ ] Kursta ve konumda fotoğraf ekleme yok; logo Bilgiler sayfasında duruyor
 
+**Kurum hesabıyla (28 Aralık'ta yapılanlar)**
+- [ ] Kurs › Yoklama › Yoklama al: ders seçme, "Programda olmayan ders", öğrenciye not; kayıtlı yoklamada "Dersi değiştir"
+- [ ] Yoklamayı indir ve Aidatları indir (Öğrenciler, Aidat ve kurs sayfaları)
+- [ ] Kursu düzenle: bir şey değiştirip geri tuşu; kurs türünü değiştirince alanlar
+- [ ] Öğrenci › Kaydı düzenle: kişisel ücret, ilk aidat dönemi
+- [ ] Katılım isteği: indirimli bir kursta "İndirimli fiyat bu öğrenciye kalsın"
+- [ ] Üyelik; Başlangıç planında ve çalışan hesabında menüde eksilen sayfalar
+
 **Kurum hesabıyla (daha önce yapılanlar)**
 - [ ] Kurs › Takvim
 - [ ] İstatistikler
@@ -28,6 +77,7 @@ iPhone 17 simülatörü canlı veriye bağlı: kaydettiğiniz, gönderdiğiniz v
 - [ ] Başvur (adım adım), Başvurularım › Süreç
 - [ ] Kurslarım: Program, Yoklama, Aidat; "Davet kodu ile katıl"
 - [ ] Mesajlar, Bildirimler
+- [ ] Profilim › Bildirim ayarları: "İlgilendiğim branşlarda yeni kurslar"
 - [ ] Profilim › Görünüm › Dil: Türkçe ve English seçince bütün yazılar hemen değişiyor mu (kurum hesabında da var)
 - [ ] Profilim › Görünüm › Tema
 - [ ] Profilim › Aydınlatma Metni ve Kullanım Koşulları açılıyor mu (kurum hesabında da var)
@@ -62,29 +112,30 @@ Banka bilgileri buraya yazılmaz.
 ## 3. Claude'un yapacakları
 
 **Kurum tarafı**
-- [ ] Kurs formunda Uyarlamalar ve Refakatçi her zaman görünsün (şu an gizliyken eski değer gönderiliyor)
-- [ ] Katılma isteğini kabul ederken indirimli fiyatı koruma seçeneği
-- [ ] Sayfaları üyeliğe ve role göre gizleme
-- [ ] Daha çok hata metni, mümkünse alanın yanında
-- [ ] Kurs formundan kaydetmeden çıkarken uyarı
-- [ ] Öğrencinin kurs kaydını düzenleme
-- [ ] Bütün kurslar için yoklama Excel'i
-- [ ] Konumlarda yakın durak önerileri
-- [ ] Yoklama akışı web'deki gibi
-- [ ] Üyelik sayfası: plan adı, ücretsiz ay, karşılaştırma
+- [x] Kurs formunda Uyarlamalar ve Refakatçi her zaman görünsün (şu an gizliyken eski değer gönderiliyor)
+- [x] Katılma isteğini kabul ederken indirimli fiyatı koruma seçeneği
+- [x] Sayfaları üyeliğe ve role göre gizleme
+- [x] Daha çok hata metni (hata penceresinde)
+- [ ] Hata metni alanın yanında
+- [x] Kurs formundan kaydetmeden çıkarken uyarı
+- [x] Öğrencinin kurs kaydını düzenleme
+- [x] Bütün kurslar için yoklama Excel'i
+- [ ] Konumlarda yakın durak önerileri: web ve Android gibi OpenStreetMap'ten (sahibi, 28 Aralık 2026)
+- [x] Yoklama akışı web'deki gibi
+- [x] Üyelik sayfası: plan adı, ücretsiz ay, karşılaştırma
 
 **Push**
 - [x] Girişten sonra telefonu kaydetme, çıkışta silme, dokununca doğru sayfayı açma
 - [x] Kurum hesaplarına bildirim izni sorusu
 - [ ] Sunucudan gerçek bir iPhone'a gönderimi deneme; ses ve gruplama için küçük bir API değişikliği gerekebilir
-- [ ] Bildirim ayarlarına haftalık yeni kurs bildiriminin anahtarı (`NEW_COURSE_MATCH`, kapalı gelir); mağaza açıklamasında yazıyor, yayından önce olmalı
-- [ ] Haftalık yeni kurs bildirimi, aramayı filtreleriyle açsın (şu an Bildirimler açılıyor)
+- [x] Bildirim ayarlarına haftalık yeni kurs bildiriminin anahtarı (`NEW_COURSE_MATCH`, kapalı gelir)
+- [x] Haftalık yeni kurs bildirimi, aramayı filtreleriyle açıyor (gerçek bildirimle denenmedi)
 
 **Sonra**
 - [ ] Üyelik satın alma (StoreKit 2). İçinde `PurchaseIntent` de olmalı; App Store'dan başlayan satın alma uygulamada, kurum belli olunca tamamlanır. Sizden: bölüm 2b'deki Apple satırları
 - [ ] `PrivacyInfo.xcprivacy` dosyasını App Privacy cevaplarıyla aynı yap ([app-store-setup.md](app-store-setup.md) bölüm 4)
 - [ ] Uygulamalar yayınlanınca sitede ana sayfadaki mağaza düğmelerine adresleri ekle (web `src/constants.ts`: `APP_STORE_URL`, `GOOGLE_PLAY_URL`)
-- [ ] Aynı karta uygulamanın arama ekranından bir görüntü koy (uygulamalar bitince; gerçek kişi bilgisi olmadan)
+- [ ] Sitenin tanıtım bölümüne (ana sayfadaki uygulamalar kartı) üç görüntü koy: bilgisayar içinde web sitesi, iPhone içinde iOS uygulaması, Android telefon içinde Android uygulaması. Uygulamalar bitince, gerçek kişi bilgisi olmadan (sahibi, 28 Aralık 2026)
 - [ ] Yayın: gizlilik cevapları, ekran görüntüleri, TestFlight. Sizden: son logo ve uygulama simgesi
 
 Android'i siz öbür bilgisayarda yürütüyorsunuz; bu listede yok.
