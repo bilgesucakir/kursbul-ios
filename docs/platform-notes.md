@@ -18,6 +18,7 @@ The screens and words come from the web spec (`kursbul-vue-ui/docs/sides/` and `
 | Exports | file download | share sheet; the file is written to the temporary folder only while the sheet is open, the KVKK confirmation first (doc 24) | no files kept on the phone |
 | Confirmations | `ConfirmDialog` | `confirmationDialog` / alert with a destructive role | HIG |
 | Pull to refresh | none | on every list | HIG |
+| Legal texts | footer of every page | Aydınlatma Metni and Kullanım Koşulları in Profilim, both sides; they open in the browser (addresses from `GET /legal/versions`) | the App Store asks for the privacy notice inside the app |
 | Push notifications | none | Firebase Messaging, without statistics. The phone is registered after sign-in and removed at sign-out; nothing is shown while the app is open; a tap opens the page in a sheet and marks the notification read. The weekly digest opens Bildirimler | API doc 35 |
 | Bildirimler | header bell | Kurum side: a tab with a badge; user side: a bell at the top right of every tab; badge polled every 60 s | tab bars, owner 2026-12-13 |
 | Photo upload | file input | **only the logo of a kurum**; course and location photos are shown but not added or removed here (owner 2026-12-27). PhotosPicker; every picture is sent as JPEG (HEIC converted) | doc 25 accepts JPEG and PNG |

@@ -51,7 +51,7 @@ User side first, then the kurum side with the same steps. The web is the referen
 | 3. New page (user) | Course finder, "Ne arayacağınızı bilmiyor musunuz?" | Written, on the simulator; waits for the owner |
 | 4. Rest of the user side | Başvur in steps with empty defaults, status history, messages that refresh by themselves, unblock in the thread, map clusters, venue maps, contact links, notification days, resend countdown, Görünüm | Written, tried on the simulator (light and dark) with a local account; waits for the owner |
 | 5. Kurum side | Compare each page with the web, then: fix, add missing functions, new pages (phases 1, 5 and 6); bulk aidat with a payment date per student, as on the web. Order (owner): C new pages, B missing functions, A wrong-data fixes | In progress: C done (Takvim, İstatistikler); B done (search, filters and sorts, aidat by month range, aidat with each student's own period, amount, date and note, working hours, pin picker); A: Malzeme done, the rest of Phase 1 open |
-| 6. Push, buying, release | Phases 7, 8, 9 | Needs the owner's accounts |
+| 6. Push, buying, release | Phases 7, 8, 9 | Push built, a real push on an iPhone is open; buying and release not started |
 
 Who does what next, with the owner's test list and the push setup: [yapilacaklar.md](yapilacaklar.md).
 
@@ -136,7 +136,8 @@ Use kursbul-android `docs/comparison-investigation-kurum.md` as the checklist fo
 ### Phase 8. Buying the membership (M)
 - **App:** StoreKit 2 buy, upgrade, downgrade, restore, and hand in unfinished purchases again. A Google Play membership is shown, without buy buttons.
 - **API:** endpoint and App Store notifications are built, never tried with a real purchase.
-- **Owner:** check in App Store Connect that prices are 349,99 and 699,99 TL (they were set up before the 2026-12-25 change) and that both have the free month; set `APPLE_BUNDLE_ID` and `APPLE_PRODUCTS_*` on Render. `Sandbox` must be allowed for TestFlight **and while Apple reviews the app**.
+- **Owner, payouts:** the Google Play bank account is verified (2026-12-28); Apple's paid apps agreement, bank account and tax forms are active since 2026-12-06. Open: Apple's answer on the Small Business Program.
+- **Owner:** check in App Store Connect that prices are 349,99 and 699,99 TL (they were set up before the 2026-12-25 change) and that both have the free month (on 2026-12-06 they were recorded as 249,99 and 499,99 without one). `APPLE_BUNDLE_ID`, `APPLE_PRODUCTS_*` and the notification address are set since 2026-12-06 (API `docs/STATUS.md`). `Sandbox` must be allowed (`APPLE_ENVIRONMENTS` on Render) for TestFlight **and while Apple reviews the app**.
 
 ### Phase 9. Release (M)
 Real iPhone test of both sides, Larger Text, VoiceOver, privacy answers, demo accounts for Apple, screenshots, TestFlight, then the final check on all three platforms.

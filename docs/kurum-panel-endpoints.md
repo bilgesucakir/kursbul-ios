@@ -34,7 +34,7 @@ Status column: **done** = bound and tested, **list** = only the list is bound, *
 | PUT `.../accepting-applications` body `{accepting, version}` | open or close applications | done |
 | DELETE `/providers/{p}/courses/{c}` | delete (409 `COURSE_HAS_APPLICATIONS`) | done |
 | POST `/providers/{p}/courses` and PUT `.../{c}` | create and edit (full `CourseRequest`, `version`) | built 2026-12-13, not run |
-| PUT/POST/DELETE `.../{c}/images` | course photos | built 2026-12-13, not run |
+| PUT/POST/DELETE `.../{c}/images` | course photos | not used in the app (owner 2026-12-27) |
 
 ## Applications (doc 19)
 

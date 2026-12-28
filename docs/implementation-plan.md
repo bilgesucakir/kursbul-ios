@@ -20,7 +20,7 @@ Not yet in the API for iOS: Google Play. Out of scope: App Store Connect work, s
 1. **API layer first, screen second.** For each step: models + endpoints + decoding tests in `KursbulKit`, then view models with a fake `APIClient`, then SwiftUI views. Models are written from the API docs (`kursbul-api/docs/13-34`), not guessed from the web `types.ts` (the web file is a good cross-check).
 2. **One endpoint file per API area**, same split as the web (`Auth`, `Accounts`, `Search`, `Applications`, `Chat`, `CourseSpace`, `CourseJoins`, `Providers`, `Courses`, `Students`, `Attendance`, `Dues`, `Equipment`, `Stats`, `Reference`, `Legal`). The ids are passed by the caller (`accountId`, `providerId`), never a `/me` address.
 3. **A step is done when:** `swift test` passes for its models, view-model tests pass with the fake client, screens exist in both tr and en in the string catalog, every error `code` the web handles for that screen has a text, and `STATUS.md` is updated.
-4. **No new third-party package** except Google Sign-In after the OSV check and owner approval (`CLAUDE.md`).
+4. **No new third-party package** except Firebase Messaging (owner 2026-12-27); any other needs the OSV check and owner approval (`CLAUDE.md`).
 5. Health data (application answers) is never logged, cached on disk or put in a list model; it exists only in the detail model of the open screen.
 6. Report what was actually compiled and run; say "not run" for anything only written.
 
@@ -30,7 +30,7 @@ Not yet in the API for iOS: Google Play. Out of scope: App Store Connect work, s
 |---|---|---|
 | `Paged<T>` and paging helper (0-based page, `size`) | almost every list | `Paged`, `PagerNav` |
 | `Endpoint` builders with per-segment encoding and query items (omit empty filters) | all | `api/*.ts` |
-| Multipart upload and file download (temp file + share sheet) | logo, course and location photos, exports, data export, equipment import (no cover: removed 2026-12-13) | `FilePicker`, `downloadFile` |
+| Multipart upload and file download (temp file + share sheet) | logo (course and location photos removed 2026-12-27), exports, data export, equipment import (no cover: removed 2026-12-13) | `FilePicker`, `downloadFile` |
 | `LoadState<T>` (loading / empty / error / loaded) and the views `ErrorState`, `EmptyState`, `SkeletonRows`, `NoticeBar` | all screens | `ErrorState`, `EmptyState`, `SkeletonRows`, `NoticeBar` |
 | Form components: `FormField`, `DateField`, `TimeField`, `DateRangeField`, `BirthDateSelect`, `ConsentBox(es)` | many | UI kit |
 | `ConfirmDialog` (confirmation dialog), `StatusText` (status pill) | many | UI kit |
@@ -149,7 +149,8 @@ Measured against the controllers of `kursbul-api` (243 non-admin endpoints) and 
 | iOS 2 Auth and entry | 1 of 8 screens (sign-in with email + password); `AuthAPI` and account endpoints are wrapped | Sign-up (consents, birth date, 18+), verify email (gate when `emailVerified == false`), forgot password (request + confirm), legal viewer and accept screen (gate when `legalUpdateRequired`), account-blocked handling (Apple and Google sign-in and social sign-up completion are built; real browser flow not yet run) |
 | iOS 3a to 3h User side | Not started (only `LegalAPI.versions` and `ReferenceAPI.cities`) | Everything: see 7.2 |
 | iOS 4a to 4i Kurum paneli | Not started | Everything |
-| iOS 5, 6, 7 | Not started | StoreKit, push (needs Firebase and an APNs key), store assets |
+| iOS 6 | Built 2026-12-27 | a real push on an iPhone is open |
+| iOS 5, 7 | Not started | StoreKit, store assets |
 
 ### 7.2 Endpoint coverage by API area
 

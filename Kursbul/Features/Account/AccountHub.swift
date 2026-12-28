@@ -98,6 +98,7 @@ private struct AccountHub: View {
     @Environment(AppModel.self) private var appModel
     @State private var model: ResourceModel<AccountResponse>
     @State private var appeared = false
+    @State private var legal: LegalVersions?
 
     init(api: APIClient, showsUserPages: Bool) {
         self.api = api
@@ -117,6 +118,7 @@ private struct AccountHub: View {
         .background(KursbulColor.background)
         .pageTitle("tab.profile")
         .task { await model.loadIfNeeded() }
+        .task { if legal == nil { legal = try? await api.send(LegalAPI.versions()) } }
         .onAppear {
             // Back from a page that may have changed the account (name, email).
             if appeared { Task { await model.load() } }
@@ -138,6 +140,7 @@ private struct AccountHub: View {
                 sections(account)
             }
             AppearanceSection()
+            if let legal { LegalSection(versions: legal) }
             Section {
                 Button("profile.signOut", role: .destructive) { Task { await appModel.signOut() } }
                     .compactRow()
@@ -178,6 +181,26 @@ private struct AccountHub: View {
             NavigationLink { DataPage(api: api, account: account) } label: {
                 MenuLabel("acct.data", symbol: "externaldrive", color: CourseType.craftsHobbies.color)
             }
+        }
+    }
+}
+
+/// The terms and the privacy notice, open to read at any time (the App Store asks for the notice inside the app). The
+/// addresses come from the API, as in the web's footer; without an answer the rows are left out.
+private struct LegalSection: View {
+    let versions: LegalVersions
+
+    var body: some View {
+        Section {
+            row("legal.privacy", symbol: "hand.raised", color: CourseType.sports.color, versions.privacy)
+            row("legal.terms", symbol: "doc.text", color: CourseType.music.color, versions.terms)
+        }
+    }
+
+    @ViewBuilder private func row(_ title: LocalizedStringKey, symbol: String, color: Color, _ document: LegalDocument) -> some View {
+        if let url = safeURL(Locale.app.isTurkish ? document.urlTr : document.urlEn) {
+            Link(destination: url) { MenuLabel(title, symbol: symbol, color: color) }
+                .foregroundStyle(KursbulColor.ink)
         }
     }
 }
