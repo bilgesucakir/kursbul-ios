@@ -8,6 +8,7 @@
 
 | Date | What | Where |
 |---|---|---|
+| 2026-12-28 | **List of what iOS still needs, from the comparison of the three apps (owner).** 106 items with the owner's decisions; website and Android are done. Nothing built here yet | [comparison-todo.md](comparison-todo.md) |
 | 2026-12-28 | **Kurum side: the gaps to the web closed (owner).** Pages follow plan and role (`PlanRules.swift`, `PanelPlan`). Course form: Uyarlamalar and Refakatçi always shown, only the fields of the chosen type are shown and sent (`CourseFormRules.swift`), a warning before leaving with changes, no empty form when the course cannot be read. Yoklama goes by the lessons of the schedule, nobody ticked at first, a note per student (`LessonRules.swift`, `AttendanceSessionPage.swift`). Excel of yoklama and aidat asks for the days (`RangeExport.swift`), also for all courses. Editing an enrolment; keeping the discounted price when accepting a join request. Üyelik: plan, limits, comparison. About 110 more error texts (`err.<CODE>`). Users: switch for the weekly new courses, whose tap opens the filtered search. **Fixed bugs:** the two Excel files failed without days; saving an old yoklama erased its notes. Tested (`PanelRulesTests`); seen on the simulator with local data: menu, Üyelik, Yoklama, yoklama Excel, course form, Kaydı düzenle, a Başlangıç plan. **Only compiled:** join request with a discount, aidat Excel, the weekly switch and its tap, the menu of staff | `Features/Panel/` |
 | 2026-12-28 | **Kayıt ol: the line at the top follows the account type (owner)**, as on the web: Kurum hesabı shows "Kurslarınızı, öğrencilerinizi ve aidatları kolayca yönetin."; also when Apple or Google sign-up asks the type | `Features/Auth/AuthPages.swift`, `SocialSignupView.swift` |
 | 2026-12-28 | **Geçmiş (the kurum's activity log) removed from Kurum paneli (owner).** Only the platform admin looks at the log, on the web (`/admin/activity`). The history of one student and of one malzeme stays | `Features/Panel/PanelPages.swift` |
@@ -37,6 +38,8 @@
 | 2026-12-07 | iOS 0 skeleton: `project.yml`; `KursbulKit` (APIClient, AuthSession with one shared refresh and rotation, APIError, JSON coding, `LocalDate`, auth and account models, form validation, XCTest tests); app target (KursbulApp, AppModel, RootView, KeychainTokenStore, design values, both tab bars with placeholder screens, string catalog tr + en, asset catalog, privacy manifest). Not compiled. Sign-in plan: Apple and Google buttons on the sign-in screen (iOS 2) | (this change) |
 
 ## 2b. What iOS must match (written 2026-12-26)
+
+**Start here: [comparison-todo.md](comparison-todo.md)** (2026-12-28), the newest list, item by item.
 
 The web and Android went on while this app waited since 2026-12-13. The order now is: Android phone test, then iOS (step by step, then push, then buying). Read [handover.md](handover.md) first, then these:
 
