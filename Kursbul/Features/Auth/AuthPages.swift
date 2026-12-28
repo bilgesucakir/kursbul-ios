@@ -34,7 +34,7 @@ struct RegisterView: View {
     @State private var isWorking = false
 
     var body: some View {
-        AuthPage(lead: "register.lead") {
+        AuthPage(lead: accountType.lead) {
             TextField("signIn.email", text: $email, prompt: fieldPrompt("signIn.email"))
                 .textContentType(.username).keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -119,6 +119,11 @@ struct RegisterView: View {
             self.error = .invalidResponse
         }
     }
+}
+
+extension SignUpAccountType {
+    /// The line at the top of sign-up follows the chosen account type (owner, 2026-12-28).
+    var lead: LocalizedStringKey { self == .providerManager ? "register.lead.provider" : "register.lead" }
 }
 
 /// Birth date and account type, the native pickers in the same boxes as the fields.

@@ -154,7 +154,7 @@ Real iPhone test of both sides, Larger Text, VoiceOver, privacy answers, demo ac
 |---|---|---|---|
 | 1 | Long lists: numbered pages as on Android, or load while scrolling? | Load while scrolling; it is the iOS habit and already built | Phase 2 |
 | 2 | Kampanyalar: iOS has it, Android dropped it, the web has no user page | **Decided 2026-12-27 (owner): removed from the app** | Done |
-| 3 | Geçmiş (activity log) is in the iOS panel but not in the Android menu | Keep it out of the first release | Phase 5 |
+| 3 | Geçmiş (activity log) is in the iOS panel but not in the Android menu | **Decided 2026-12-28 (owner): removed from the app; only the platform admin sees the log, on the web** | Done |
 | 4 | Firebase Messaging as the first third-party package? | **Decided 2026-12-27 (owner): yes, without statistics** | Done |
 | 5 | Final logo and app icon | Use the wordmark until then; an icon is needed for TestFlight | Phase 9 |
 

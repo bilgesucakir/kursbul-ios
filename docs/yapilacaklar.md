@@ -53,7 +53,7 @@ App Store Connect'te seçilen her şey: [app-store-setup.md](app-store-setup.md)
 - [x] Google Play: banka hesabı eklendi ve doğrulandı, ABD vergi bilgileri onaylandı (2026-12-28)
 - [x] Apple: ücretli uygulama sözleşmesi, banka hesabı ve vergi formları (2026-12-06)
 - [ ] Apple: Small Business Program başvurusunun sonucu (2026-12-06'da başvuruldu; onaylanırsa ilk yıl komisyon %30 yerine %15)
-- [ ] Apple, birlikte kontrol (değiştirdiğinizi söylediniz, ekranı görmedim): abonelik fiyatları 349,99 ve 699,99 TL mi, ikisinde de ücretsiz ay var mı (2026-12-06 kaydında 249,99 ve 499,99 TL, ücretsiz ay yok)
+- [x] Apple: abonelik fiyatları 349,99 ve 699,99 TL, ikisinde de ilk ay ücretsiz (2026-12-28'de görüldü)
 - [ ] Apple: satın almayı denerken Render'da `APPLE_ENVIRONMENTS` değeri `Production,Sandbox` olsun
 - [ ] Apple: ilk sürüm onaylanınca, **yayına almadan önce** iki abonelikte de Streamlined Purchasing'i kapatın (Apple daha önce izin vermiyor). Sürümü elle yayınlanacak şekilde gönderin
 
@@ -77,11 +77,14 @@ Banka bilgileri buraya yazılmaz.
 - [x] Girişten sonra telefonu kaydetme, çıkışta silme, dokununca doğru sayfayı açma
 - [x] Kurum hesaplarına bildirim izni sorusu
 - [ ] Sunucudan gerçek bir iPhone'a gönderimi deneme; ses ve gruplama için küçük bir API değişikliği gerekebilir
+- [ ] Bildirim ayarlarına haftalık yeni kurs bildiriminin anahtarı (`NEW_COURSE_MATCH`, kapalı gelir); mağaza açıklamasında yazıyor, yayından önce olmalı
 - [ ] Haftalık yeni kurs bildirimi, aramayı filtreleriyle açsın (şu an Bildirimler açılıyor)
 
 **Sonra**
 - [ ] Üyelik satın alma (StoreKit 2). İçinde `PurchaseIntent` de olmalı; App Store'dan başlayan satın alma uygulamada, kurum belli olunca tamamlanır. Sizden: bölüm 2b'deki Apple satırları
 - [ ] `PrivacyInfo.xcprivacy` dosyasını App Privacy cevaplarıyla aynı yap ([app-store-setup.md](app-store-setup.md) bölüm 4)
+- [ ] Uygulamalar yayınlanınca sitede ana sayfadaki mağaza düğmelerine adresleri ekle (web `src/constants.ts`: `APP_STORE_URL`, `GOOGLE_PLAY_URL`)
+- [ ] Aynı karta uygulamanın arama ekranından bir görüntü koy (uygulamalar bitince; gerçek kişi bilgisi olmadan)
 - [ ] Yayın: gizlilik cevapları, ekran görüntüleri, TestFlight. Sizden: son logo ve uygulama simgesi
 
 Android'i siz öbür bilgisayarda yürütüyorsunuz; bu listede yok.

@@ -2,13 +2,13 @@ import KursbulKit
 import SwiftUI
 
 enum PanelPageID: String, Hashable, CaseIterable, Identifiable {
-    case courses, applications, messages, students, dues, equipment, info, locations, team, membership, stats, activity, settings
+    case courses, applications, messages, students, dues, equipment, info, locations, team, membership, stats, settings
 
     var id: String { rawValue }
 
     /// The landing's two groups, in the order of the web panel menu.
     static let manage: [PanelPageID] = [.courses, .students, .dues, .equipment, .applications, .messages, .stats, .membership]
-    static let kurum: [PanelPageID] = [.info, .locations, .team, .settings, .activity]
+    static let kurum: [PanelPageID] = [.info, .locations, .team, .settings]
 
     var title: LocalizedStringKey {
         switch self {
@@ -24,7 +24,6 @@ enum PanelPageID: String, Hashable, CaseIterable, Identifiable {
         case .students: "kurum.students"
         case .dues: "kurum.dues"
         case .equipment: "kurum.equipment"
-        case .activity: "kurum.activity"
         }
     }
 
@@ -42,7 +41,6 @@ enum PanelPageID: String, Hashable, CaseIterable, Identifiable {
         case .students: "person.2.crop.square.stack"
         case .dues: "turkishlirasign.circle"
         case .equipment: "shippingbox"
-        case .activity: "clock.arrow.circlepath"
         }
     }
 }
@@ -77,7 +75,6 @@ struct PanelRouteView: View {
         case .page(.students): StudentsPage(provider: provider)
         case .page(.dues): KurumDuesPage(provider: provider)
         case .page(.equipment): EquipmentPage(provider: provider)
-        case .page(.activity): ActivityPage(provider: provider)
         case .course(let id): CourseDetailPage(provider: provider, courseId: id, api: appModel.api)
         case .courseApplications(let id): ApplicationsPage(provider: provider, courseId: id)
         case .application(let id): ApplicationDetailPage(provider: provider, applicationId: id, api: appModel.api)

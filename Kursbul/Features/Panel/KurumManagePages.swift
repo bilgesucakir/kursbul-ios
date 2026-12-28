@@ -1261,33 +1261,6 @@ struct DeleteProviderView: View {
     }
 }
 
-// MARK: Geçmiş
-
-/// The words of a log action; one newer than this app is "Diğer işlem", as on the web.
-private func activityText(_ action: String?) -> String {
-    let key = "activity.\(action ?? "")"
-    let text = String(localized: String.LocalizationValue(key))
-    return text == key ? String(localized: "activity.unknown") : text
-}
-
-/// Activity log of the kurum (doc 22): who did what, newest first.
-struct ActivityPage: View {
-    let provider: ProviderSummary
-    @Environment(AppModel.self) private var appModel
-
-    var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        KursbulList {
-            IndexedPagedRows(fetch: { page in try await api.send(ActivityHistoryEndpoints.list(providerId: p, page: page, size: 30)) }) { entry in
-                TitledRow(activityText(entry.action),
-                          entry.actor?.name, dateTimeText(entry.occurredAt))
-            }
-        }
-        .pageTitle("kurum.activity")
-    }
-}
-
 // MARK: Hizmet bölgeleri (doc 15): the whole list is replaced on save, at most 50 districts.
 
 struct ServiceAreasEditView: View {

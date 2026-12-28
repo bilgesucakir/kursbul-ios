@@ -7,9 +7,15 @@ Mağazada ne seçildi ve neden. Yeni bir ayar yapılınca buraya yazılır. Yap�
 | Ayar | Durum |
 |---|---|
 | Ücretli uygulama sözleşmesi, banka, vergi formları | Tamam (2026-12-06) |
-| Small Business Program | Başvuruldu (2026-12-06), Apple'ın cevabı bekleniyor |
+| Small Business Program | Başvuruldu (2026-12-06). Apple'ın cevabı görülmedi, ama fiyat dosyasındaki gelir (ABD 9,99'dan 8,49) ilk yıldan %15 komisyona göre hesaplanmış; kabul edilmiş görünüyor |
 | Yaş sınırı | Tamam, **18+** (2026-12-28) |
-| Abonelik fiyatları ve ücretsiz ay | Sahibi değiştirdiğini söyledi (2026-12-28); fiyat sayfası henüz birlikte kontrol edilmedi |
+| Uygulamanın fiyatı | Tamam, **ücretsiz**, temel ülke Türkiye (2026-12-28, fiyat dosyasında görüldü). Fiyat listesindeki 175 ülke yayın ülkesi değildir |
+| Yayınlanacağı ülkeler | 1 ülke açık, 174 kapalı (2026-12-28'de görüldü); açık olanın Türkiye olduğu ekranda yazmıyordu |
+| Vergi kategorisi | App Store software (varsayılan), böyle kalır |
+| Mac ve Vision Pro'da sunma | Kapalı (sahibi kapattı, 2026-12-28): uygulama yalnızca iPhone için (`project.yml`) |
+| Abonelik fiyatları ve ücretsiz ay | Tamam (2026-12-28'de görüldü): 349,99 ve 699,99 TL; ikisinde de ilk ay ücretsiz, bitiş tarihi yok |
+| Mağaza metinleri | Hazır, [app-store-texts.md](app-store-texts.md); kaydedildiği görülmedi. Ad yalnızca "Kursbul"; alt başlık "Spor, sanat ve eğitim kursları" / "Sports, arts and music courses" (önerildi) |
+| Sürüm numarası | Mağazada 1.0, projede 0.1.0; yayından önce projede 1.0.0 yapılacak |
 | Abonelik açıklamaları | Metin önerildi, kaydedildiği görülmedi |
 | Streamlined Purchasing | Açık; ilk sürüm onaylanmadan kapatılamıyor |
 | Retention Messaging | Kullanılmıyor |
@@ -19,6 +25,7 @@ Mağazada ne seçildi ve neden. Yeni bir ayar yapılınca buraya yazılır. Yap�
 | App Encryption Documentation, App-Specific Shared Secret | Boş kalır; gerekmiyor |
 | App Compliance | Boş kalır (2026-12-28). Çin satırları yalnızca Çin'de yayın için; tıbbi cihaz bildirimi gerekmiyor (kategori ve yaş anketi cevabı kapsam dışı). Digital Services Act: "non-trader" görünüyor, yalnızca AB için; AB'de yayınlanırsa yeniden bakılmalı, çünkü üyelik satılıyor |
 | App Privacy | Sahibi 17 türü girdi (2026-12-28), son hâli birlikte kontrol edilmedi; Publish edilmedi. Gizlilik adresi: Türkçe `https://kursbul.app/yasal/aydinlatma-metni`, İngilizce `https://kursbul.app/en/legal/privacy-notice` (sahibi ikisini de ekledi, 2026-12-28) |
+| Accessibility (yalnızca iPhone) | Tamam, yalnızca **Dark Interface** (sahibi işaretledi, 2026-12-28); bölüm 5 |
 
 ## 2. Abonelikler (grup "Kursbul Subscription", yalnızca Türkiye, 1 ay)
 
@@ -92,3 +99,17 @@ Her türün ayarı (önerilen):
 Gizlilik metni uygulamanın içinde de var: Profilim › Aydınlatma Metni.
 
 `PrivacyInfo.xcprivacy` bu listeyle aynı hâle getirilecek (şu an yalnızca e-posta, kullanıcı numarası, yaklaşık konum ve cihaz numarası var).
+
+## 5. Accessibility (2026-12-28, yalnızca iPhone)
+
+Yalnızca gerçekten sağlanan özellik işaretlenir (sahibi). Sonradan eklenebilir.
+
+| Özellik | Şimdi | Neden |
+|---|---|---|
+| Dark Interface | İşaretlendi | Bütün renklerin koyu hâli var |
+| Reduced Motion | Boş | Az hareket var; ayar açıkken birkaç geçişi kapatmak yeter |
+| Differentiate Without Color Alone | Boş | Kurs türleri ve durumlar yazıyla da veriliyor; bütün sayfalara bakılmadı |
+| Sufficient Contrast | Boş | Açık temada en soluk yazı 4,3 (genelde istenen 4,5) |
+| Larger Text | Boş | Yazılar büyüyor; %200'de sayfalar denenmedi |
+| VoiceOver, Voice Control | Boş | Düğmelerin adları var; baştan sona denenmedi |
+| Captions, Audio Descriptions | Boş | Uygulamada video yok |
