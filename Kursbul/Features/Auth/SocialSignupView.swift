@@ -16,7 +16,7 @@ struct SocialSignupView: View {
 
     var body: some View {
         NavigationStack {
-            AuthPage(lead: "register.lead") {
+            AuthPage(lead: model.accountType.lead) {
                 if let email = model.email {
                     Text(email).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
                 }
