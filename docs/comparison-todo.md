@@ -10,7 +10,7 @@ Written 2026-12-28. Every page of the website, Android and iOS was compared; the
 ## Decisions of the owner
 
 - **K058, K122** One pattern on all three: the first unpaid lesson as the label ("06.12.2026 dersi"), "ve 2 ders daha" under it, and the amount as the total with the price of one lesson beside it ("₺60", "3 × ₺20"). The total alone hides the lesson price, the lesson price alone hides the debt.
-- **U023, U030** A tap on the pin and a "Yol tarifi" link open a maps app, on the course page and the public kurum page only, never on the finder map. Google Maps on the website and Android, Apple Maps on iOS.
+- **U023, U030** A tap on the pin and a "Yol tarifi" link open a maps app, on the course page and the public kurum page only, never on the finder map. Google Maps on the website and Android, Apple Maps on iOS. Changed 2026-12-29: on the website and Android only "Yol tarifi" does it, the pin does nothing; the owner will look at iOS separately.
 - **U026** Course page and public kurum page can be shared: "Bağlantıyı kopyala" on the website, the phone's own share sheet on Android and iOS.
 - **U050** Android as the other two: no "Ödenecek" part for per-lesson and per-term courses.
 - **K037** No question before accepting an application, as on the website and Android. iOS removes its question.
@@ -44,7 +44,7 @@ Written 2026-12-28. Every page of the website, Android and iOS was compared; the
 - [ ] **K029** (medium) Kurs › Üyeler: Katılma isteğinde son cevap günü, istek zamanı, veli yakınlığı. Do as the website: All shown. Now: Not shown (birth date, gender, grade, guardian name and phone are). `Kursbul/Features/Panel/KurumCoursePages.swift:410`
 - [ ] **K033** (medium) Başvurular: Boş liste: araç yok. Do as the website: Tools hidden. Now: Search, filter and sort stay on an empty list. `Kursbul/Features/Panel/PanelPages.swift:226`
 - [ ] **K035** (medium) Başvurular: Başvuranlar Excel on the page of all courses. Do as the website: Export with a course choice. Now: Only from one course page. `Kursbul/Features/Panel/KurumCoursePages.swift:61`
-- [ ] **K048** (medium) Kurs › Kurs alanı: Duyurular: "Herkes gördü / Görmeyen var" filter. Do as the website: has it. Now: No filter; "X / Y gördü" is shown in the row. `Kursbul/Features/Panel/KurumCoursePages.swift:521`
+- [ ] **K048** (medium) Kurs › Kurs alanı: Duyurular: "Görüldü / Görülmedi" filter (names changed by the owner 2026-12-29). Do as the website: has it. Now: No filter; "X / Y gördü" is shown in the row. `Kursbul/Features/Panel/KurumCoursePages.swift:521`
 - [ ] **K054** (medium) Kurs › Aidat: "Önceki aylardan ödenmemiş" note. Do as the website: Line under the table. Now: A student who owes earlier months looks fine in the chosen month. `Kursbul/Features/Panel/DuesEntryViews.swift:177`
 - [ ] **K061** (medium) Aidat (menü): Son ödenen dönem in the unpaid list. Do as the website: Column. Now: Not shown. `Kursbul/Features/Panel/KurumCoursePages.swift:925`
 - [ ] **K066** (medium) Öğrenciler: Satırda kaynak, uygulamada mı, Aktif/Pasif. Do as the website: Columns. Now: Only name, age and courses; a passive student looks like an active one. `Kursbul/Features/Panel/KurumManagePages.swift:72`
@@ -126,3 +126,11 @@ Written 2026-12-28. Every page of the website, Android and iOS was compared; the
 - [ ] **U055** (low) Yeni mesaj: Kime ve hangi kurs için; kalan karakter. Do as the website: Shown. Now: Only the text box and Gönder. `Kursbul/Features/User/MessagesView.swift:333`
 - [ ] **U057** (low) Bildirimler: Boşken araç yok. Do as the website: Hidden. Now: Always visible. `Kursbul/Features/Notifications/NotificationsView.swift:68`
 - [ ] **U017** Kurs bulmama yardım et, nothing found: check that the removable answers are small chips side by side on one line, not stacked wide buttons (owner 2026-12-28).
+
+## Added after the owner's review of the website and Android (2026-12-29)
+
+- [ ] **R1** İstatistikler: the button is "PDF indir" (en "Download PDF"), not "PDF rapor".
+- [ ] **R2** Bildirim ayarları, new courses: "Yeni kurs varsa haftada bir telefonunuzdaki Kursbul uygulamasına gelir. Branşları İlgi alanları sayfasından seçin." The day is not named.
+- [ ] **R3** Şifremi unuttum: only "Kod gönder" on the first step, no way to the new password before a code is sent.
+- [ ] **R4** Hesap bilgileri, İlgilendiğiniz konum: the explanation is under İl, and under İlçe once an il is chosen; never between the title and the field.
+- [ ] **R5** Ödeme details: a cross at the top right closes it, no "Kapat" button at the bottom.
