@@ -11,12 +11,14 @@ struct ProfileEditPage: View {
     @State private var neighborhoods: [NeighborhoodResponse] = []
     private let api: APIClient
     private let email: String
+    private let birthDate: LocalDate?
     private let verified: Bool
 
     init(api: APIClient, account: AccountResponse) {
         self.api = api
         _model = State(initialValue: ProfileFormModel(api: api, account: account))
         email = account.email
+        birthDate = account.birthDate
         verified = account.emailVerified
     }
 
@@ -35,17 +37,19 @@ struct ProfileEditPage: View {
                         .textContentType(.telephoneNumber)
                         .keyboardType(.phonePad)
                 }
+                InfoRow(label: "acct.birthDate", value: dayText(birthDate))
             }
             Section {
                 Picker("acct.home.city", selection: $model.homeCityId) {
                     Text("common.none").tag(Int?.none)
                     ForEach(cities) { Text($0.name).tag(Int?.some($0.id)) }
                 }
-                if model.homeCityId != nil {
+                if model.homeCityId == nil { homeHint } else {
                     Picker("acct.home.district", selection: $model.homeDistrictId) {
                         Text("common.choose").tag(Int?.none)
                         ForEach(districts, id: \.id) { Text($0.name ?? "").tag($0.id) }
                     }
+                    homeHint
                 }
                 if model.homeDistrictId != nil, !neighborhoods.isEmpty {
                     Picker("acct.home.neighborhood", selection: $model.homeNeighborhoodId) {
@@ -58,8 +62,6 @@ struct ProfileEditPage: View {
                 }
             } header: {
                 SectionHeading("acct.home")
-            } footer: {
-                Text("acct.home.hint")
             }
             Section {
                 Picker("acct.language.email", selection: $model.language) {
@@ -99,6 +101,11 @@ struct ProfileEditPage: View {
     }
 }
 
+private extension ProfileEditPage {
+    /// Under the last place that is chosen, never between a title and its field (owner 2026-12-29).
+    var homeHint: some View { Text("acct.home.hint").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
+}
+
 struct NotificationSwitchesPage: View {
     @State private var model: NotificationSwitchesModel
     private let manager: Bool
@@ -129,7 +136,7 @@ struct NotificationSwitchesPage: View {
                 }
                 if model.hasWeekly {
                     Section {
-                        Toggle("acct.notif.weekly", isOn: Binding(get: { model.enabled[NotificationSwitches.weekly] ?? false }, set: { model.enabled[NotificationSwitches.weekly] = $0 }))
+                        Toggle("acct.notif.weekly", isOn: Binding(get: { model.enabled[NotificationSwitches.weekly] ?? true }, set: { model.enabled[NotificationSwitches.weekly] = $0 }))
                     } header: { SectionHeading("acct.notif.phone") } footer: { Text("acct.notif.weekly.hint") }
                 }
                 Section {

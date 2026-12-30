@@ -16,7 +16,7 @@ import Testing
     @Test func theStarterPlanHidesTheProfessionalPages() throws {
         let starter = try membership("STARTER"), pro = try membership("PRO")
         let shown = PanelPageID.allCases.filter { PlanRules.shows($0, role: .owner, in: starter) }
-        #expect(Set(shown) == [.courses, .applications, .messages, .info, .locations, .membership, .stats, .settings])
+        #expect(Set(shown) == [.courses, .applications, .messages, .info, .locations, .membership, .stats, .settings, .help])
         #expect(PanelPageID.allCases.allSatisfy { PlanRules.shows($0, role: .owner, in: pro) })
         #expect(PanelPageID.allCases.allSatisfy { PlanRules.shows($0, role: .owner, in: nil) })
     }

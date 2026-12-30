@@ -329,7 +329,7 @@ struct CourseFinderView: View {
                     Text("finder.empty.hint").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
                     WrapLayout {
                         ForEach(answers.extras, id: \.self) { extra in
-                            chip(Text(dropText(extra)), on: false) { answers.drop(extra); Task { await load() } }
+                            RemovableChip(String(localized: dropText(extra))) { answers.drop(extra); Task { await load() } }
                         }
                     }
                 }
@@ -360,7 +360,7 @@ struct CourseFinderView: View {
         }
     }
 
-    private func dropText(_ extra: FinderAnswers.Extra) -> LocalizedStringKey {
+    private func dropText(_ extra: FinderAnswers.Extra) -> String.LocalizationValue {
         switch extra {
         case .branch: "finder.drop.branch"
         case .days: "finder.drop.days"

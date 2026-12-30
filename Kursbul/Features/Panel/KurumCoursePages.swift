@@ -30,466 +30,43 @@ struct KvkkExportButton: View {
     }
 }
 
-/// The links of a course page that lead to the pages in this file.
+/// The links of a course page that lead to its other pages, in the order of the web tabs. New applications and join requests are counted.
 struct CourseToolsSection: View {
     let provider: ProviderSummary
     let course: CourseDetail
     @Environment(AppModel.self) private var appModel
     @Environment(PanelPlan.self) private var plan
-    @State private var runner = ActionRunner()
-
-    private var courseId: UUID { course.id }
+    @State private var newApplications = 0
+    @State private var pendingJoins = 0
 
     var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        let c = courseId
+        let c = course.id
         KursbulSection("course.tools") {
-            NavigationLink { CourseFormView(provider: provider, courseId: courseId) } label: { Label("course.edit", systemImage: "pencil") }
+            NavigationLink { CourseFormView(provider: provider, courseId: c) } label: { Label("course.edit", systemImage: "pencil") }
             NavigationLink { CourseCalendarPage(provider: provider, course: course) } label: { Label("course.calendar", systemImage: "calendar") }
+            NavigationLink(value: PanelRoute.courseApplications(c)) { Label("course.applications", systemImage: "tray.full").rowCount(newApplications) }
             if !plan.hides("STUDENT_MANAGEMENT") {
-                NavigationLink { CourseMembersView(provider: provider, courseId: courseId) } label: { Label("course.members", systemImage: "person.3") }
+                NavigationLink { CourseMembersView(provider: provider, courseId: c, isArchived: course.isArchived) } label: { Label("course.members", systemImage: "person.2").rowCount(pendingJoins) }
             }
-            NavigationLink { StaffCourseSpaceView(provider: provider, courseId: courseId) } label: { Label("course.space", systemImage: "megaphone") }
             if !plan.hides("ATTENDANCE") {
-                NavigationLink { AttendanceListView(provider: provider, courseId: courseId) } label: { Label("course.attendance", systemImage: "checklist") }
+                NavigationLink { AttendanceListView(provider: provider, courseId: c) } label: { Label("course.attendance", systemImage: "checklist") }
             }
             if !plan.hides("DUES") {
-                NavigationLink { CourseDuesView(provider: provider, courseId: courseId) } label: { Label("course.dues", systemImage: "turkishlirasign.circle") }
+                NavigationLink { CourseDuesView(provider: provider, courseId: c) } label: { Label("course.dues", systemImage: "turkishlirasign.circle") }
             }
-            NavigationLink(value: PanelRoute.courseApplications(courseId)) { Label("course.applications", systemImage: "tray.full") }
-            KvkkExportButton(title: "export.applicants", runner: runner) {
-                try await api.send(ProviderExportEndpoints.applicants(providerId: p, courseId: c, acknowledgeKvkk: true))
-            }
+            NavigationLink { StaffCourseSpaceView(provider: provider, courseId: c, isArchived: course.isArchived) } label: { Label("course.space", systemImage: "megaphone") }
         }
-        .actionAlert(runner)
-    }
-}
-
-// MARK: Course form
-
-extension CourseRequest {
-    /// An empty draft with the API's required choices filled in.
-    static var blank: CourseRequest {
-        CourseRequest(type: .sports, lessonFormat: .group, name: "", locationMode: .venue, gender: .all,
-                      disabilityApproach: .standard, periodType: .allYear, scheduleSlots: [], free: false,
-                      equipmentNeeded: false, hasOtherFees: false, otherFees: [])
+        // Also after coming back from one of these pages.
+        .onAppear { Task { await count() } }
     }
 
-    /// Everything the course holds, to send back on `PUT` (a full replace, doc 16).
-    init(_ r: CourseResponse) {
-        self.init(
-            version: r.version, type: r.type ?? .sports, lessonFormat: r.lessonFormat ?? .group, name: r.name ?? "",
-            description: r.description, branchId: r.branch?.id, customBranchName: r.customBranchName,
-            subBranchIds: r.subBranches?.compactMap(\.id), para: r.para, locationMode: r.locationMode ?? .venue,
-            locationId: r.locationId, gender: r.gender ?? .all, ageMin: r.ageMin, ageMax: r.ageMax,
-            gradeMin: r.gradeMin, gradeMax: r.gradeMax, allGradeLevels: r.allGradeLevels, level: r.level,
-            tryoutRequired: r.tryoutRequired, freeTrial: r.freeTrial, disabilityApproach: r.disabilityApproach ?? .standard,
-            disabilityTypes: r.disabilityTypes, disabilityOtherText: r.disabilityOtherText,
-            adaptationsText: r.adaptationsText, companionAllowed: r.companionAllowed, healthWarnings: r.healthWarnings,
-            healthReportRequired: r.healthReportRequired, periodType: r.periodType ?? .allYear,
-            startDate: r.startDate, endDate: r.endDate,
-            scheduleSlots: (r.scheduleSlots ?? []).map {
-                ScheduleSlotRequest(dayOfWeek: $0.dayOfWeek, startTime: String(($0.startTime ?? "09:00").prefix(5)),
-                                    endTime: String(($0.endTime ?? "10:00").prefix(5)))
-            },
-            free: r.free, priceAmount: r.priceAmount, currency: r.currency, billingPeriod: r.billingPeriod,
-            priceNotes: r.priceNotes, discountType: r.discountType, discountValue: r.discountValue,
-            discountEndsAt: r.discountEndsAt, equipmentNeeded: r.equipmentNeeded, equipmentProvided: r.equipmentProvided,
-            equipmentBuy: r.equipmentBuy, equipmentRent: r.equipmentRent, equipmentDescription: r.equipmentDescription,
-            equipmentCostNote: r.equipmentCostNote, hasOtherFees: r.hasOtherFees, otherFees: r.otherFees ?? [],
-            capacity: r.capacity, instructorCount: r.instructorCount, instructorNames: r.instructorNames)
-    }
-}
-
-/// Yeni kurs / Kursu düzenle. A nil `courseId` creates a draft.
-struct CourseFormView: View {
-    let provider: ProviderSummary
-    let courseId: UUID?
-    @Environment(AppModel.self) private var appModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var form = CourseRequest.blank
-    /// The form as it was opened; nil until it is read.
-    @State private var original: CourseRequest?
-    @State private var failed = false
-    @State private var asksToLeave = false
-    @State private var branches: [ReferenceBranch] = []
-    @State private var locations: [LocationResponse] = []
-    @State private var newFee = ""
-    @State private var runner = ActionRunner()
-
-    var body: some View {
-        KursbulForm {
-            if failed {
-                Section {
-                    Text("page.failed")
-                    Button("action.retry") { Task { await load() } }
-                }
-            } else if original == nil {
-                ProgressView().frame(maxWidth: .infinity)
-            } else {
-                fields
-            }
-        }
-        .pageTitle(courseId == nil ? "course.new" : "course.edit")
-        // With changes, the way back asks first.
-        .navigationBarBackButtonHidden(hasChanges)
-        .alert("form.leave.title", isPresented: $asksToLeave) {
-            Button("form.leave", role: .destructive) { dismiss() }
-            Button("form.stay", role: .cancel) {}
-        } message: { Text("form.leave.message") }
-        .toolbar {
-            if hasChanges {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { asksToLeave = true } label: { Image(systemName: "chevron.backward").fontWeight(.semibold) }
-                        .accessibilityLabel(Text("form.back"))
-                }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("action.save") { Task { await save() } }
-                    .disabled(original == nil || form.name.trimmingCharacters(in: .whitespaces).isEmpty || runner.isBusy)
-            }
-        }
-        .actionAlert(runner)
-        .task { await load() }
-        .task(id: form.type) {
-            branches = (try? await appModel.api.send(AccountSettingsAPI.branches(type: form.type.rawValue))) ?? []
-        }
-    }
-
-    private var hasChanges: Bool { original.map { $0 != form } ?? false }
-
-    @ViewBuilder private var fields: some View {
-        KursbulSection("form.basics") {
-            TextField("form.name", text: $form.name)
-            TextField("form.description", text: $form.description.orEmpty, axis: .vertical).lineLimit(3...8)
-            EnumPicker(title: "form.type", selection: $form.type)
-            EnumPicker(title: "form.lessonFormat", selection: $form.lessonFormat)
-            Picker("form.branch", selection: $form.branchId) {
-                Text("form.branch.custom").tag(Int?.none)
-                ForEach(branches) { Text(Locale.app.isTurkish ? $0.nameTr : $0.nameEn).tag(Int?.some($0.id)) }
-            }
-            if form.branchId == nil { TextField("form.customBranch", text: $form.customBranchName.orEmpty) }
-            OptionalEnumPicker(title: "course.level", selection: $form.level)
-            if form.type == .sports { Toggle("filter.para", isOn: $form.para.orFalse) }
-        }
-        KursbulSection("form.where") {
-            EnumPicker(title: "form.locationMode", selection: $form.locationMode)
-            if form.locationMode == .venue {
-                Picker("form.location", selection: $form.locationId) {
-                    Text("form.choose").tag(UUID?.none)
-                    ForEach(locations) { Text($0.label ?? $0.addressLine ?? $0.districtName ?? "").tag(UUID?.some($0.id)) }
-                }
-            }
-        }
-        KursbulSection("form.who") {
-            if form.type == .sports { EnumPicker(title: "filter.gender", selection: $form.gender) }
-            if form.type != .education {
-                LabeledField("form.ageMin") { TextField("", text: $form.ageMin.asText).keyboardType(.numberPad) }
-                LabeledField("form.ageMax") { TextField("", text: $form.ageMax.asText).keyboardType(.numberPad) }
-            } else {
-                Toggle("form.allGrades", isOn: $form.allGradeLevels.orFalse)
-                if form.allGradeLevels != true {
-                    LabeledField("form.gradeMin") { TextField("", text: $form.gradeMin.asText).keyboardType(.numberPad) }
-                    LabeledField("form.gradeMax") { TextField("", text: $form.gradeMax.asText).keyboardType(.numberPad) }
-                }
-            }
-            LabeledField("course.capacity") { TextField("", text: $form.capacity.asText).keyboardType(.numberPad) }
-            if form.type == .sports { Toggle("course.tryoutRequired", isOn: $form.tryoutRequired.orFalse) }
-            Toggle("course.freeTrial", isOn: $form.freeTrial.orFalse)
-        }
-        KursbulSection("course.schedule") {
-            EnumPicker(title: "course.period", selection: $form.periodType)
-                // The pickers show today, so today is what is saved until another day is chosen.
-                .onChange(of: form.periodType) { _, period in
-                    guard period != .allYear else { return }
-                    form.startDate = form.startDate ?? .today
-                    form.endDate = form.endDate ?? form.startDate
-                }
-            if form.periodType != .allYear {
-                DatePicker("course.start", selection: $form.startDate.asDate, displayedComponents: .date)
-                DatePicker("course.end", selection: $form.endDate.asDate, displayedComponents: .date)
-            }
-            ForEach(form.scheduleSlots.indices, id: \.self) { index in
-                ScheduleSlotEditor(slot: $form.scheduleSlots[index])
-            }
-            .onDelete { form.scheduleSlots.remove(atOffsets: $0) }
-            Button("form.addSlot") {
-                form.scheduleSlots.append(ScheduleSlotRequest(dayOfWeek: 1, startTime: "17:00", endTime: "18:00"))
-            }
-        }
-        KursbulSection("course.price") {
-            Toggle("courses.free", isOn: $form.free)
-            if !form.free {
-                DecimalField("form.price", amount: $form.priceAmount)
-                OptionalEnumPicker(title: "form.billingPeriod", selection: $form.billingPeriod)
-                TextField("form.priceNotes", text: $form.priceNotes.orEmpty)
-                OptionalEnumPicker(title: "form.discountType", none: "common.none", selection: $form.discountType)
-                if form.discountType != nil {
-                    DecimalField("form.discountValue", amount: $form.discountValue)
-                    Toggle("form.discountHasEnd", isOn: Binding(get: { form.discountEndsAt != nil }, set: { form.discountEndsAt = $0 ? .today : nil }))
-                    if form.discountEndsAt != nil {
-                        DatePicker("course.discountEnds", selection: $form.discountEndsAt.asDate, displayedComponents: .date)
-                    }
-                }
-            }
-            Toggle("form.otherFees", isOn: $form.hasOtherFees)
-            if form.hasOtherFees {
-                ForEach(form.otherFees, id: \.self) { Text($0) }
-                    .onDelete { form.otherFees.remove(atOffsets: $0) }
-                HStack {
-                    TextField("form.newFee", text: $newFee)
-                    Button("form.add") { form.otherFees.append(newFee); newFee = "" }.disabled(newFee.isEmpty)
-                }
-            }
-        }
-        KursbulSection("course.equipment") {
-            Toggle("form.equipmentNeeded", isOn: $form.equipmentNeeded)
-            if form.equipmentNeeded {
-                Toggle("form.equipmentProvided", isOn: $form.equipmentProvided.orFalse)
-                Toggle("form.equipmentBuy", isOn: $form.equipmentBuy.orFalse)
-                Toggle("form.equipmentRent", isOn: $form.equipmentRent.orFalse)
-                TextField("form.equipmentDescription", text: $form.equipmentDescription.orEmpty)
-                TextField("form.equipmentCost", text: $form.equipmentCostNote.orEmpty)
-            }
-        }
-        KursbulSection("course.accessibility") {
-            EnumPicker(title: "provider.approach", selection: $form.disabilityApproach)
-            if form.disabilityApproach != .standard {
-                EnumMultiSelect(selection: $form.disabilityTypes)
-                if form.disabilityTypes?.contains(.other) == true { TextField("form.disabilityOther", text: $form.disabilityOtherText.orEmpty) }
-            }
-            TextField("form.adaptations", text: $form.adaptationsText.orEmpty, axis: .vertical)
-            Toggle("course.companion", isOn: $form.companionAllowed.orFalse)
-        }
-        KursbulSection("course.health") {
-            TextField("form.healthWarnings", text: $form.healthWarnings.orEmpty, axis: .vertical)
-            if form.type == .sports { Toggle("form.healthReport", isOn: $form.healthReportRequired.orFalse) }
-        }
-        KursbulSection("detail.people") {
-            LabeledField("form.instructorCount") { TextField("", text: $form.instructorCount.asText).keyboardType(.numberPad) }
-            TextField("course.instructors", text: $form.instructorNames.orEmpty)
-        }
-    }
-
-    private func load() async {
-        guard original == nil else { return }
-        failed = false
-        let api = appModel.api
-        locations = (try? await api.send(FullReadEndpoints.locations(provider.id))) ?? []
-        if let courseId {
-            // Never an empty form over a course that could not be read: saving replaces the whole course.
-            guard let course = try? await api.send(FullReadEndpoints.course(provider.id, courseId)) else { failed = !Task.isCancelled; return }
-            form = CourseRequest(course)
-        }
-        original = form
-    }
-
-    private func save() async {
-        let form = form.sendable
-        let ok = await runner.run {
-            if let courseId {
-                _ = try await appModel.api.send(CourseEndpoints.update(providerId: provider.id, courseId: courseId, form))
-            } else {
-                _ = try await appModel.api.send(CourseEndpoints.create(providerId: provider.id, form))
-            }
-        }
-        if ok { dismiss() }
-    }
-}
-
-private struct ScheduleSlotEditor: View {
-    @Binding var slot: ScheduleSlotRequest
-
-    var body: some View {
-        VStack(alignment: .leading) {
-            Picker("form.day", selection: $slot.dayOfWeek) {
-                ForEach(1...7, id: \.self) { Text(Calendar.app.weekdaySymbols[$0 % 7]).tag($0) }
-            }
-            HStack(spacing: KursbulSpacing.s4) {
-                DatePicker("form.from", selection: time($slot.startTime), displayedComponents: .hourAndMinute)
-                DatePicker("form.to", selection: time($slot.endTime), displayedComponents: .hourAndMinute)
-            }
-        }
-    }
-
-    /// "HH:mm" as a date picker value.
-    private func time(_ text: Binding<String>) -> Binding<Date> {
-        Binding(get: {
-            let parts = text.wrappedValue.split(separator: ":").compactMap { Int($0) }
-            return Calendar.current.date(bySettingHour: parts.first ?? 9, minute: parts.count > 1 ? parts[1] : 0,
-                                         second: 0, of: Date()) ?? Date()
-        }, set: { date in
-            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
-            text.wrappedValue = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
-        })
-    }
-}
-
-// MARK: Üyeler
-
-struct CourseMembersView: View {
-    let provider: ProviderSummary
-    let courseId: UUID
-    @Environment(AppModel.self) private var appModel
-    @State private var runner = ActionRunner()
-    @State private var token = 0
-    @State private var query = StudentsQuery()
-    @State private var codeExpiry = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
-
-    var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        let c = courseId
-        KursbulList {
-            KursbulSection("att.students") { StudentRows(provider: provider, inCourse: c, query: $query, token: token) }
-            Group {
-                ResourceSection(title: "join.codeTitle", fetch: { try? await api.send(ProviderCourseJoinCodeEndpoints.get(providerId: p, courseId: c)) }) { code in
-                    if let code, let text = code.code {
-                        Text(text).font(.title2.monospaced().bold()).textSelection(.enabled)
-                        InfoRow(label: "join.expires", value: dateTimeText(code.expiresAt))
-                        Text(code.usable ? "join.usable" : "join.notUsable").foregroundStyle(KursbulColor.muted)
-                        AsyncButton(code.enabled ? "join.disable" : "join.enable", runner: runner) {
-                            _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
-                                JoinCodeRequest(expiresAt: code.expiresAt ?? codeExpiry, enabled: !code.enabled)))
-                            token += 1
-                        }
-                        AsyncButton("join.renew", confirm: "join.renew.confirm", runner: runner) {
-                            _ = try await api.send(ProviderCourseJoinCodeEndpoints.renew(providerId: p, courseId: c))
-                            token += 1
-                        }
-                    } else {
-                        DatePicker("join.expires", selection: $codeExpiry, in: Date()..., displayedComponents: .date)
-                        AsyncButton("join.create", runner: runner) {
-                            _ = try await api.send(ProviderCourseJoinCodeEndpoints.put(providerId: p, courseId: c,
-                                JoinCodeRequest(expiresAt: codeExpiry, enabled: true)))
-                            token += 1
-                        }
-                    }
-                }
-                KursbulSection("join.pending") {
-                    PagedRows(fetch: { page in
-                        try await api.send(ProviderCourseJoinEndpoints.list(providerId: p, courseId: c, status: .pending, page: page, size: 20))
-                    }) { join in
-                        NavigationLink { JoinRequestPage(provider: provider, joinId: join.id) } label: {
-                            TitledRow(nameWithAge(fullName(join.studentFirstName, join.studentLastName), join.studentAge), join.requesterName)
-                        }
-                    }
-                }
-            }
-            .id(token)
-        }
-        .pageTitle("course.members")
-        .studentTools($query, sorts: StudentsQuery.sortsInCourse, courses: nil)
-        .actionAlert(runner)
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
-    }
-}
-
-/// One join request: accept (as a new student or matched to one) or reject (doc 31).
-struct JoinRequestPage: View {
-    let provider: ProviderSummary
-    let joinId: UUID
-    @Environment(AppModel.self) private var appModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var runner = ActionRunner()
-    @State private var match: UUID?
-    @State private var keepsDiscount = false
-    @State private var discounted: Decimal?
-    @State private var reason = ""
-
-    var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        let id = joinId
-        LoadingView(fetch: { try await api.send(ProviderCourseJoinEndpoints.get(providerId: p, joinId: id)) }) { join, _ in
-            KursbulForm {
-                Section {
-                    TitledRow(fullName(join.studentFirstName, join.studentLastName), join.courseName) { join.status?.statusLabel }
-                    InfoRow(label: "social.birthDate", value: dayText(join.studentBirthDate))
-                    InfoRow(label: "filter.gender", value: enumText(join.studentGender))
-                    InfoRow(label: "filter.grade", value: join.studentGrade.map(String.init))
-                    InfoRow(label: "join.requester", value: join.requesterName)
-                }
-                if let guardian = join.guardian {
-                    KursbulSection("apply.guardian") {
-                        Text(fullName(guardian.firstName, guardian.lastName))
-                        InfoRow(label: "apply.phone", value: guardian.phone)
-                    }
-                }
-                if join.status == .pending {
-                    KursbulSection("join.match") {
-                        Picker("join.matchStudent", selection: $match) {
-                            Text("join.newStudent").tag(UUID?.none)
-                            ForEach(Array((join.suggestedMatches ?? []).filter(\.matchable).enumerated()), id: \.offset) { _, s in
-                                Text("\(fullName(s.firstName, s.lastName)) · \(dayText(s.birthDate))").tag(s.studentId)
-                            }
-                        }
-                        if let discounted { KeepDiscountToggle(price: discounted, isOn: $keepsDiscount) }
-                        AsyncButton("join.accept", prominent: true, runner: runner) {
-                            _ = try await api.send(ProviderCourseJoinEndpoints.accept(providerId: p, joinId: id,
-                                AcceptJoinRequest(studentId: match, keepDiscountedPrice: discounted != nil && keepsDiscount ? true : nil)))
-                            dismiss()
-                        }
-                    }
-                    .task {
-                        guard let courseId = join.courseId, let course = try? await api.send(FullReadEndpoints.course(p, courseId)) else { return }
-                        discounted = course.hasActiveDiscount ? course.discountedPriceAmount : nil
-                    }
-                    KursbulSection("join.reject") {
-                        TextField("join.rejectReason", text: $reason)
-                        AsyncButton("join.reject", role: .destructive, confirm: "join.reject.confirm", runner: runner) {
-                            _ = try await api.send(ProviderCourseJoinEndpoints.reject(providerId: p, joinId: id,
-                                RejectJoinRequest(reason: reason.isEmpty ? nil : reason)))
-                            dismiss()
-                        }
-                    }
-                }
-            }
-        }
-        .pageTitle("join.request")
-        .actionAlert(runner)
-    }
-}
-
-/// The student keeps today's discounted price after the discount ends.
-struct KeepDiscountToggle: View {
-    let price: Decimal
-    @Binding var isOn: Bool
-
-    var body: some View {
-        Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("students.keepDiscount")
-                Text("students.keepDiscount.hint \(moneyText(price))").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
-            }
-        }
-    }
-}
-
-/// All pending join requests of the kurum (the panel page).
-struct KurumJoinRequestsPage: View {
-    let provider: ProviderSummary
-    @Environment(AppModel.self) private var appModel
-    @State private var token = 0
-
-    var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        KursbulList {
-            PagedRows(fetch: { page in
-                try await api.send(ProviderCourseJoinEndpoints.list(providerId: p, status: .pending, page: page, size: 20))
-            }) { join in
-                NavigationLink { JoinRequestPage(provider: provider, joinId: join.id) } label: {
-                    TitledRow(fullName(join.studentFirstName, join.studentLastName), join.courseName)
-                }
-            }
-            .id(token)
-        }
-        .pageTitle("join.requests")
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
+    private func count() async {
+        let api = appModel.api, p = provider.id, c = course.id
+        async let applications = try? api.send(ProviderPagesAPI.applications(p, courseId: c, status: nil, unseenOnly: true, page: 0, size: 1)).totalElements
+        async let joins = try? api.send(ProviderCourseJoinEndpoints.count(providerId: p, courseId: c)).pending
+        let (new, waiting) = await (applications, joins)
+        newApplications = new ?? newApplications
+        pendingJoins = waiting ?? pendingJoins
     }
 }
 
@@ -498,6 +75,7 @@ struct KurumJoinRequestsPage: View {
 struct StaffCourseSpaceView: View {
     let provider: ProviderSummary
     let courseId: UUID
+    var isArchived = false
     @Environment(AppModel.self) private var appModel
     @Environment(PanelPlan.self) private var plan
     @State private var tab = 0
@@ -505,12 +83,21 @@ struct StaffCourseSpaceView: View {
     @State private var runner = ActionRunner()
     @State private var editingAnnouncement: AnnouncementEdit?
     @State private var editingEvent: EventEdit?
+    /// Seen by everybody in the course, or not yet.
+    @State private var seen: Bool?
+    @State private var past: Bool?
+    @State private var hasNoAnnouncements = false
+    @State private var hasNoUpcoming = false
+    @State private var hasNoPast = false
+
+    private var isBlank: Bool { tab == 0 ? hasNoAnnouncements : hasNoUpcoming && hasNoPast }
 
     var body: some View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
         KursbulList {
+            if isArchived { Section { Text("space.archived").foregroundStyle(KursbulColor.muted) } }
             if !plan.hides("COURSE_SPACE_EVENTS") {
                 Picker("space.section", selection: $tab) {
                     Text("space.announcements").tag(0)
@@ -518,61 +105,44 @@ struct StaffCourseSpaceView: View {
                 }
                 .pickerStyle(.segmented)
             }
-            if tab == 0 {
-                PagedRows(fetch: { page in
-                    try await api.send(ProviderCourseSpaceEndpoints.listAnnouncements(providerId: p, courseId: c, page: page, size: 20))
-                }) { item in
-                    VStack(alignment: .leading) {
-                        AnnouncementRow(item: item)
-                        if let read = item.readCount, let all = item.audienceCount { Text("space.reads \(read) \(all)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
-                        HStack {
-                            Button("action.edit") { editingAnnouncement = AnnouncementEdit(id: item.id,
-                                request: AnnouncementRequest(title: item.title ?? "", body: item.body ?? "", pinned: item.pinned)) }
-                            Spacer()
-                            AsyncButton("action.delete", role: .destructive, confirm: "space.delete.confirm", runner: runner) {
-                                _ = try await api.send(ProviderCourseSpaceEndpoints.deleteAnnouncement(providerId: p, courseId: c, announcementId: item.id))
-                                token += 1
-                            }
-                        }
-                        .buttonStyle(.borderless)
-                    }
-                }
-                .id("a\(token)")
+            if isBlank {
+                Section { if tab == 0 { BlankText("space.empty.title", "space.empty.text") } else { BlankText("space.noEvents", "space.eventsEmpty.text") } }
+            } else if tab == 0 {
+                Section { announcements.id("a\(token)\(seen.map(String.init) ?? "")") }
             } else {
-                PagedRows(fetch: { page in
-                    try await api.send(ProviderCourseSpaceEndpoints.listEvents(providerId: p, courseId: c, page: page, size: 20))
-                }) { event in
-                    VStack(alignment: .leading) {
-                        EventRow(event: event)
-                        if let read = event.readCount, let all = event.audienceCount { Text("space.reads \(read) \(all)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
-                        HStack {
-                            Button("action.edit") { editingEvent = EventEdit(id: event.id, request: EventRequest(
-                                title: event.title ?? "", startsAt: event.startsAt ?? Date(), endsAt: event.endsAt,
-                                place: event.place, description: event.description, linkUrl: event.linkUrl)) }
-                            Spacer()
-                            AsyncButton("action.delete", role: .destructive, confirm: "space.delete.confirm", runner: runner) {
-                                _ = try await api.send(ProviderCourseSpaceEndpoints.deleteEvent(providerId: p, courseId: c, eventId: event.id))
-                                token += 1
-                            }
-                        }
-                        .buttonStyle(.borderless)
-                    }
-                }
-                .id("e\(token)")
+                if past != true { KursbulSection("space.upcoming") { events(past: false).id("e\(token)") } }
+                if past != false { KursbulSection("space.pastShort") { events(past: true).id("p\(token)") } }
             }
         }
+        .onChange(of: token) { (hasNoAnnouncements, hasNoUpcoming, hasNoPast) = (false, false, false) }
         .pageTitle("course.space")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
+            if !isBlank {
+                ToolbarItem(placement: .topBarLeading) {
                     if tab == 0 {
-                        editingAnnouncement = AnnouncementEdit(id: nil, request: AnnouncementRequest(title: "", body: ""))
+                        ListFilterMenu(isFiltered: seen != nil, clear: { seen = nil }) {
+                            FilterPicker(title: "space.seen", selection: $seen, options: [(true, String(localized: "space.seen.yes")), (false, String(localized: "space.seen.no"))])
+                        }
                     } else {
-                        editingEvent = EventEdit(id: nil, request: EventRequest(title: "", startsAt: Date()))
+                        ListFilterMenu(isFiltered: past != nil, clear: { past = nil }) {
+                            FilterPicker(title: "space.when", selection: $past, options: [(false, String(localized: "space.upcoming")), (true, String(localized: "space.pastShort"))])
+                        }
                     }
-                } label: { Label("action.add", systemImage: "plus") }
+                }
+            }
+            if !isArchived {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        if tab == 0 {
+                            editingAnnouncement = AnnouncementEdit(id: nil, request: AnnouncementRequest(title: "", body: ""))
+                        } else {
+                            editingEvent = EventEdit(id: nil, request: EventRequest(title: "", startsAt: Date()))
+                        }
+                    } label: { Label("action.add", systemImage: "plus") }
+                }
             }
         }
+        .refreshable { token += 1 }
         .sheet(item: $editingAnnouncement) { edit in
             NavigationStack {
                 AnnouncementForm(edit: edit) { request in
@@ -599,6 +169,78 @@ struct StaffCourseSpaceView: View {
         }
         .actionAlert(runner)
     }
+
+    private var announcements: some View {
+        let api = appModel.api, p = provider.id, c = courseId, wanted = seen
+        return PagedRows(empty: wanted == nil ? "page.empty" : "space.seen.none", action: wanted == nil ? nil : ("search.clearAll", { seen = nil }),
+                         isBlank: wanted == nil ? $hasNoAnnouncements : nil, fetch: { page in
+            guard let wanted else { return try await api.send(ProviderCourseSpaceEndpoints.listAnnouncements(providerId: p, courseId: c, page: page, size: 20)) }
+            // The API has no such filter, so every page is read and the filter runs here.
+            var all: [AnnouncementResponse] = []
+            var next = 0
+            while true {
+                let answer = try await api.send(ProviderCourseSpaceEndpoints.listAnnouncements(providerId: p, courseId: c, page: next, size: 100))
+                all += answer.items
+                next += 1
+                if next >= answer.totalPages { break }
+            }
+            let found = all.filter { $0.isSeenByAll == wanted }
+            return PagedResponse(items: found, page: 0, size: max(found.count, 1), totalElements: found.count, totalPages: 1)
+        }) { item in
+            VStack(alignment: .leading) {
+                AnnouncementRow(item: item)
+                reads(item.readCount, item.audienceCount)
+                actions {
+                    editingAnnouncement = AnnouncementEdit(id: item.id, request: AnnouncementRequest(title: item.title ?? "", body: item.body ?? "", pinned: item.pinned))
+                } delete: {
+                    _ = try await api.send(ProviderCourseSpaceEndpoints.deleteAnnouncement(providerId: p, courseId: c, announcementId: item.id))
+                }
+            }
+        }
+    }
+
+    /// Upcoming ones soonest first, past ones newest first.
+    private func events(past: Bool) -> some View {
+        let api = appModel.api, p = provider.id, c = courseId
+        return PagedRows(empty: past ? "space.noPast" : "space.noUpcoming", isBlank: past ? $hasNoPast : $hasNoUpcoming, fetch: { page in
+            try await api.send(ProviderCourseSpaceEndpoints.listEvents(providerId: p, courseId: c, past: past, page: page, size: 20))
+        }) { event in
+            VStack(alignment: .leading) {
+                EventRow(event: event)
+                reads(event.readCount, event.audienceCount)
+                actions {
+                    editingEvent = EventEdit(id: event.id, request: EventRequest(
+                        title: event.title ?? "", startsAt: event.startsAt ?? Date(), endsAt: event.endsAt,
+                        place: event.place, description: event.description, linkUrl: event.linkUrl))
+                } delete: {
+                    _ = try await api.send(ProviderCourseSpaceEndpoints.deleteEvent(providerId: p, courseId: c, eventId: event.id))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func reads(_ read: Int?, _ all: Int?) -> some View {
+        if let read, let all { Text("space.reads \(read) \(all)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
+    }
+
+    @ViewBuilder private func actions(edit: @escaping () -> Void, delete: @escaping @MainActor () async throws -> Void) -> some View {
+        if !isArchived {
+            HStack {
+                Button("action.edit", action: edit)
+                Spacer()
+                AsyncButton("action.delete", role: .destructive, confirm: "space.delete.confirm", runner: runner) {
+                    try await delete()
+                    token += 1
+                }
+            }
+            .buttonStyle(.borderless)
+        }
+    }
+}
+
+extension AnnouncementResponse {
+    /// Everybody in the course has read it.
+    var isSeenByAll: Bool { (audienceCount ?? 0) > 0 && (readCount ?? 0) >= (audienceCount ?? 0) }
 }
 
 struct AnnouncementEdit: Identifiable {
@@ -678,15 +320,31 @@ struct AttendanceListView: View {
     @State private var studentId: UUID?
     @State private var range: DayRange?
     @State private var choosesDays = false
+    @State private var isBlank = false
     @State private var runner = ActionRunner()
 
     var body: some View {
+        BlankOr(isBlank: $isBlank, reload: $token) {
+            BlankList("att.empty.title", "att.empty.text") { takeLink }
+        } content: { list }
+            .pageTitle("course.attendance")
+            .actionAlert(runner)
+    }
+
+    private var takeLink: some View {
+        NavigationLink { AttendanceSessionView(provider: provider, courseId: courseId, sessionId: nil) } label: {
+            Label("att.take", systemImage: "checklist")
+        }
+    }
+
+    private var list: some View {
         let api = appModel.api
         let p = provider.id
         let c = courseId
         let student = studentId
         let days = range
-        KursbulList {
+        let isFiltered = student != nil || days != nil
+        return KursbulList {
             ResourceSection(fetch: { try await api.send(AttendanceEndpoints.summary(providerId: p, courseId: c, studentId: student, from: days?.from, to: days?.to)) }) { counts in
                 if let days { ValueRow(label: "att.range", value: days.text) }
                 ValueRow(label: "att.sessions", value: "\(counts.sessionCount)")
@@ -694,28 +352,28 @@ struct AttendanceListView: View {
                 ValueRow(label: "att.absent", value: "\(counts.absentCount)")
             }
             Section {
-                NavigationLink { AttendanceSessionView(provider: provider, courseId: courseId, sessionId: nil) } label: {
-                    Label("att.take", systemImage: "checklist")
-                }
+                takeLink
                 RangeExportButton(title: "att.export") { days, _ in
                     try await api.send(AttendanceExportEndpoints.export(providerId: p, courseId: c, from: days.from, to: days.to, acknowledgeKvkk: true))
                 }
             }
             KursbulSection("att.sessions") {
-                PagedRows(fetch: { page in try await api.send(AttendanceEndpoints.list(providerId: p, courseId: c, studentId: student, from: days?.from, to: days?.to, page: page, size: 20)) }) { session in
+                PagedRows(empty: isFiltered ? "att.empty.filter" : "page.empty", action: isFiltered ? ("search.clearAll", { studentId = nil; range = nil }) : nil,
+                          isBlank: isFiltered ? nil : $isBlank,
+                          fetch: { page in try await api.send(AttendanceEndpoints.list(providerId: p, courseId: c, studentId: student, from: days?.from, to: days?.to, page: page, size: 20)) }) { session in
                     NavigationLink { AttendanceSessionView(provider: provider, courseId: courseId, sessionId: session.id) } label: {
                         TitledRow(dateTimeText(session.heldAt) ?? dayText(session.heldDate),
                                   session.studentPresent.map { String(localized: $0 ? "att.present" : "att.absent") }
-                                      ?? String(localized: "att.counts \(session.presentCount) \(session.absentCount)"))
+                                      ?? String(localized: "att.counts \(session.presentCount) \(session.absentCount)"),
+                                  session.createdByName.map { String(localized: "att.by \($0)") }, session.updatedByName.map { String(localized: "att.editedBy \($0)") })
                     }
                 }
             }
         }
         .id("\(token)\(student?.uuidString ?? "")\(days?.text ?? "")")
-        .pageTitle("course.attendance")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                ListFilterMenu(isFiltered: student != nil || days != nil, clear: { studentId = nil; range = nil }) {
+                ListFilterMenu(isFiltered: isFiltered, clear: { studentId = nil; range = nil }) {
                     FilterPicker(title: "att.student", all: "att.allStudents", selection: $studentId,
                                  options: students.map { ($0.id, fullName($0.firstName, $0.lastName)) })
                     Button("att.range", systemImage: "calendar") { choosesDays = true }
@@ -724,9 +382,6 @@ struct AttendanceListView: View {
         }
         .sheet(isPresented: $choosesDays) { DayRangeSheet(title: "att.range", range: $range) }
         .task { students = (try? await api.send(StudentEndpoints.list(providerId: p, courseId: c, sort: .nameAsc, size: 100)).items) ?? [] }
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
-        .actionAlert(runner)
     }
 }
 
@@ -837,6 +492,9 @@ struct KurumDuesPage: View {
     @State private var choosesDays = false
     @State private var token = 0
     @State private var runner = ActionRunner()
+    @State private var isBlank = false
+    @State private var choosesCourse = false
+    @State private var entersFor: UUID?
 
     /// Over every match, not only what is on screen.
     private struct Sum {
@@ -846,19 +504,63 @@ struct KurumDuesPage: View {
     }
 
     var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        let isUnpaid = query.list == .unpaid
-        KursbulList {
-            Section {
-                Picker("dues.lists", selection: $query.list) {
-                    Text("dues.unpaid").tag(DuesQuery.List.unpaid)
-                    Text("dues.payments").tag(DuesQuery.List.payments)
+        BlankOr(isBlank: $isBlank, reload: $token) {
+            KursbulList {
+                listChoice
+                Section {
+                    Text(emptyText).foregroundStyle(KursbulColor.muted)
+                    enterButton
                 }
-                .pickerStyle(.segmented)
-                .listSwitch()
+                export
             }
-            .listSectionSpacing(.compact)
+        } content: { list }
+            .onChange(of: query.list) { isBlank = false }
+            .pageTitle("kurum.dues")
+            .navigationDestination(item: $entersFor) { CourseDuesView(provider: provider, courseId: $0) }
+            .confirmationDialog("dues.chooseCourse", isPresented: $choosesCourse, titleVisibility: .visible) {
+                ForEach(courses.filter { $0.status != .archived }) { course in Button(course.name) { entersFor = course.id } }
+            }
+            // Free courses have no aidat.
+            .task {
+                let all = (try? await appModel.api.send(ProviderPagesAPI.courses(provider.id, status: nil, sort: .nameAsc, page: 0, size: 100)).items) ?? []
+                courses = all.filter { $0.free != true && $0.billingPeriod != nil }
+            }
+            .actionAlert(runner)
+    }
+
+    private var listChoice: some View {
+        Section {
+            Picker("dues.lists", selection: $query.list) {
+                Text("dues.unpaid").tag(DuesQuery.List.unpaid)
+                Text("dues.payments").tag(DuesQuery.List.payments)
+            }
+            .pickerStyle(.segmented)
+            .listSwitch()
+        }
+        .listSectionSpacing(.compact)
+    }
+
+    /// Payments are entered on the Aidat page of a course.
+    @ViewBuilder private var enterButton: some View {
+        if courses.contains(where: { $0.status != .archived }) {
+            Button("dues.enter", systemImage: "plus") { choosesCourse = true }
+        }
+    }
+
+    private var export: some View {
+        let api = appModel.api, p = provider.id
+        return Section {
+            RangeExportButton(title: "dues.export", hasAny: { try await api.send(DuesProviderEndpoints.records(providerId: p, page: 0, size: 1)).totalElements > 0 }) { days, _ in
+                try await api.send(DuesExportEndpoints.exportProvider(providerId: p, from: days.from, to: days.to, acknowledgeKvkk: true))
+            }
+        }
+    }
+
+    private var list: some View {
+        let isUnpaid = query.list == .unpaid
+        return KursbulList {
+            listChoice
+            Section { enterButton }
             if let sum, sum.count > 0 {
                 Section {
                     if let days = query.paidOn { ValueRow(label: "dues.paidOn", value: days.text) }
@@ -867,13 +569,8 @@ struct KurumDuesPage: View {
                 }
             }
             Section { if isUnpaid { unpaidRows } else { paymentRows } }
-            Section {
-                RangeExportButton(title: "dues.export") { days, _ in
-                    try await api.send(DuesExportEndpoints.exportProvider(providerId: p, from: days.from, to: days.to, acknowledgeKvkk: true))
-                }
-            }
+            export
         }
-        .pageTitle("kurum.dues")
         .listSearch($query.text, prompt: "dues.search")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -891,14 +588,6 @@ struct KurumDuesPage: View {
             }
         }
         .sheet(isPresented: $choosesDays) { DayRangeSheet(title: "dues.paidRange", range: $query.paidOn) }
-        // Free courses have no aidat.
-        .task {
-            let all = (try? await api.send(ProviderPagesAPI.courses(p, status: nil, sort: .nameAsc, page: 0, size: 100)).items) ?? []
-            courses = all.filter { $0.free != true && $0.billingPeriod != nil }
-        }
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
-        .actionAlert(runner)
     }
 
     private var emptyText: LocalizedStringKey {
@@ -912,7 +601,7 @@ struct KurumDuesPage: View {
 
     private var unpaidRows: some View {
         let api = appModel.api, p = provider.id, q = query
-        return IndexedPagedRows(empty: emptyText, action: emptyAction, fetch: { page in
+        return IndexedPagedRows(empty: emptyText, action: emptyAction, isBlank: q.isNarrowed ? nil : $isBlank, fetch: { page in
             let answer = try await api.send(DuesProviderEndpoints.status(providerId: p, courseId: q.courseId, q: q.text.isEmpty ? nil : q.text, overdueOnly: true,
                                                                          sort: q.unpaidSort, page: page, size: 30))
             await show(Sum(count: answer.overdueStudentCount, amount: answer.overdueAmount, currency: answer.currency), for: q)
@@ -923,7 +612,9 @@ struct KurumDuesPage: View {
                     DuesStudentView(provider: provider, courseId: course, studentId: student, start: row.currentPeriodStart, end: row.billingPeriod == .perTerm ? row.currentPeriodEnd : nil)
                 } label: {
                     TitledRow(fullName(row.firstName, row.lastName), row.courseName,
-                              [periodText(row.billingPeriod, row.currentPeriodStart, row.currentPeriodEnd), moneyText(row.amount)].filter { !$0.isEmpty }.joined(separator: ", "))
+                              [row.unpaidText, row.debtText].filter { !$0.isEmpty }.joined(separator: ", "), row.lastPaidText) {
+                        Text("dues.enter").font(KursbulFont.button).foregroundStyle(KursbulColor.primary)
+                    }
                 }
             }
         }
@@ -932,7 +623,7 @@ struct KurumDuesPage: View {
 
     private var paymentRows: some View {
         let api = appModel.api, p = provider.id, q = query
-        return PagedRows(empty: emptyText, action: emptyAction, fetch: { page in
+        return PagedRows(empty: emptyText, action: emptyAction, isBlank: q.isNarrowed ? nil : $isBlank, fetch: { page in
             let answer = try await api.send(DuesProviderEndpoints.records(providerId: p, courseId: q.courseId, q: q.text.isEmpty ? nil : q.text, from: q.paidOn?.from,
                                                                           to: q.paidOn?.to, sort: q.paymentSort, page: page, size: 30))
             await show(Sum(count: answer.totalElements, amount: answer.totalAmount, currency: answer.currency), for: q)
@@ -944,7 +635,8 @@ struct KurumDuesPage: View {
                               "\(periodText(record.billingPeriod, record.periodStart, record.periodEnd, label: record.periodLabel)), \(moneyText(record.amount))") {
                         HStack {
                             Text(verbatim: dayText(record.paidOn)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
-                            if record.paidLate == true { StatusLabel(text: String(localized: "dues.paidLate"), tone: .bad) }
+                            // Nil: the last day to pay is not known.
+                            if let late = record.paidLate { StatusLabel(text: String(localized: late ? "dues.paidLate" : "dues.onTime"), tone: late ? .bad : .good) }
                         }
                     }
                 }

@@ -63,6 +63,9 @@ public final class PagedListModel<Item: Decodable & Sendable & Identifiable> {
 
     public var hasMore: Bool { nextPage < totalPages }
 
+    /// The API answered, and there is nothing.
+    public var isKnownEmpty: Bool { nextPage > 0 && items.isEmpty && !failed && forbidden == nil }
+
     @ObservationIgnored private var started = false
 
     /// For a view's `.task`: SwiftUI can run it once per row, so only the first call loads.

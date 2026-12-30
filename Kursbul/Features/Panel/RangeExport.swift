@@ -5,12 +5,70 @@ import SwiftUI
 struct RangeExportButton: View {
     let title: String.LocalizationValue
     var courses: [CourseRefResponse]?
+    /// Whether there is anything to download at all.
+    var hasAny: (@Sendable () async throws -> Bool)?
     let fetch: @MainActor (DayRange, UUID?) async throws -> DownloadedFile
     @State private var isOpen = false
 
     var body: some View {
         Button(String(localized: title), systemImage: "square.and.arrow.down") { isOpen = true }
+            .offWhenNothing(hasAny)
             .sheet(isPresented: $isOpen) { NavigationStack { RangeExportForm(title: title, courses: courses, fetch: fetch) } }
+    }
+}
+
+/// Excel of one course without days (Başvuranlar, doc 24): the course where the page is about all of them, and the note.
+struct CourseExportButton: View {
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+    /// Nil: the page is about `courseId`.
+    let courses: [CourseRefResponse]?
+    let courseId: UUID?
+    let fetch: @MainActor (UUID) async throws -> DownloadedFile
+    @State private var isOpen = false
+
+    var body: some View {
+        Button { isOpen = true } label: { Label(title, systemImage: "square.and.arrow.down") }
+            .sheet(isPresented: $isOpen) { NavigationStack { CourseExportForm(title: title, message: message, courses: courses, courseId: courseId, fetch: fetch) } }
+    }
+}
+
+private struct CourseExportForm: View {
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+    let courses: [CourseRefResponse]?
+    @State var courseId: UUID?
+    let fetch: @MainActor (UUID) async throws -> DownloadedFile
+    @State private var accepted = false
+    @State private var runner = ActionRunner()
+
+    private var isReady: Bool { accepted && courseId != nil }
+
+    var body: some View {
+        KursbulForm {
+            if let courses {
+                Section {
+                    Picker("students.course", selection: $courseId) {
+                        Text("form.choose").tag(UUID?.none)
+                        ForEach(courses) { Text(verbatim: $0.name ?? "").tag(UUID?.some($0.id)) }
+                    }
+                }
+            }
+            KursbulSection("export.kvkk.title") {
+                Text(message).foregroundStyle(KursbulColor.muted)
+                Toggle("export.kvkk.read", isOn: $accepted)
+            }
+            Section {
+                DownloadButton(title: "export.title", runner: runner) {
+                    guard let courseId else { throw APIError.invalidResponse }
+                    return try await fetch(courseId)
+                }
+                .disabled(!isReady).opacity(isReady ? 1 : 0.4)
+            }
+        }
+        .navigationTitle(title)
+        .toolbar { CloseToolbarItem() }
+        .actionAlert(runner)
     }
 }
 

@@ -21,7 +21,8 @@ public enum SocialSignupFailure: Sendable, Equatable {
 public final class SocialSignupViewModel {
     public var firstName: String
     public var lastName: String
-    public var birthDate: Date
+    /// Nil until the person picks a day.
+    public var birthDate: LocalDate?
     public var accountType: SignUpAccountType = .user
     public var acceptedTerms = false
     public var acceptedPrivacy = false
@@ -52,8 +53,6 @@ public final class SocialSignupViewModel {
         self.email = prefill.email
         self.firstName = prefill.firstName ?? ""
         self.lastName = prefill.lastName ?? ""
-        // A neutral start in the picker; the check below rejects under-18 and "never touched" dates.
-        self.birthDate = Calendar(identifier: .gregorian).date(byAdding: .year, value: -30, to: now()) ?? now()
         self.deviceLabel = deviceLabel
         self.now = now
         self.loadVersions = loadVersions
@@ -85,12 +84,12 @@ public final class SocialSignupViewModel {
         let first = FormValidation.normalizeName(firstName)
         let last = FormValidation.normalizeName(lastName)
         let today = LocalDate.todayInIstanbul(now: now())
-        let birth = LocalDate(birthDate, in: TimeZone(identifier: "Europe/Istanbul") ?? .current)
         if let issue = FormValidation.checkName(first) ?? FormValidation.checkName(last)
-            ?? FormValidation.checkBirthDate(birth, today: today) {
+            ?? FormValidation.checkBirthDate(birthDate, today: today) {
             failure = .invalid(issue)
             return
         }
+        guard let birth = birthDate else { return }
         guard acceptedTerms, acceptedPrivacy else {
             failure = .consentsMissing
             return

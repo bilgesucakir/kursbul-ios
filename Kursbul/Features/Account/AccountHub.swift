@@ -140,7 +140,7 @@ private struct AccountHub: View {
                 sections(account)
             }
             AppearanceSection()
-            if let legal { LegalSection(versions: legal) }
+            LegalSection(versions: legal)
             Section {
                 Button("profile.signOut", role: .destructive) { Task { await appModel.signOut() } }
                     .compactRow()
@@ -185,20 +185,25 @@ private struct AccountHub: View {
     }
 }
 
-/// The terms and the privacy notice, open to read at any time (the App Store asks for the notice inside the app). The
-/// addresses come from the API, as in the web's footer; without an answer the rows are left out.
+/// Destek, then the terms and the privacy notice, open to read at any time (the App Store asks for the notice inside the app).
+/// The addresses of the texts come from the API, as in the web's footer; without an answer their rows are left out.
 private struct LegalSection: View {
-    let versions: LegalVersions
+    let versions: LegalVersions?
 
     var body: some View {
         Section {
-            row("legal.privacy", symbol: "hand.raised", color: CourseType.sports.color, versions.privacy)
-            row("legal.terms", symbol: "doc.text", color: CourseType.music.color, versions.terms)
+            row("legal.support", symbol: "questionmark.circle", color: CourseType.education.color, WebPages.support)
+            if let versions {
+                row("legal.privacy", symbol: "hand.raised", color: CourseType.sports.color, address(versions.privacy))
+                row("legal.terms", symbol: "doc.text", color: CourseType.music.color, address(versions.terms))
+            }
         }
     }
 
-    @ViewBuilder private func row(_ title: LocalizedStringKey, symbol: String, color: Color, _ document: LegalDocument) -> some View {
-        if let url = safeURL(Locale.app.isTurkish ? document.urlTr : document.urlEn) {
+    private func address(_ document: LegalDocument) -> URL? { safeURL(Locale.app.isTurkish ? document.urlTr : document.urlEn) }
+
+    @ViewBuilder private func row(_ title: LocalizedStringKey, symbol: String, color: Color, _ url: URL?) -> some View {
+        if let url {
             Link(destination: url) { MenuLabel(title, symbol: symbol, color: color) }
                 .foregroundStyle(KursbulColor.ink)
         }

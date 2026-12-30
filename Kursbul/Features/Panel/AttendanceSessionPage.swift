@@ -65,6 +65,7 @@ struct AttendanceSessionView: View {
         Section {
             if let heldAt { Text(verbatim: lessonText(heldAt)).font(KursbulFont.item) }
             if let name = session?.createdByName { ValueRow(label: "att.takenBy", value: name) }
+            if let name = session?.updatedByName { ValueRow(label: "att.editor", value: name) }
             Button("att.lesson.change", systemImage: "calendar") {
                 if let heldAt { monday = CourseWeekData.monday(of: LocalDate(heldAt, in: DayText.istanbul)) }
                 isChanging = true

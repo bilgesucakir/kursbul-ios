@@ -171,89 +171,7 @@ struct CourseDetailPage: View {
 
         CourseToolsSection(provider: provider, course: course)
 
-        if let text = course.description, !text.isEmpty { KursbulSection("course.about") { Text(text) } }
-
-        KursbulSection("detail.about") {
-            ValueRow(label: "detail.type", value: localizedValue("courseType." + course.type))
-            ValueRow(label: "detail.format", value: localizedValue("lessonFormat." + course.lessonFormat))
-            OptionalRow(label: "detail.branch", value: branchText(course))
-            OptionalRow(label: "detail.location", value: course.locationMode.map { localizedValue("locationMode." + $0) })
-            OptionalRow(label: "detail.gender", value: course.gender.map { localizedValue("gender." + $0) })
-            OptionalRow(label: "detail.age", value: rangeText(course.ageMin, course.ageMax))
-            if course.allGradeLevels == true {
-                ValueRow(label: "detail.grade", value: String(localized: "detail.allGrades"))
-            } else {
-                OptionalRow(label: "detail.grade", value: rangeText(course.gradeMin, course.gradeMax))
-            }
-            OptionalRow(label: "detail.level", value: course.level.map { localizedValue("level." + $0) })
-            ValueRow(label: "detail.tryout", value: String(localized: course.tryoutRequired ? "detail.yes" : "detail.no"))
-            OptionalRow(label: "detail.disability", value: course.disabilityApproach.map { localizedValue("disability." + $0) })
-            OptionalRow(label: "detail.health", value: course.healthWarnings)
-        }
-        .font(KursbulFont.body)
-
-        if let slots = course.scheduleSlots, !slots.isEmpty {
-            KursbulSection("detail.schedule") {
-                OptionalRow(label: "detail.period", value: course.periodType.map { localizedValue("period." + $0) })
-                OptionalRow(label: "detail.starts", value: dayText(iso: course.startDate))
-                OptionalRow(label: "detail.ends", value: dayText(iso: course.endDate))
-                ForEach(slots) { slot in
-                    ValueRow(label: weekdayKey(slot.dayOfWeek), value: "\(slot.startTime.prefix(5)) – \(slot.endTime.prefix(5))")
-                }
-            }
-        }
-
-        KursbulSection("detail.price") {
-            if course.free {
-                Text("courses.free").font(KursbulFont.body)
-            } else if let amount = course.priceAmount {
-                ValueRow(label: "detail.price", value: priceText(amount, course.currency, course.billingPeriod))
-                if course.hasActiveDiscount == true, let discounted = course.discountedPriceAmount {
-                    ValueRow(label: "detail.discounted", value: priceText(discounted, course.currency, course.billingPeriod))
-                }
-            }
-            OptionalRow(label: "detail.priceNotes", value: course.priceNotes)
-        }
-
-        if course.capacity != nil || course.instructorNames?.isEmpty == false {
-            KursbulSection("detail.people") {
-                OptionalRow(label: "detail.capacity", value: course.capacity.map(String.init))
-                OptionalRow(label: "detail.instructors", value: course.instructorNames)
-            }
-        }
-
-        Section {
-            OptionalRow(label: "detail.published", value: dateTimeText(course.publishedAt))
-            OptionalRow(label: "detail.updated", value: dateTimeText(course.updatedAt))
-        }
-        .font(KursbulFont.body)
-    }
-
-    private func branchText(_ course: CourseDetail) -> String? {
-        let names = [course.branch].compactMap { $0 } + (course.subBranches ?? [])
-        let local = names.map { Locale.app.isTurkish ? $0.nameTr : $0.nameEn }
-        let joined = (local + [course.customBranchName].compactMap { $0 }).joined(separator: ", ")
-        return joined.isEmpty ? nil : joined
-    }
-
-    private func rangeText(_ min: Int?, _ max: Int?) -> String? {
-        switch (min, max) {
-        case let (min?, max?): "\(min) – \(max)"
-        case let (min?, nil): "\(min)+"
-        case let (nil, max?): "– \(max)"
-        default: nil
-        }
-    }
-
-    private func priceText(_ amount: Double, _ currency: String?, _ period: String?) -> String {
-        let money = shortMoney(amount, currency)
-        guard let period else { return money }
-        return "\(money), \(localizedValue("billing." + period))"
-    }
-
-    private func weekdayKey(_ day: Int) -> LocalizedStringKey {
-        let names = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
-        return LocalizedStringKey("weekday." + names[min(max(day, 1), 7) - 1])
+        CourseInfoSections(provider: provider, course: course)
     }
 }
 
@@ -263,7 +181,6 @@ struct ApplicationDetailPage: View {
     let provider: ProviderSummary
     @State private var model: ApplicationDetailModel
     @State private var form: ActionForm?
-    @State private var confirmAccept = false
 
     enum ActionForm: String, Identifiable {
         case tryout, reject, remove, message
@@ -298,24 +215,19 @@ struct ApplicationDetailPage: View {
         .sheet(item: $form) { form in
             ApplicationFormSheet(form: form, model: model)
         }
-        .confirmationDialog("apps.accept.title", isPresented: $confirmAccept, titleVisibility: .visible) {
-            Button("apps.accept") { Task { await model.accept() } }
-        } message: {
-            Text("apps.accept.message")
-        }
     }
 
     @ViewBuilder private func content(_ application: ApplicationFull) -> some View {
         Section {
             VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
                 Text("\(application.applicant.firstName) \(application.applicant.lastName)").font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
-                Text(application.courseName).foregroundStyle(KursbulColor.muted)
                 application.status.statusLabel
             }
-            OptionalRow(label: "apps.submitted", value: dateTimeText(application.submittedAt))
-            OptionalRow(label: "apps.firstResponse", value: dateTimeText(application.firstResponseAt))
-            OptionalRow(label: "apps.acceptedAt", value: dateTimeText(application.acceptedAt))
-            OptionalRow(label: "apps.finalAt", value: dateTimeText(application.finalStatusAt))
+            if let course = application.courseId {
+                NavigationLink(value: PanelRoute.course(course)) { Text(application.courseName).foregroundStyle(KursbulColor.primary) }
+            } else {
+                Text(application.courseName).foregroundStyle(KursbulColor.muted)
+            }
         }
         .font(KursbulFont.body)
 
@@ -366,6 +278,8 @@ struct ApplicationDetailPage: View {
             .font(KursbulFont.body)
         }
 
+        HistorySection(steps: application.steps)
+
         if application.rejectionReason != nil || application.rejectionNote != nil || application.removalNote != nil {
             KursbulSection("apps.outcome") {
                 if let reason = application.rejectionReason, reason != .unknown {
@@ -380,7 +294,7 @@ struct ApplicationDetailPage: View {
     @ViewBuilder private func actionSection(_ application: ApplicationFull, _ actions: ApplicationActions) -> some View {
         if actions.hasAny || actions.message || model.conversationId != nil {
             KursbulSection("detail.actions") {
-                if actions.accept { FilledButton("apps.accept") { confirmAccept = true } }
+                if actions.accept { FilledButton("apps.accept") { Task { await model.accept() } } }
                 if actions.review { Button("apps.review") { Task { await model.review() } } }
                 if actions.tryout { Button("apps.invite") { form = .tryout } }
                 if actions.reject { Button("apps.reject", role: .destructive) { form = .reject } }
@@ -397,10 +311,69 @@ struct ApplicationDetailPage: View {
     }
 }
 
+/// Süreç: every status an application went through, newest first.
+struct HistorySection: View {
+    let steps: [ApplicationResponseStep]
+
+    var body: some View {
+        if !steps.isEmpty {
+            KursbulSection("apps.history") {
+                ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                    HStack {
+                        step.status?.statusLabel
+                        Spacer(minLength: KursbulSpacing.s2)
+                        Text(dateTimeText(step.at) ?? "").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+}
+
+/// "Mesaj gönder" from a row: opens the conversation there is, or asks for the first message.
+struct MessageApplicantSheet: View {
+    @State private var model: ApplicationDetailModel
+    let opened: (UUID) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    init(provider: ProviderSummary, applicationId: UUID, api: APIClient, opened: @escaping (UUID) -> Void) {
+        _model = State(initialValue: ApplicationDetailModel(api: api, providerId: provider.id, applicationId: applicationId))
+        self.opened = opened
+    }
+
+    var body: some View {
+        ZStack {
+            switch model.state {
+            case .loaded: ApplicationFormSheet(form: .message, model: model)
+            case .loading: ProgressView()
+            default:
+                NavigationStack {
+                    KursbulList {
+                        Text("page.failed")
+                        Button("action.retry") { Task { await model.load() } }
+                    }
+                    .navigationTitle("apps.message")
+                    .toolbar { CloseToolbarItem() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .task { await model.loadIfNeeded() }
+        .onChange(of: model.conversationId) { _, id in
+            guard let id else { return }
+            dismiss()
+            opened(id)
+        }
+    }
+}
+
 /// The small forms: tryout, reject, remove, first message. What the Kurum writes here is shown to the applicant.
-private struct ApplicationFormSheet: View {
+struct ApplicationFormSheet: View {
     let form: ApplicationDetailPage.ActionForm
     let model: ApplicationDetailModel
+    @Environment(PanelPlan.self) private var plan
+    @State private var asksRemoval = false
     @Environment(\.dismiss) private var dismiss
     @State private var date = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
     @State private var place = ""
@@ -442,12 +415,23 @@ private struct ApplicationFormSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("action.cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("action.send") { Task { await submit() } }.disabled(!isValid || model.isBusy)
+                    Button("action.send") { if form == .remove { asksRemoval = true } else { Task { await submit() } } }.disabled(!isValid || model.isBusy)
                 }
             }
         }
         .presentationDetents([.medium, .large])
         .actionErrorAlert(model.actionError) { model.clearActionError() }
+        .alert("apps.remove.confirm \(applicantName)", isPresented: $asksRemoval) {
+            Button("apps.remove", role: .destructive) { Task { await submit() } }
+            Button("action.cancel", role: .cancel) {}
+        } message: {
+            Text(plan.hides("STUDENT_MANAGEMENT") ? "apps.remove.textStarter" : "apps.remove.text")
+        }
+    }
+
+    private var applicantName: String {
+        guard case .loaded(let application) = model.state else { return "" }
+        return fullName(application.applicant.firstName, application.applicant.lastName)
     }
 
     private var title: LocalizedStringKey {

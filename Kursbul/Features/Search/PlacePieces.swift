@@ -85,18 +85,21 @@ struct VenuePoint: Hashable {
     }
 }
 
-/// A still map with the pins; one pin opens in Apple Maps with a tap.
+/// A still map with the pins; a tap opens it large, where it moves.
 struct VenueMap: View {
     let points: [VenuePoint]
+    @State private var isLarge = false
 
     var body: some View {
-        Group {
-            if points.count == 1, let point = points.first {
-                Button { point.openInMaps() } label: { map }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("map.open"))
-            } else {
-                map.accessibilityHidden(true)
+        Button { isLarge = true } label: { map }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("map.big"))
+        .sheet(isPresented: $isLarge) {
+            NavigationStack {
+                Map(initialPosition: position) { markers }
+                    .pageTitle("search.map")
+                    .navyBar()
+                    .toolbar { CloseToolbarItem() }
             }
         }
         .listRowInsets(EdgeInsets())
@@ -104,12 +107,14 @@ struct VenueMap: View {
     }
 
     private var map: some View {
-        Map(initialPosition: position, interactionModes: []) {
-            ForEach(points, id: \.self) { Marker($0.name, coordinate: $0.coordinate).tint(KursbulColor.action) }
-        }
+        Map(initialPosition: position, interactionModes: []) { markers }
         .allowsHitTesting(false)
         .frame(height: 170)
         .contentShape(Rectangle())
+    }
+
+    private var markers: some MapContent {
+        ForEach(points, id: \.self) { Marker($0.name, coordinate: $0.coordinate).tint(KursbulColor.action) }
     }
 
     private var position: MapCameraPosition {
@@ -134,7 +139,7 @@ struct VenueRow: View {
                             .frame(minWidth: KursbulSpacing.tapTarget, minHeight: KursbulSpacing.tapTarget)
                     }
                     .buttonStyle(.borderless)
-                    .accessibilityLabel(Text("map.open"))
+                    .accessibilityLabel(Text("map.directions"))
                 }
             }
             ForEach(Array((venue.transitStops ?? []).enumerated()), id: \.offset) { _, stop in TransitRow(stop: stop) }

@@ -32,7 +32,9 @@ public struct CourseDetail: Decodable, Sendable, Equatable {
     public let branch: NamedRef?
     public let customBranchName: String?
     public let subBranches: [NamedRef]?
+    public let para: Bool?
     public let locationMode: String?
+    public let locationId: UUID?
     public let gender: String?
     public let ageMin: Int?
     public let ageMax: Int?
@@ -43,6 +45,10 @@ public struct CourseDetail: Decodable, Sendable, Equatable {
     public let tryoutRequired: Bool
     public let freeTrial: Bool?
     public let disabilityApproach: String?
+    public let disabilityTypes: [DisabilityType]?
+    public let disabilityOtherText: String?
+    public let adaptationsText: String?
+    public let companionAllowed: Bool?
     public let healthWarnings: String?
     public let healthReportRequired: Bool?
     public let periodType: String?
@@ -56,6 +62,15 @@ public struct CourseDetail: Decodable, Sendable, Equatable {
     public let priceNotes: String?
     public let discountedPriceAmount: Double?
     public let hasActiveDiscount: Bool?
+    public let discountEndsAt: String?
+    public let equipmentNeeded: Bool?
+    public let equipmentProvided: Bool?
+    public let equipmentBuy: Bool?
+    public let equipmentRent: Bool?
+    public let equipmentDescription: String?
+    public let equipmentCostNote: String?
+    public let hasOtherFees: Bool?
+    public let otherFees: [String]?
     public let capacity: Int?
     public let acceptingApplications: Bool
     public let instructorCount: Int?
@@ -143,6 +158,17 @@ public struct ApplicationFull: Decodable, Sendable, Equatable {
     public let acceptedAt: Date?
     public let finalStatusAt: Date?
     public let conversationId: UUID?
+    /// Every status it went through.
+    public let history: [ApplicationResponseStep]?
+
+    /// Süreç, newest first. An old answer without `history` still has the dates of the application itself.
+    public var steps: [ApplicationResponseStep] {
+        if let history, !history.isEmpty { return history.sorted { ($0.at ?? .distantPast) > ($1.at ?? .distantPast) } }
+        var own = [ApplicationResponseStep(status: .submitted, at: submittedAt)]
+        if let acceptedAt { own.append(ApplicationResponseStep(status: .accepted, at: acceptedAt)) }
+        if let finalStatusAt, status != .accepted { own.append(ApplicationResponseStep(status: status, at: finalStatusAt)) }
+        return own.filter { $0.at != nil }.reversed()
+    }
 }
 
 /// What the Kurum may do in a status (web `applications/status.ts`; the API checks again, 409 `INVALID_STATUS_TRANSITION`).
@@ -188,6 +214,7 @@ private struct RemoveBody: Encodable, Sendable {
 // MARK: Chat
 
 public struct ChatEvent: Decodable, Sendable, Equatable {
+    public let applicationId: UUID?
     public let status: ApplicationStatus
     public let courseName: String?
     public let tryoutAt: Date?

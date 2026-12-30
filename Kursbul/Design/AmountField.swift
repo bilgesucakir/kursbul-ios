@@ -22,7 +22,9 @@ struct AmountField: View {
         switch AmountInput.read(typed) {
         case .success, .failure(.empty): nil
         case .failure(.invalid): "amount.invalid"
-        case .failure(.range): "amount.range"
+        case .failure(.zero): "amount.zero"
+        case .failure(.tooLarge): "amount.tooLarge"
+        case .failure(.decimals): "amount.decimals"
         }
     }
 }
@@ -31,16 +33,22 @@ struct AmountField: View {
 struct DecimalField: View {
     let title: LocalizedStringKey
     @Binding var amount: Decimal?
+    /// False while something is typed that is no amount, so a form does not save it as "nothing".
+    @Binding var isReadable: Bool
     @State private var typed = ""
 
-    init(_ title: LocalizedStringKey, amount: Binding<Decimal?>) {
+    init(_ title: LocalizedStringKey, amount: Binding<Decimal?>, isReadable: Binding<Bool> = .constant(true)) {
         self.title = title
         _amount = amount
+        _isReadable = isReadable
     }
 
     var body: some View {
         AmountField(title, typed: $typed)
-            .onChange(of: typed) { amount = try? AmountInput.read(typed).get() }
+            .onChange(of: typed) {
+                amount = try? AmountInput.read(typed).get()
+                isReadable = amount != nil || typed.allSatisfy(\.isWhitespace)
+            }
             .onChange(of: amount, initial: true) { _, new in
                 if (try? AmountInput.read(typed).get()) != new { typed = amountInputText(new) }
             }

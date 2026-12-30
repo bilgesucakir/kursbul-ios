@@ -14,7 +14,12 @@ The screens and words come from the web spec (`kursbul-vue-ui/docs/sides/` and `
 | Language | `kursbul.lang` in localStorage | Dil in Profilim › Görünüm: Cihaz, Türkçe, English; every text, date and number changes at once (`AppLanguage.swift`). Kept in the app's `AppleLanguages`, so iOS Settings show the same choice; the system's own texts follow at the next start. The email language (`account.language`, doc 13/17) is a picker in Profil and is sent only when changed | owner 2026-12-27 (was: iOS Settings) |
 | Theme | Görünüm in the header menu | Görünüm in Profilim: Cihaz, Koyu, Açık, kept in `UserDefaults` | |
 | Başvur | page with steps | a sheet with the same steps; Geri at the left, Kapat at the right; swiping down does not close it once something may be typed | nothing typed is lost |
-| Venue map | MapLibre | a small map that opens Apple Maps when tapped | HIG |
+| Venue map | MapLibre | a small map; a tap opens it large, where it can be moved. "Yol tarifi" opens Apple Maps; the pin does nothing, as on the website and Android since 2026-12-29 | HIG |
+| Konum › Durak öner | stops from the map tiles | the same tiles (OpenFreeMap, OpenStreetMap data), read only when the button is pressed; nothing about the person is sent, only the tile of the kurum's address (`Maps/NearbyStops.swift`) | owner 2026-12-28 |
+| Sharing a course or kurum | "Bağlantıyı kopyala" | the share sheet of the phone | HIG |
+| Destek | a page | opens that page in the browser | one text to keep |
+| Payment details | a panel with a cross | a page with the back button | HIG |
+| New e-mail address, sending the code again | button | only for accounts with a password: the API asks for it again | doc 13 |
 | Exports | file download | share sheet; the file is written to the temporary folder only while the sheet is open, the KVKK confirmation first (doc 24) | no files kept on the phone |
 | Confirmations | `ConfirmDialog` | `confirmationDialog` / alert with a destructive role | HIG |
 | Pull to refresh | none | on every list | HIG |

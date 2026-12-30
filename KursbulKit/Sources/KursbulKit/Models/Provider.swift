@@ -15,11 +15,15 @@ public struct ProviderSummary: Decodable, Sendable, Equatable, Identifiable {
     public let name: String
     /// The caller's own role; the server also checks it on every call.
     public let myRole: ProviderRole?
+    public let providerType: String?
+    public let logo: ImageResponse?
 
-    public init(id: UUID, name: String, myRole: ProviderRole?) {
+    public init(id: UUID, name: String, myRole: ProviderRole?, providerType: String? = nil, logo: ImageResponse? = nil) {
         self.id = id
         self.name = name
         self.myRole = myRole
+        self.providerType = providerType
+        self.logo = logo
     }
 }
 

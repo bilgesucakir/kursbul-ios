@@ -61,6 +61,8 @@ struct SearchView: View {
     @State private var showsFilters = false
     @State private var showsFinder = false
     @State private var token = 0
+    /// How many courses fit; nil while it is not known.
+    @State private var total: Int?
 
     init(request: CourseSearchRequest = CourseSearchRequest()) { _request = State(initialValue: request) }
 
@@ -112,6 +114,7 @@ struct SearchView: View {
     private var head: some View {
         VStack(spacing: KursbulSpacing.s3) {
             TypePills(selection: $request.types)
+            if request.hasFilters { SearchTagsBar(request: $request) { token += 1 } }
             modePicker.padding(.horizontal)
         }
     }
@@ -144,25 +147,41 @@ struct SearchView: View {
         return List {
             if request.isUntouched { Section { FinderCard { showsFinder = true } } }
             Section {
-                PagedRows(empty: "search.empty", action: request.isUntouched ? nil : ("search.clearAll", {
-                    query = ""
-                    request = CourseSearchRequest()
-                    token += 1
-                }), fetch: { page in
-                    try await api.send(PublicCourseEndpoints.search(request: current.forList(page: page)))
+                PagedRows(empty: "search.empty", action: emptyAction, fetch: { page in
+                    let answer = try await api.send(PublicCourseEndpoints.search(request: current.forList(page: page)))
+                    await show(total: answer.totalElements)
+                    return answer
                 }) { card in
                     NavigationLink { PublicCoursePage(courseId: card.id) } label: { CourseCardRow(card: card) }
                         .listRowBackground(KursbulColor.surface)
                         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                 }
                 .id(token)
+            } header: {
+                if let total, total > 0 { Text("search.count \(total)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted).textCase(nil) }
             }
         }
+        .onChange(of: token) { total = nil }
         .listStyle(.insetGrouped)
         .contentMargins(.top, KursbulSpacing.s4, for: .scrollContent)
         .bandFoot()
         .kursbulList()
         .refreshable { token += 1 }
+    }
+
+    private func show(total: Int) { self.total = total }
+
+    /// Out of an empty list: first a wider distance, then everything off.
+    private var emptyAction: (LocalizedStringKey, () -> Void)? {
+        if let wider = request.widerRadius {
+            return ("search.wider", { request.radiusKm = wider; token += 1 })
+        }
+        guard !request.isUntouched else { return nil }
+        return ("search.clearAll", {
+            query = ""
+            request = CourseSearchRequest()
+            token += 1
+        })
     }
 }
 
@@ -210,13 +229,7 @@ struct CourseCardRow: View {
                 if let provider = card.provider?.name { fact(provider) }
                 if let when = scheduleText(card.schedule) { Text(when).font(KursbulFont.smallStrong).foregroundStyle(KursbulColor.ink) }
                 fact([placeText(card), peopleText(card)].filter { !$0.isEmpty }.joined(separator: " · "))
-                HStack {
-                    if card.free {
-                        TintLabel(text: priceText(card), fill: CourseType.sports.color, ink: KursbulColor.onType)
-                    } else {
-                        Text(priceText(card)).font(KursbulFont.item).foregroundStyle(KursbulColor.ink)
-                    }
-                }
+                PriceLine(card: card, font: KursbulFont.item)
                 if !card.acceptingApplications { Text("courses.notAccepting").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
             }
         }
@@ -230,6 +243,33 @@ struct CourseCardRow: View {
     private func fact(_ text: String) -> some View {
         if !text.isEmpty { Text(text).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
     }
+}
+
+/// The price now; with an İndirim the old one stands before it, struck through.
+struct PriceLine: View {
+    let card: CourseCardResponse
+    let font: Font
+
+    var body: some View {
+        if card.free {
+            TintLabel(text: priceText(card), fill: CourseType.sports.color, ink: KursbulColor.onType)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: KursbulSpacing.s2) {
+                if card.hasActiveDiscount, card.discountedPriceAmount != nil, let old = card.priceAmount {
+                    let money = cardMoney(old, card.currency)
+                    Text(verbatim: money).strikethrough().font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                        .accessibilityLabel(Text("price.old \(money)"))
+                }
+                Text(priceText(card)).font(font).foregroundStyle(KursbulColor.ink)
+            }
+        }
+    }
+}
+
+/// Whole amounts without kuruş on the card ("₺600"), owner 2026-12-13.
+private func cardMoney(_ amount: Decimal, _ currency: String?) -> String {
+    let whole = amount == amount.rounded(0)
+    return amount.formatted(.currency(code: currency ?? "TRY").locale(.app).precision(.fractionLength(whole ? 0 : 2)))
 }
 
 private func branchText(_ card: CourseCardResponse) -> String? {
@@ -281,9 +321,7 @@ func priceText(_ card: CourseCardResponse) -> String {
     if card.free { return String(localized: "courses.free") }
     let amount = card.hasActiveDiscount ? card.discountedPriceAmount ?? card.priceAmount : card.priceAmount
     guard let amount else { return "" }
-    // Whole amounts without kuruş on the card ("₺600"), owner 2026-12-13.
-    let whole = amount == amount.rounded(0)
-    let money = amount.formatted(.currency(code: card.currency ?? "TRY").locale(.app).precision(.fractionLength(whole ? 0 : 2)))
+    let money = cardMoney(amount, card.currency)
     switch card.billingPeriod {
     case .perSession: return String(localized: "price.perSession \(money)")
     case .monthly: return String(localized: "price.monthly \(money)")
@@ -315,9 +353,79 @@ struct CourseMapView: View {
     /// Without a place the map opens where the courses are.
     @State private var opened = false
     @State private var selected: PinSelection?
+    @State private var isLocating = false
+    @State private var placeNote: LocalizedStringKey?
+
+    /// The courses of the pins on screen, each once.
+    private var courses: [CourseMapResponseMapCourse] {
+        var seen: Set<UUID> = []
+        return pins.flatMap { $0.courses ?? [] }.filter { seen.insert($0.id).inserted }
+    }
+
+    /// One line over the map at a time: what went wrong comes first.
+    private var note: LocalizedStringKey? {
+        if isLocating { return "place.locating" }
+        if let placeNote { return placeNote }
+        if request.onlineOnly { return "map.onlineNote" }
+        return truncated ? "map.truncated" : nil
+    }
 
     var body: some View {
+        VStack(spacing: 0) {
+            map
+            if !courses.isEmpty {
+                KursbulList {
+                    KursbulSection("map.courses", isFirst: true) { ForEach(courses) { courseRow($0) } }
+                }
+                .containerRelativeFrame(.vertical) { height, _ in height * 0.4 }
+            }
+        }
+    }
+
+    private func courseRow(_ course: CourseMapResponseMapCourse) -> some View {
+        NavigationLink { PublicCoursePage(courseId: course.id) } label: {
+            HStack(spacing: KursbulSpacing.s3) {
+                LogoSquare(name: course.providerName ?? course.name ?? "", url: course.thumbnailUrl, color: (course.type ?? .unknown).color)
+                TitledRow(course.name ?? "", course.providerName)
+            }
+        }
+    }
+
+    /// Moves the map to the person; the search stays as it is.
+    private func findMe() async {
+        guard !isLocating else { return }
+        isLocating = true
+        placeNote = nil
+        let answer = await DeviceLocation.shared.current()
+        isLocating = false
+        placeNote = answer.note
+        if case .found(let latitude, let longitude) = answer {
+            withAnimation {
+                position = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
+                                                      span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)))
+            }
+        }
+    }
+
+    private var locateButton: some View {
+        Button { Task { await findMe() } } label: {
+            Image(systemName: "location")
+                .font(.body.bold())
+                .foregroundStyle(KursbulColor.primary)
+                .frame(width: KursbulSpacing.tapTarget, height: KursbulSpacing.tapTarget)
+                .background(KursbulColor.surface, in: Circle())
+                .overlay(Circle().strokeBorder(KursbulColor.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .padding(KursbulSpacing.s4)
+        .disabled(isLocating)
+        .accessibilityLabel(Text("map.myLocation"))
+    }
+
+    private var map: some View {
         Map(position: $position) {
+            // Drawn by the system once the permission is there; it asks for nothing.
+            UserAnnotation()
             ForEach(Array(clusters.enumerated()), id: \.offset) { _, cluster in
                 Annotation("", coordinate: CLLocationCoordinate2D(latitude: cluster.lat, longitude: cluster.lng)) {
                     Button { withAnimation { position = .region(MapArea.region(of: cluster)) } } label: {
@@ -347,19 +455,18 @@ struct CourseMapView: View {
         .task(id: [request.cityId, request.districtId]) { await showPlace() }
         .task(id: RegionKey(region: region, request: request)) { await load() }
         .overlay(alignment: .top) {
-            if truncated { Text("map.truncated").font(KursbulFont.small).padding(.horizontal, KursbulSpacing.s3).padding(.vertical, KursbulSpacing.s2).background(.regularMaterial, in: Capsule()).padding(.top, KursbulSpacing.s2) }
+            if let note {
+                Text(note).font(KursbulFont.small).multilineTextAlignment(.center)
+                    .padding(.horizontal, KursbulSpacing.s3).padding(.vertical, KursbulSpacing.s2)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: KursbulSpacing.radius, style: .continuous))
+                    .padding(KursbulSpacing.s2)
+            }
         }
+        .overlay(alignment: .bottomTrailing) { locateButton }
         .sheet(item: $selected) { selection in
             NavigationStack {
                 KursbulList {
-                    ForEach(selection.pin.courses ?? []) { course in
-                        NavigationLink { PublicCoursePage(courseId: course.id) } label: {
-                            HStack(spacing: KursbulSpacing.s3) {
-                                LogoSquare(name: course.providerName ?? course.name ?? "")
-                                TitledRow(course.name ?? "", course.providerName)
-                            }
-                        }
-                    }
+                    ForEach(selection.pin.courses ?? []) { courseRow($0) }
                 }
                 .pageTitle("map.courses")
                 .toolbar { CloseToolbarItem() }
@@ -463,20 +570,10 @@ private struct PublicCourseContent: View {
             }
             if actions.showsUserActions {
                 Section {
-                    // One row, so the two buttons stand close together.
-                    VStack(spacing: 0) {
-                        if card?.acceptingApplications == true {
-                            FilledButton("course.apply", symbol: "checkmark.rectangle.portrait") {
-                                if actions.isGuest { appModel.askGuest(.apply); return }
-                                Task { _ = try? await appModel.api.send(TrackingEndpoints.applyStart(courseId: courseId)) }
-                                applying = true
-                            }
-                        } else {
-                            Text("courses.notAccepting").foregroundStyle(KursbulColor.muted).frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        MessageButton {
-                            if actions.isGuest { appModel.askGuest(.message) } else { messaging = true }
-                        }
+                    // Başvur stands at the bottom of the screen the whole time.
+                    if card?.acceptingApplications != true { Text("courses.notAccepting").foregroundStyle(KursbulColor.muted) }
+                    MessageButton {
+                        if actions.isGuest { appModel.askGuest(.message) } else { messaging = true }
                     }
                 }
             }
@@ -513,7 +610,10 @@ private struct PublicCourseContent: View {
                 Section {
                     InfoRow(label: "course.venueName", value: venue.label)
                     InfoRow(label: "course.address", value: venue.addressLine)
-                    if let point = VenuePoint(venue, name: card?.name) { VenueMap(points: [point]) }
+                    if let point = VenuePoint(venue, name: card?.name) {
+                        VenueMap(points: [point])
+                        Button("map.directions", systemImage: "arrow.triangle.turn.up.right.circle") { point.openInMaps() }.compactRow()
+                    }
                     ForEach(Array((course.transitStops ?? []).enumerated()), id: \.offset) { _, stop in TransitRow(stop: stop) }
                 } header: { SectionHeading("course.venue") } footer: { TransitCredit(isShown: course.transitStops?.isEmpty == false) }
             }
@@ -528,10 +628,16 @@ private struct PublicCourseContent: View {
                     }
                 }
             }
-            if actions.canSaveAndApply {
+            if !actions.isGuest {
                 Section { ReportButton(targetType: .course, targetId: courseId) }
             }
         }
+        .bottomAction("course.apply", isShown: actions.showsUserActions && card?.acceptingApplications == true) {
+            if actions.isGuest { appModel.askGuest(.apply); return }
+            Task { _ = try? await appModel.api.send(TrackingEndpoints.applyStart(courseId: courseId)) }
+            applying = true
+        }
+        .sharesPage(WebPages.course(courseId), name: card?.name)
         .pageTitle("students.course")
         .sheet(isPresented: $applying) {
             NavigationStack {
@@ -540,7 +646,7 @@ private struct PublicCourseContent: View {
         }
         .sheet(isPresented: $messaging) {
             if let provider = card?.provider {
-                NavigationStack { StartConversationView(providerId: provider.id, courseId: courseId) }
+                NavigationStack { StartConversationView(providerId: provider.id, providerName: provider.name, courseId: courseId, courseName: card?.name) }
             }
         }
     }
@@ -553,10 +659,10 @@ private struct PublicCourseContent: View {
                 Text(card.name ?? "").font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
                 Text([placeText(card), peopleText(card)].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
-                if card.free {
-                    TintLabel(text: priceText(card), fill: CourseType.sports.color, ink: KursbulColor.onType)
-                } else {
-                    Text(priceText(card)).font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
+                PriceLine(card: card, font: KursbulFont.section)
+                // Other payment plans, put side by side with monthly prices.
+                if !card.free, let monthly = card.monthlyPrice, card.billingPeriod != .monthly {
+                    Text("price.monthlyEquivalent \(cardMoney(monthly, card.currency))").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 }
             }
             Spacer(minLength: 0)
@@ -596,9 +702,15 @@ private struct PublicProviderContent: View {
     let provider: PublicProviderResponse
     @Environment(\.publicActions) private var actions
     @Environment(AppModel.self) private var appModel
+    private static let coursesAtOnce = 10
     @State private var messaging = false
+    @State private var shownCourses = coursesAtOnce
 
     private var social: [SocialLink] { SocialLink.links(provider.socialLinks) }
+
+    private var hasDetails: Bool {
+        provider.activitiesText?.isEmpty == false || (provider.ageMin != nil && provider.ageMax != nil) || provider.activeAthleteCount != nil
+    }
 
     private var hasContact: Bool {
         provider.contact?.phone != nil || provider.contact?.email != nil || safeURL(provider.website) != nil || !social.isEmpty
@@ -620,10 +732,12 @@ private struct PublicProviderContent: View {
                 }
             }
             if let text = provider.description, !text.isEmpty { KursbulSection("provider.about") { Text(text) } }
-            KursbulSection("provider.details") {
-                InfoRow(label: "provider.activities", value: provider.activitiesText)
-                if let min = provider.ageMin, let max = provider.ageMax { InfoRow(label: "provider.ages", value: "\(min)–\(max)") }
-                InfoRow(label: "provider.athletes", value: provider.activeAthleteCount.map(String.init))
+            if hasDetails {
+                KursbulSection("provider.details") {
+                    InfoRow(label: "provider.activities", value: provider.activitiesText)
+                    if let min = provider.ageMin, let max = provider.ageMax { InfoRow(label: "provider.ages", value: "\(min)–\(max)") }
+                    InfoRow(label: "provider.athletes", value: provider.activeAthleteCount.map(String.init))
+                }
             }
             if provider.workingHours != nil || provider.workingHoursText?.isEmpty == false {
                 KursbulSection("info.hours") { WorkingHoursRows(hours: provider.workingHours, note: provider.workingHoursText) }
@@ -664,17 +778,25 @@ private struct PublicProviderContent: View {
                 }
             }
             KursbulSection("provider.courses \(provider.publishedCourseCount)") {
-                ForEach(provider.courses ?? []) { card in
+                let courses = provider.courses ?? []
+                ForEach(courses.prefix(shownCourses)) { card in
                     NavigationLink { PublicCoursePage(courseId: card.id) } label: { CourseCardRow(card: card) }
                 }
+                if courses.count > shownCourses {
+                    Button("courses.showMore") { shownCourses += Self.coursesAtOnce }.compactRow()
+                } else if provider.publishedCourseCount > courses.count {
+                    // The API sends the first 50.
+                    Text("provider.firstOnly \(courses.count)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                }
             }
-            if actions.canSaveAndApply {
+            if !actions.isGuest {
                 Section { ReportButton(targetType: .provider, targetId: provider.id) }
             }
         }
+        .sharesPage(WebPages.provider(provider.id), name: provider.name)
         .pageTitle("panel.pages.kurum")
         .sheet(isPresented: $messaging) {
-            NavigationStack { StartConversationView(providerId: provider.id, courseId: nil) }
+            NavigationStack { StartConversationView(providerId: provider.id, providerName: provider.name, courseId: nil, courseName: nil) }
         }
     }
 }
@@ -683,9 +805,12 @@ private struct PublicProviderContent: View {
 
 struct SavedCoursesView: View {
     @Environment(\.openSearch) private var openSearch
-    @Environment(AppModel.self) private var appModel
-    @Environment(SavedCourses.self) private var saved
+    @Environment(AppModel.self) fileprivate var appModel
+    @Environment(SavedCourses.self) fileprivate var saved
     @State private var token = 0
+    /// Taken away on this page: hidden at once, and one tap brings the last one back.
+    @State fileprivate var removed: [CourseCardResponse] = []
+    @State fileprivate var runner = ActionRunner()
 
     var body: some View {
         let api = appModel.api
@@ -694,86 +819,116 @@ struct SavedCoursesView: View {
                 let id = try await api.accountId()
                 return try await api.send(SavedCourseEndpoints.list(accountId: id, page: page, size: 20))
             }) { item in
-                if let card = item.card {
+                if let card = item.card, !removed.contains(where: { $0.id == card.id }) {
                     NavigationLink { PublicCoursePage(courseId: card.id) } label: { CourseCardRow(card: card) }
+                        .onChange(of: saved.ids.contains(card.id)) { was, now in if was, !now { removed.append(card) } }
                 }
             }
             .id(token)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { undoBar }
+        .actionAlert(runner)
         .pageTitle("profile.saved")
         .refreshable { token += 1 }
+        .onChange(of: token) { removed = [] }
         .reloadOnReturn($token)
     }
 }
 
-/// Şikayet et (API doc 21 reports).
-/// Asks for a reason and reports one target (doc 21; managers report as themselves). `target` nil hides it.
-struct ReportAlert: ViewModifier {
-    @Binding var target: UUID?
+private extension SavedCoursesView {
+    @ViewBuilder var undoBar: some View {
+        if let last = removed.last {
+            HStack {
+                Text("saved.removed \(last.name ?? "")").font(KursbulFont.small).foregroundStyle(KursbulColor.ink)
+                Spacer(minLength: KursbulSpacing.s2)
+                Button("saved.undo") {
+                    Task {
+                        if await runner.run({ if !saved.ids.contains(last.id) { try await saved.toggle(last.id, api: appModel.api) } }) {
+                            removed.removeAll { $0.id == last.id }
+                        }
+                    }
+                }
+                .font(KursbulFont.button)
+                .frame(minHeight: KursbulSpacing.tapTarget)
+                .disabled(runner.isBusy)
+            }
+            .padding(.horizontal)
+            .padding(.vertical, KursbulSpacing.s2)
+            .background(KursbulColor.surface)
+        }
+    }
+}
+
+private extension View {
+    /// The phone's own share sheet with the address of the page (owner 2026-12-28).
+    func sharesPage(_ url: URL?, name: String?) -> some View {
+        toolbar {
+            if let url {
+                ToolbarItem(placement: .primaryAction) { ShareLink(item: url, subject: Text(verbatim: name ?? ""), message: Text(verbatim: name ?? "")) }
+            }
+        }
+    }
+}
+
+/// Şikayet et (API doc 21): asks for a reason and reports one target. Every verified account may, a kurum account too.
+private struct ReportForm: View {
     let targetType: ReportTargetType
+    let targetId: UUID
+    private static let limit = 500
     @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
     @State private var reason = ""
     @State private var runner = ActionRunner()
     @State private var sent = false
 
-    func body(content: Content) -> some View {
-        content
-            .alert("report.title", isPresented: Binding(get: { target != nil }, set: { if !$0 { target = nil } })) {
-                TextField("report.reason", text: $reason)
-                Button("action.send") {
-                    guard let targetId = target else { return }
-                    Task {
-                        sent = await runner.run {
-                            let id = try await appModel.api.accountId()
-                            _ = try await appModel.api.send(AccountReportEndpoints.create(
-                                accountId: id, CreateReportRequest(targetType: targetType, targetId: targetId, reason: reason)))
-                            reason = ""
-                        }
+    private var trimmed: String { reason.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        KursbulForm {
+            VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
+                TextField("report.reason", text: $reason, axis: .vertical).lineLimit(4...10)
+                CharactersLeft(text: reason, limit: Self.limit)
+            }
+            FilledButton("action.send", isBusy: runner.isBusy) {
+                Task {
+                    sent = await runner.run {
+                        let id = try await appModel.api.accountId()
+                        _ = try await appModel.api.send(AccountReportEndpoints.create(
+                            accountId: id, CreateReportRequest(targetType: targetType, targetId: targetId, reason: trimmed)))
                     }
                 }
-                .disabled(reason.trimmingCharacters(in: .whitespaces).isEmpty)
-                Button("action.cancel", role: .cancel) { reason = "" }
             }
-            .alert("report.sent", isPresented: $sent) { Button("action.ok") {} }
-            .actionAlert(runner)
+            .disabled(trimmed.isEmpty || reason.count > Self.limit)
+        }
+        .pageTitle("report.title")
+        .toolbar { CloseToolbarItem() }
+        .actionAlert(runner)
+        .alert("report.sent", isPresented: $sent) { Button("action.ok") { dismiss() } }
     }
 }
 
+private struct ReportTarget: Identifiable {
+    let id: UUID
+}
+
 extension View {
-    func reportAlert(_ target: Binding<UUID?>, type: ReportTargetType) -> some View {
-        modifier(ReportAlert(target: target, targetType: type))
+    /// `target` nil hides it.
+    func reportSheet(_ target: Binding<UUID?>, type: ReportTargetType) -> some View {
+        sheet(item: Binding(get: { target.wrappedValue.map(ReportTarget.init) }, set: { if $0 == nil { target.wrappedValue = nil } })) { item in
+            NavigationStack { ReportForm(targetType: type, targetId: item.id) }.presentationDetents([.medium, .large])
+        }
     }
 }
 
 struct ReportButton: View {
     let targetType: ReportTargetType
     let targetId: UUID
-    @Environment(AppModel.self) private var appModel
-    @State private var asking = false
-    @State private var reason = ""
-    @State private var runner = ActionRunner()
-    @State private var sent = false
+    @State private var target: UUID?
 
     var body: some View {
-        Button("report.action", role: .destructive) { asking = true }
+        Button("report.action", role: .destructive) { target = targetId }
             .compactRow()
-            .alert("report.title", isPresented: $asking) {
-                TextField("report.reason", text: $reason)
-                Button("action.send") {
-                    Task {
-                        sent = await runner.run {
-                            let id = try await appModel.api.accountId()
-                            _ = try await appModel.api.send(AccountReportEndpoints.create(
-                                accountId: id, CreateReportRequest(targetType: targetType, targetId: targetId, reason: reason)))
-                            reason = ""
-                        }
-                    }
-                }
-                .disabled(reason.trimmingCharacters(in: .whitespaces).isEmpty)
-                Button("action.cancel", role: .cancel) {}
-            }
-            .alert("report.sent", isPresented: $sent) { Button("action.ok") {} }
-            .actionAlert(runner)
+            .reportSheet($target, type: targetType)
     }
 }
 

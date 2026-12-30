@@ -22,6 +22,23 @@ final class PanelDetailsTests: XCTestCase {
                           deviceLabel: "iOS app (iPhone)"), transport)
     }
 
+    /// A kurum made with only a name and a phone: the API sends every other field as null.
+    func testAKurumWithOnlyANameAndAPhoneIsRead() async throws {
+        let id = pid.uuidString.lowercased()
+        let json = Data("""
+        {"id":"\(id)","version":0,"active":true,"monthlySummaryEmail":true,"providerType":"CLUB","name":"Örnek Kulüp","description":null,
+         "phone":"+905550000000","email":null,"website":null,"socialLinks":null,"workingHours":null,"workingHoursText":null,"ageMin":null,"ageMax":null,
+         "activitiesText":null,"activeAthleteCount":null,"worksWithDisabilities":null,"disabilityApproach":null,"disabilityTypes":null,
+         "disabilityOtherText":null,"staffExperienceText":null,"disabilityNotes":null,"keyPeople":null,"planCode":null,"logo":null,"myRole":"OWNER",
+         "completeness":null,"createdAt":null,"updatedAt":null}
+        """.utf8)
+        let (api, _) = client { _ in (200, json) }
+        let read = try await api.send(FullReadEndpoints.provider(pid))
+        XCTAssertEqual(read.name, "Örnek Kulüp")
+        XCTAssertNil(read.socialLinks)
+        XCTAssertNil(read.keyPeople)
+    }
+
     nonisolated private static func applicationJSON(status: String, version: Int) -> Data {
         Data("""
         {"id":"\(appIdValue.uuidString.lowercased())","version":\(version),"status":"\(status)","courseId":"\(courseIdValue.uuidString.lowercased())",

@@ -25,7 +25,7 @@ struct RegisterView: View {
     @State private var password = ""
     @State private var firstName = ""
     @State private var lastName = ""
-    @State private var birthDate = Calendar.current.date(byAdding: .year, value: -25, to: Date()) ?? Date()
+    @State private var birthDate: LocalDate?
     @State private var accountType: SignUpAccountType = .user
     @State private var acceptedTerms = false
     @State private var acceptedPrivacy = false
@@ -66,7 +66,7 @@ struct RegisterView: View {
             problem(FormValidation.checkName(lastName))
 
             BirthDateAndTypeFields(birthDate: $birthDate, accountType: $accountType)
-            problem(FormValidation.checkBirthDate(LocalDate(birthDate, in: .current), today: .today))
+            problem(FormValidation.checkBirthDate(birthDate, today: .today))
 
             LegalToggle(title: "social.terms", isOn: $acceptedTerms, document: versions?.terms)
             LegalToggle(title: "social.privacy", isOn: $acceptedPrivacy, document: versions?.privacy)
@@ -88,13 +88,13 @@ struct RegisterView: View {
     private var isValid: Bool {
         FormValidation.checkEmail(email) == nil && FormValidation.checkNewPassword(password) == nil
             && FormValidation.checkName(firstName) == nil && FormValidation.checkName(lastName) == nil
-            && FormValidation.checkBirthDate(LocalDate(birthDate, in: .current), today: .today) == nil
+            && FormValidation.checkBirthDate(birthDate, today: .today) == nil
             && acceptedTerms && acceptedPrivacy
     }
 
     private func submit() async {
         showsProblems = true
-        guard !isWorking, isValid else { return }
+        guard !isWorking, isValid, let birthDate else { return }
         isWorking = true
         defer { isWorking = false }
         error = nil
@@ -107,7 +107,7 @@ struct RegisterView: View {
                 email: trimmed, password: password,
                 firstName: firstName.trimmingCharacters(in: .whitespaces),
                 lastName: lastName.trimmingCharacters(in: .whitespaces),
-                birthDate: LocalDate(birthDate, in: .current), accountType: accountType,
+                birthDate: birthDate, accountType: accountType,
                 acceptedTermsVersion: versions.terms.version, acceptedPrivacyVersion: versions.privacy.version)))
             // 202 for new and existing emails alike: sign in right away (doc 13); a wrong password for an
             // existing email shows the normal sign-in error.
@@ -128,11 +128,12 @@ extension SignUpAccountType {
 
 /// Birth date and account type, the native pickers in the same boxes as the fields.
 struct BirthDateAndTypeFields: View {
-    @Binding var birthDate: Date
+    @Binding var birthDate: LocalDate?
     @Binding var accountType: SignUpAccountType
 
     var body: some View {
-        DatePicker("social.birthDate", selection: $birthDate, in: ...Date(), displayedComponents: .date)
+        // Empty at first: a date that is already there is easy to send by mistake.
+        OptionalDateRow(title: "social.birthDate", date: $birthDate, start: LocalDate(year: LocalDate.today.year - 25, month: 1, day: 1) ?? .today)
             .authField()
         HStack {
             Text("social.accountType").accessibilityHidden(true)
@@ -148,20 +149,26 @@ struct BirthDateAndTypeFields: View {
     }
 }
 
+/// A tick-box sentence; the name of the text in it is the link (owner 2026-12-28). `title` + ".name" holds the linked words.
 struct LegalToggle: View {
-    let title: LocalizedStringKey
+    let title: String
     @Binding var isOn: Bool
     let document: LegalDocument?
 
     var body: some View {
         Toggle(isOn: $isOn) {
-            VStack(alignment: .leading) {
-                Text(title).font(KursbulFont.small).fixedSize(horizontal: false, vertical: true)
-                if let document, let url = safeURL(Locale.app.isTurkish ? document.urlTr : document.urlEn) {
-                    Link("legal.read", destination: url).font(KursbulFont.small)
-                }
-            }
+            Text(sentence).font(KursbulFont.small).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var sentence: AttributedString {
+        var text = AttributedString(localizedValue(title))
+        if let document, let url = safeURL(Locale.app.isTurkish ? document.urlTr : document.urlEn),
+           let name = text.range(of: localizedValue(title + ".name")) {
+            text[name].link = url
+            text[name].underlineStyle = .single
+        }
+        return text
     }
 }
 

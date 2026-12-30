@@ -16,6 +16,14 @@ enum DuesEntryRules {
         Array(Set(students.flatMap { ($0.periods ?? []).compactMap(\.start) })).sorted()
     }
 
+    static let monthsOnScreen = 6
+
+    /// Fixed groups of six from the oldest month, as on the web.
+    static func monthGroups(_ students: [DuesStudent]) -> [[LocalDate]] {
+        let all = months(students)
+        return stride(from: 0, to: all.count, by: monthsOnScreen).map { Array(all[$0..<min($0 + monthsOnScreen, all.count)]) }
+    }
+
     /// The month the page opens on: this month, else the last one before it, else the first.
     static func openingMonth(_ months: [LocalDate], today: LocalDate) -> LocalDate? {
         months.last { $0 <= today } ?? months.first
@@ -31,11 +39,41 @@ enum DuesEntryRules {
         }
     }
 
+    /// Unpaid periods before the one on the page, over all students: a student who owes last month must not look fine this month.
+    static func earlierUnpaid(_ students: [DuesStudent], billing: BillingPeriod?, start: LocalDate?, today: LocalDate) -> Int {
+        students.reduce(0) { sum, student in
+            guard let edge = period(of: student, billing: billing, start: start, today: today)?.start ?? start else { return sum }
+            return sum + (student.periods ?? []).filter { $0.paid == nil && !isFuture($0, today) && ($0.start.map { $0 < edge } ?? false) }.count
+        }
+    }
+
     static func isFuture(_ period: DuesPeriod, _ today: LocalDate) -> Bool { period.start.map { $0 > today } ?? false }
 
     private static func isRunning(_ period: DuesPeriod, _ today: LocalDate) -> Bool {
         guard let start = period.start else { return true }
         return start <= today && (period.end ?? start) >= today
+    }
+}
+
+/// The words of one row under Ödenmeyenler.
+extension DuesStatusResponse {
+    /// "06.12.2026 dersi ve 2 ders daha", or the period that is not paid.
+    var unpaidText: String {
+        guard let since = unpaidSince else { return periodText(billingPeriod, currentPeriodStart, currentPeriodEnd) }
+        let first = String(localized: "dues.lessonOf \(numericDay(since))")
+        let more = (unpaidLessons ?? 1) - 1
+        return more > 0 ? "\(first) \(String(localized: "dues.moreLessons \(more)"))" : first
+    }
+
+    /// The whole debt; with the price of one lesson when it is for more than one: "₺60 (3 × ₺20)".
+    var debtText: String {
+        guard let open = openAmount, let count = unpaidLessons, count > 1 else { return moneyText(openAmount ?? amount) }
+        return amount == nil ? moneyText(open) : "\(moneyText(open)) (\(count) × \(moneyText(amount)))"
+    }
+
+    var lastPaidText: String {
+        guard let start = lastPaidPeriodStart else { return String(localized: "dues.neverPaid") }
+        return String(localized: "dues.lastPaid \(periodText(billingPeriod, start, paidUntil))")
     }
 }
 

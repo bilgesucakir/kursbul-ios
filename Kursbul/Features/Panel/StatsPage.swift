@@ -513,6 +513,8 @@ private struct StatsExportMenu: View {
             Label("export.title", systemImage: "square.and.arrow.down")
         }
         .disabled(runner.isBusy)
+        // The numbers are about published courses.
+        .offWhenNothing { try await api.send(ProviderPagesAPI.courseCounts(p)).byStatus["PUBLISHED", default: 0] > 0 }
         .shareFile($file)
         .actionAlert(runner)
     }
