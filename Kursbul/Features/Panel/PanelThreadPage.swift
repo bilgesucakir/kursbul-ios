@@ -40,12 +40,14 @@ struct ThreadScreen: View {
 }
 
 struct ThreadView: View {
+    private let provider: ProviderSummary
     @State private var model: ThreadModel
     @State private var draft = ""
     @State private var confirmBlock = false
     @State private var reportedMessage: UUID?
 
     init(provider: ProviderSummary, row: ConversationRow, api: APIClient) {
+        self.provider = provider
         _model = State(initialValue: ThreadModel(api: api, providerId: provider.id, thread: row))
     }
 
@@ -53,6 +55,9 @@ struct ThreadView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if let course = model.thread.courseId, let name = model.thread.courseName {
+                ThreadLinks { ThreadLink(verbatim: name, symbol: "book") { PanelRouteView(route: .course(course), provider: provider) } }
+            }
             messages
             composer
         }
@@ -79,7 +84,7 @@ struct ThreadView: View {
                 await model.poll()
             }
         }
-        .reportAlert($reportedMessage, type: .message)
+        .reportSheet($reportedMessage, type: .message)
         .confirmationDialog("thread.block.title", isPresented: $confirmBlock, titleVisibility: .visible) {
             Button("thread.block", role: .destructive) { Task { await model.block() } }
         } message: {
@@ -112,7 +117,7 @@ struct ThreadView: View {
                         Text("thread.empty").font(KursbulFont.body).foregroundStyle(KursbulColor.muted).padding()
                     }
                     ForEach(model.messages) { message in
-                        MessageBubble(message: message, report: { reportedMessage = message.id }).id(message.id)
+                        MessageBubble(provider: provider, message: message, report: { reportedMessage = message.id }).id(message.id)
                     }
                 }
                 .padding(.horizontal)
@@ -143,24 +148,18 @@ struct ThreadView: View {
 }
 
 private struct MessageBubble: View {
+    let provider: ProviderSummary
     let message: ChatMessage
     /// Reporting is offered for the other side's messages only; step lines cannot be reported (doc 21).
     let report: () -> Void
 
     var body: some View {
         if message.isEvent, let event = message.event {
-            VStack(spacing: 2) {
-                Text("thread.event \(String(localized: String.LocalizationValue("status.app." + event.status.rawValue))) \(event.courseName ?? "")")
-                if let at = event.tryoutAt, let place = event.tryoutPlace {
-                    Text("thread.eventTryout \(dateTimeText(at) ?? "") \(place)")
-                }
+            if let application = event.applicationId {
+                NavigationLink { PanelRouteView(route: .application(application), provider: provider) } label: { line(event) }.buttonStyle(.plain)
+            } else {
+                line(event)
             }
-            .font(KursbulFont.body)
-            .foregroundStyle(KursbulColor.muted)
-            .frame(maxWidth: .infinity)
-            .multilineTextAlignment(.center)
-            .padding(.vertical, 4)
-            .accessibilityElement(children: .combine)
         } else {
             ChatBubble(text: message.body ?? "", own: message.own, date: message.createdAt)
             .contextMenu {
@@ -170,5 +169,20 @@ private struct MessageBubble: View {
             }
             .accessibilityAction(named: Text("report.message")) { if !message.own { report() } }
         }
+    }
+
+    private func line(_ event: ChatEvent) -> some View {
+            VStack(spacing: 2) {
+                Text("thread.event \(String(localized: String.LocalizationValue("status.app." + event.status.rawValue))) \(event.courseName ?? "")")
+                if let at = event.tryoutAt, let place = event.tryoutPlace {
+                    Text("thread.eventTryout \(dateTimeText(at) ?? "") \(place)")
+                }
+            }
+            .font(KursbulFont.body)
+            .foregroundStyle(KursbulColor.muted)
+            .frame(maxWidth: .infinity, minHeight: event.applicationId == nil ? nil : KursbulSpacing.tapTarget)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
     }
 }

@@ -64,12 +64,14 @@ struct PagedRows<Item: Decodable & Sendable & Identifiable, Row: View>: View {
     private let row: (Item) -> Row
     private let empty: LocalizedStringKey
     private let action: (title: LocalizedStringKey, run: () -> Void)?
+    private let isBlank: Binding<Bool>?
 
-    /// `action`: the way out of an empty list.
-    init(empty: LocalizedStringKey = "page.empty", action: (LocalizedStringKey, () -> Void)? = nil,
+    /// `action`: the way out of an empty list. `isBlank`: told when there is nothing at all; pass it only while no search or filter is on.
+    init(empty: LocalizedStringKey = "page.empty", action: (LocalizedStringKey, () -> Void)? = nil, isBlank: Binding<Bool>? = nil,
          fetch: @escaping @Sendable (Int) async throws -> PagedResponse<Item>, @ViewBuilder row: @escaping (Item) -> Row) {
         self.empty = empty
         self.action = action.map { (title: $0.0, run: $0.1) }
+        self.isBlank = isBlank
         _model = State(initialValue: PagedListModel(fetch: fetch))
         self.row = row
     }
@@ -92,7 +94,12 @@ struct PagedRows<Item: Decodable & Sendable & Identifiable, Row: View>: View {
             }
         }
         // Not `.task`: the first row is replaced as soon as the load starts, and that would cancel it.
-        .onAppear { Task { await model.loadIfNeeded() } }
+        .onAppear {
+            Task {
+                await model.loadIfNeeded()
+                if model.isKnownEmpty { isBlank?.wrappedValue = true }
+            }
+        }
     }
 }
 

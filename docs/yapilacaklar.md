@@ -1,13 +1,15 @@
 # Yapılacaklar (iOS)
 
-Kimin neyi yapacağı. Biten satır işaretlenir. Güncelleme: 2026-12-28. Aşamaların ayrıntısı: [roadmap.md](roadmap.md).
+Kimin neyi yapacağı. Biten satır işaretlenir. Güncelleme: 2026-12-30. Aşamaların ayrıntısı: [roadmap.md](roadmap.md).
 
-## Sıra (sahibi, 2026-12-28)
+## Sıra (sahibi, 2026-12-30)
 
-1. iOS: bölüm 3'teki eksikler
-2. Android'de kalan değişiklikler (sahibi, öbür bilgisayarda)
-3. Web, Android ve iOS'u bir subagent ile karşılaştırma; sahibi de sayfalara tek tek bakıp eksikleri not eder. Hedef: üçü birbiriyle uyumlu
-4. En son: App Review Information (deneme hesapları, notlar)
+1. [x] iOS'un web ve Android'e göre eksikleri ([comparison-todo.md](comparison-todo.md))
+2. Üyelik satın alma, telefona yükleme ve telefonda deneme
+3. İki hesapla iki taraflı deneme (kurum ve kullanıcı)
+4. Sahibi üç uygulamayı kendisi karşılaştırır
+5. Ödemenin son kontrolü, vergi muafiyeti
+6. Yayın: App Review Information (deneme hesapları, notlar) ve mağaza gönderimi
 
 Ayrı: aylık maliyet tablosu (veritabanı Neon, mail Brevo, sunucu Render, mağaza ücretleri; güncel fiyatlarla); vergi muafiyeti (sahibi bakacak); özel yükleniyor göstergesi (sonra).
 
@@ -58,6 +60,16 @@ iPhone 17 simülatörü canlı veriye bağlı: kaydettiğiniz, gönderdiğiniz v
 - [ ] Bildirimler: satıra dokununca ilgili sayfa açılıyor mu
 - [ ] Kursta ve konumda fotoğraf ekleme yok; logo Bilgiler sayfasında duruyor
 
+**Kurum hesabıyla (30 Aralık'ta yapılanlar)**
+- [ ] Bilgiler: hepsi tek sayfada; sosyal medya, kilit kişiler, "Diğer" açıklaması; kaydetmeden çıkarken soru
+- [ ] Konumlar: "Durak öner", seçip ekleme
+- [ ] Kurs formu: alt branş, boş başlayan sorular, hatanın alanın yanında çıkması, yeni fiyat
+- [ ] Aidat › Ödenmeyenler: ders başı kursta "… dersi", "ve 2 ders daha" ve toplam borç
+- [ ] Öğrenci: aidat, yoklama ve malzeme geçmişi; kursu bitirirken bitiş günü
+- [ ] Malzeme: satırdaki menü, "Yeni toplam", geciken iadeler
+- [ ] Ekip: yetki değiştirmeden önce soru
+- [ ] Yardım sayfası; konuşmada kursa ve başvuruya bağlantı
+
 **Kurum hesabıyla (28 Aralık'ta yapılanlar)**
 - [ ] Kurs › Yoklama › Yoklama al: ders seçme, "Programda olmayan ders", öğrenciye not; kayıtlı yoklamada "Dersi değiştir"
 - [ ] Yoklamayı indir ve Aidatları indir (Öğrenciler, Aidat ve kurs sayfaları)
@@ -73,7 +85,9 @@ iPhone 17 simülatörü canlı veriye bağlı: kaydettiğiniz, gönderdiğiniz v
 
 **Kullanıcı hesabıyla**
 - [ ] Ara: filtreler, sıralama, harita, "Ne arayacağınızı bilmiyor musunuz?"
-- [ ] Kurs ve kurum sayfası
+- [ ] Harita: "Konumumu bul", haritadaki kurslar listesi
+- [ ] Kurs ve kurum sayfası: Paylaş, "Yol tarifi", büyük harita, alttaki Başvur, Şikayet et
+- [ ] Kaydettiklerim: kalbi kaldırıp "Geri al"
 - [ ] Başvur (adım adım), Başvurularım › Süreç
 - [ ] Kurslarım: Program, Yoklama, Aidat; "Davet kodu ile katıl"
 - [ ] Mesajlar, Bildirimler
@@ -116,11 +130,12 @@ Banka bilgileri buraya yazılmaz.
 - [x] Katılma isteğini kabul ederken indirimli fiyatı koruma seçeneği
 - [x] Sayfaları üyeliğe ve role göre gizleme
 - [x] Daha çok hata metni (hata penceresinde)
-- [ ] Hata metni alanın yanında
+- [x] Hata metni alanın yanında
 - [x] Kurs formundan kaydetmeden çıkarken uyarı
 - [x] Öğrencinin kurs kaydını düzenleme
 - [x] Bütün kurslar için yoklama Excel'i
-- [ ] Konumlarda yakın durak önerileri: web ve Android gibi OpenStreetMap'ten (sahibi, 28 Aralık 2026)
+- [x] Konumlarda yakın durak önerileri: web ve Android gibi OpenStreetMap'ten (sahibi, 28 Aralık 2026)
+- [x] Üç uygulama karşılaştırmasının iOS maddeleri; satın alma (K098, R13) hariç
 - [x] Yoklama akışı web'deki gibi
 - [x] Üyelik sayfası: plan adı, ücretsiz ay, karşılaştırma
 
@@ -128,7 +143,7 @@ Banka bilgileri buraya yazılmaz.
 - [x] Girişten sonra telefonu kaydetme, çıkışta silme, dokununca doğru sayfayı açma
 - [x] Kurum hesaplarına bildirim izni sorusu
 - [ ] Sunucudan gerçek bir iPhone'a gönderimi deneme; ses ve gruplama için küçük bir API değişikliği gerekebilir
-- [x] Bildirim ayarlarına haftalık yeni kurs bildiriminin anahtarı (`NEW_COURSE_MATCH`, kapalı gelir)
+- [x] Bildirim ayarlarına haftalık yeni kurs bildiriminin anahtarı (`NEW_COURSE_MATCH`, açık gelir)
 - [x] Haftalık yeni kurs bildirimi, aramayı filtreleriyle açıyor (gerçek bildirimle denenmedi)
 
 **Sonra**

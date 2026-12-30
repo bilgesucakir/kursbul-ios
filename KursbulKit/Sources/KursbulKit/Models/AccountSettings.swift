@@ -78,6 +78,13 @@ public struct ReferenceBranch: Decodable, Sendable, Equatable, Identifiable {
     public let nameTr: String
     public let nameEn: String
     public let featured: Bool?
+    public let subBranches: [SubBranch]?
+
+    public struct SubBranch: Decodable, Sendable, Equatable, Identifiable {
+        public let id: Int
+        public let nameTr: String
+        public let nameEn: String
+    }
 }
 
 /// A branch this user follows (doc 17).
@@ -167,7 +174,7 @@ public enum NotificationSwitches {
             : ["APPLICATION_STATUS", "TRYOUT_INVITE", "NEW_MESSAGE"]
     }
 
-    /// The weekly list of new courses in the branches a user follows. It is a push, and off until the person turns it on (doc 20).
+    /// The weekly list of new courses in the branches a user follows. It is a push, and on until the person turns it off (doc 20).
     public static let weekly = "NEW_COURSE_MATCH"
 }
 
@@ -344,7 +351,7 @@ public final class NotificationSwitchesModel {
             }
             if hasWeekly {
                 let weekly = NotificationSwitches.weekly
-                values[weekly] = answer.preferences.first { $0.type == weekly && $0.channel == "PUSH" }?.enabled ?? false
+                values[weekly] = answer.preferences.first { $0.type == weekly && $0.channel == "PUSH" }?.enabled ?? true
             }
             enabled = values
             savedValues = values
@@ -367,7 +374,7 @@ public final class NotificationSwitchesModel {
         var list = types.map { NotificationPreference(type: $0, channel: "EMAIL", enabled: enabled[$0] ?? true) }
         if hasWeekly {
             let weekly = NotificationSwitches.weekly
-            list.append(NotificationPreference(type: weekly, channel: "PUSH", enabled: enabled[weekly] ?? false))
+            list.append(NotificationPreference(type: weekly, channel: "PUSH", enabled: enabled[weekly] ?? true))
         }
         do {
             _ = try await api.send(AccountSettingsAPI.savePreferences(accountId, list))
@@ -524,6 +531,8 @@ public final class EmailChangeModel {
 
     @ObservationIgnored private let api: APIClient
     @ObservationIgnored private let accountId: UUID
+    /// What was asked for, only until it is confirmed or given up, so the code can be sent again.
+    @ObservationIgnored private var asked: EmailChangeRequest?
 
     public init(api: APIClient, accountId: UUID, hasPassword: Bool) {
         self.api = api
@@ -564,12 +573,31 @@ public final class EmailChangeModel {
             : EmailChangeRequest(newEmail: email, code: secret.trimmingCharacters(in: .whitespaces))
         do {
             _ = try await api.send(AccountAPI.requestEmailChange(accountId, body))
+            asked = body
             secret = ""
             newCode = ""
             stage = .confirm
         } catch let apiError as APIError {
             error = apiError
         } catch {}
+    }
+
+    /// Only with a password: the code of the current address works once, so without a password the change starts again.
+    public var canResend: Bool { hasPassword && asked != nil }
+
+    /// Another code to the new address. True when it was sent.
+    @discardableResult public func resend() async -> Bool {
+        guard !isBusy, canResend, let asked else { return false }
+        isBusy = true
+        error = nil
+        defer { isBusy = false }
+        do {
+            _ = try await api.send(AccountAPI.requestEmailChange(accountId, asked))
+            return true
+        } catch let apiError as APIError {
+            error = apiError
+        } catch {}
+        return false
     }
 
     public func confirm() async {
@@ -587,6 +615,7 @@ public final class EmailChangeModel {
     }
 
     public func restart() {
+        asked = nil
         stage = .request
         newEmail = ""
         secret = ""

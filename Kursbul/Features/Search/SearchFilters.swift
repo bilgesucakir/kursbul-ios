@@ -163,11 +163,9 @@ struct PlaceFields: View {
         locating = true
         note = nil
         defer { locating = false }
-        switch await DeviceLocation.shared.current() {
-        case .found(let latitude, let longitude): request.setPoint(latitude: latitude, longitude: longitude)
-        case .denied: note = "place.denied"
-        case .failed: note = "place.failed"
-        }
+        let answer = await DeviceLocation.shared.current()
+        note = answer.note
+        if case .found(let latitude, let longitude) = answer { request.setPoint(latitude: latitude, longitude: longitude) }
     }
 }
 

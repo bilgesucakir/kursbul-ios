@@ -92,12 +92,12 @@ final class AccountSettingsTests: XCTestCase {
         XCTAssertEqual(list?.first?["channel"] as? String, "EMAIL")
     }
 
-    func testWeeklyNewCoursesIsAnOffPushSwitchForUsers() async {
+    func testWeeklyNewCoursesIsAPushSwitchThatStartsOnForUsers() async {
         let (api, transport) = client { _ in (200, Data(#"{"preferences":[]}"#.utf8)) }
         let model = NotificationSwitchesModel(api: api, accountId: accountId, accountType: .user)
         await model.loadIfNeeded()
-        XCTAssertEqual(model.enabled[NotificationSwitches.weekly], false)
-        model.enabled[NotificationSwitches.weekly] = true
+        XCTAssertEqual(model.enabled[NotificationSwitches.weekly], true)
+        model.enabled[NotificationSwitches.weekly] = false
         XCTAssertTrue(model.hasChanges)
         await model.save()
         let put = transport.requests(toPath: "/api/v1/accounts/\(accountId.uuidString.lowercased())/notification-preferences").last { $0.httpMethod == "PUT" }
@@ -105,7 +105,7 @@ final class AccountSettingsTests: XCTestCase {
         let weekly = list?.first { $0["type"] as? String == "NEW_COURSE_MATCH" }
         XCTAssertEqual(list?.count, 4)
         XCTAssertEqual(weekly?["channel"] as? String, "PUSH")
-        XCTAssertEqual(weekly?["enabled"] as? Bool, true)
+        XCTAssertEqual(weekly?["enabled"] as? Bool, false)
     }
 
     func testInterestsStopAtTwentyAndDropUnlistedBranches() async {

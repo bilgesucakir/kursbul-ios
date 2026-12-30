@@ -304,6 +304,53 @@ struct ChatComposer: View {
     }
 }
 
+/// Where a conversation belongs, above its messages: the kurum and the course as links.
+struct ThreadLinks<Links: View>: View {
+    @ViewBuilder let links: Links
+
+    var body: some View {
+        HStack(spacing: KursbulSpacing.s4) { links; Spacer(minLength: 0) }
+            .padding(.horizontal)
+            .background(KursbulColor.surface)
+    }
+}
+
+struct ThreadLink<Page: View>: View {
+    private let title: Text
+    private let symbol: String
+    private let page: () -> Page
+
+    init(_ title: LocalizedStringKey, symbol: String, @ViewBuilder page: @escaping () -> Page) {
+        (self.title, self.symbol, self.page) = (Text(title), symbol, page)
+    }
+
+    init(verbatim title: String, symbol: String, @ViewBuilder page: @escaping () -> Page) {
+        (self.title, self.symbol, self.page) = (Text(verbatim: title), symbol, page)
+    }
+
+    var body: some View {
+        NavigationLink(destination: page) {
+            Label { title.lineLimit(1) } icon: { Image(systemName: symbol) }
+                .font(KursbulFont.small)
+                .foregroundStyle(KursbulColor.primary)
+                .frame(minHeight: KursbulSpacing.tapTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// "240 karakter kaldı" under a long text.
+struct CharactersLeft: View {
+    let text: String
+    let limit: Int
+
+    var body: some View {
+        let left = limit - text.count
+        Text("text.charsLeft \(max(left, 0))").font(KursbulFont.small).foregroundStyle(left < 0 ? KursbulColor.error : KursbulColor.muted)
+    }
+}
+
 /// A field whose value says nothing by itself (a number, a phone): the name on the left, the value on the right.
 struct LabeledField<Field: View>: View {
     let title: LocalizedStringKey

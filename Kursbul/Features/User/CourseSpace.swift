@@ -82,7 +82,7 @@ private struct CourseSpaceContent: View {
         }
         .sheet(isPresented: $messaging) {
             if let provider = rows.first?.providerId {
-                NavigationStack { StartConversationView(providerId: provider, courseId: courseId) }
+                NavigationStack { StartConversationView(providerId: provider, providerName: rows.first?.providerName, courseId: courseId, courseName: rows.first?.courseName) }
             }
         }
     }

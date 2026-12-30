@@ -8,6 +8,7 @@
 
 | Date | What | Where |
 |---|---|---|
+| 2026-12-30 | **The gaps to the website and Android are closed (owner), steps 1 to 10 of [comparison-todo.md](comparison-todo.md).** Only buying the membership (K098, R13) is open. New: the whole kurum on one form (`ProviderFormView.swift`), the course form with problems at the field (`CourseFormView.swift`), one page for members, codes and join requests (`CourseMembersView.swift`), the history of a student (`StudentHistoryPages.swift`), stops near a location (`Maps/NearbyStops.swift`), Yardım (`HelpPage.swift`), removable search answers (`SearchTags.swift`). An empty list hides its tools (`BlankList.swift`). Rows no longer miss a name that arrives after them (Bildirimler, Ekip). A filled button that is off is grey everywhere, also on a half sheet. Looked at on the simulator with a local API; **not tried on a phone** | `Kursbul/Features`, `KursbulKit/Sources/KursbulKit/Maps` |
 | 2026-12-28 | **List of what iOS still needs, from the comparison of the three apps (owner).** 106 items with the owner's decisions; website and Android are done. Nothing built here yet | [comparison-todo.md](comparison-todo.md) |
 | 2026-12-28 | **Kurum side: the gaps to the web closed (owner).** Pages follow plan and role (`PlanRules.swift`, `PanelPlan`). Course form: Uyarlamalar and Refakatçi always shown, only the fields of the chosen type are shown and sent (`CourseFormRules.swift`), a warning before leaving with changes, no empty form when the course cannot be read. Yoklama goes by the lessons of the schedule, nobody ticked at first, a note per student (`LessonRules.swift`, `AttendanceSessionPage.swift`). Excel of yoklama and aidat asks for the days (`RangeExport.swift`), also for all courses. Editing an enrolment; keeping the discounted price when accepting a join request. Üyelik: plan, limits, comparison. About 110 more error texts (`err.<CODE>`). Users: switch for the weekly new courses, whose tap opens the filtered search. **Fixed bugs:** the two Excel files failed without days; saving an old yoklama erased its notes. Tested (`PanelRulesTests`); seen on the simulator with local data: menu, Üyelik, Yoklama, yoklama Excel, course form, Kaydı düzenle, a Başlangıç plan. **Only compiled:** join request with a discount, aidat Excel, the weekly switch and its tap, the menu of staff | `Features/Panel/` |
 | 2026-12-28 | **Kayıt ol: the line at the top follows the account type (owner)**, as on the web: Kurum hesabı shows "Kurslarınızı, öğrencilerinizi ve aidatları kolayca yönetin."; also when Apple or Google sign-up asks the type | `Features/Auth/AuthPages.swift`, `SocialSignupView.swift` |
@@ -39,7 +40,7 @@
 
 ## 2b. What iOS must match (written 2026-12-26)
 
-**Start here: [comparison-todo.md](comparison-todo.md)** (2026-12-28), the newest list, item by item.
+The list of the three-app comparison, [comparison-todo.md](comparison-todo.md), is built (2026-12-30) except buying the membership. What comes next: [yapilacaklar.md](yapilacaklar.md).
 
 The web and Android went on while this app waited since 2026-12-13. The order now is: Android phone test, then iOS (step by step, then push, then buying). Read [handover.md](handover.md) first, then these:
 

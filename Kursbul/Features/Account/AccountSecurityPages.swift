@@ -10,6 +10,7 @@ struct SecurityPage: View {
     @Environment(AppModel.self) private var appModel
     @State private var password: PasswordChangeModel
     @State private var email: EmailChangeModel
+    @State private var resendAt: Date?
     @State private var sessions: ManagedListModel<SessionResponse>
 
     init(api: APIClient, account: AccountResponse) {
@@ -105,6 +106,13 @@ struct SecurityPage: View {
                 AccountErrorText(error: email.error)
                 FilledButton("acct.email.confirm") { Task { await email.confirm() } }
                     .disabled(email.isBusy || !EmailChangeModel.isCode(email.newCode))
+                if email.canResend {
+                    ResendButton("acct.email.resend", until: resendAt, isBusy: email.isBusy) {
+                        if await email.resend() { resendAt = ResendButton.next() }
+                        resendAt = ResendButton.wait(email.error) ?? resendAt
+                    }
+                    .onAppear { resendAt = ResendButton.next() }
+                }
                 Button("action.cancel", role: .cancel) { email.restart() }
             }
         } header: {

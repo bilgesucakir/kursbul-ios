@@ -73,7 +73,7 @@ The new look (Design 3.0 colours, Figtree) is on every page; the app icon is sti
 | Kurum: Kurslar | List, create, edit, publish, Takvim (no photos, owner 2026-12-27) | Tab counts |
 | Kurum: Üyeler, Yoklama, Aidat | All tabs, aidat per student, date filters | – |
 | Kurum: Öğrenciler, Malzeme | Lists, details, stock, import, export | – |
-| Kurum: Bilgiler, Konumlar, Ekip | Forms, geocoding, stops, team | Stop suggestions |
+| Kurum: Bilgiler, Konumlar, Ekip | Forms, geocoding, stops, team | – |
 | Kurum: İstatistikler | Tiles and charts per question, period and course menus | – |
 | Kurum: Üyelik | State and limits | Buying |
 | Plan rules (Başlangıç / Profesyonel) | Pages follow the plan and the role | – |

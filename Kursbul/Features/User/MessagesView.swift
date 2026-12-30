@@ -89,6 +89,10 @@ struct UserThreadView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            ThreadLinks {
+                if let provider = conversation.providerId { ThreadLink("chat.providerPage", symbol: "building.2") { PublicProviderPage(providerId: provider) } }
+                if let course = conversation.courseId, let name = conversation.courseName { ThreadLink(verbatim: name, symbol: "book") { PublicCoursePage(courseId: course) } }
+            }
             thread
             if conversation.canSend {
                 ChatComposer(placeholder: "thread.placeholder", draft: $draft, limit: 2000, isBusy: runner.isBusy) { await send() }
@@ -128,8 +132,8 @@ struct UserThreadView: View {
             Button("messages.block", role: .destructive) { Task { await block() } }
             Button("action.cancel", role: .cancel) {}
         }
-        .reportAlert($reportedProvider, type: .provider)
-        .reportAlert($reportedMessage, type: .message)
+        .reportSheet($reportedProvider, type: .provider)
+        .reportSheet($reportedMessage, type: .message)
         .actionAlert(runner)
         .task {
             if !loaded { await loadLatest() }
@@ -321,16 +325,24 @@ enum ChatText {
 /// The first message to a kurum (doc 21).
 struct StartConversationView: View {
     let providerId: UUID
+    let providerName: String?
     let courseId: UUID?
+    let courseName: String?
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismiss) private var dismiss
+    private static let limit = 2000
     @State private var body_ = ""
     @State private var runner = ActionRunner()
     @State private var started: UUID?
 
     var body: some View {
         KursbulForm {
-            TextField("thread.placeholder", text: $body_, axis: .vertical).lineLimit(4...10)
+            InfoRow(label: "chat.to", value: providerName)
+            InfoRow(label: "chat.course", value: courseName)
+            VStack(alignment: .leading, spacing: KursbulSpacing.s2) {
+                TextField("thread.placeholder", text: $body_, axis: .vertical).lineLimit(4...10)
+                CharactersLeft(text: body_, limit: Self.limit)
+            }
             MessageButton(title: "action.send", isBusy: runner.isBusy) {
                 Task {
                     await runner.run {
@@ -340,7 +352,7 @@ struct StartConversationView: View {
                     }
                 }
             }
-            .disabled(body_.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(body_.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || body_.count > Self.limit)
         }
         .pageTitle("course.message")
         .toolbar { CloseToolbarItem() }

@@ -17,6 +17,12 @@ private struct DuesEntry: Identifiable {
     let drafts: [DuesDraft]
 }
 
+/// One period of one student.
+private struct DuesPick: Hashable {
+    let student: UUID
+    let start: LocalDate?
+}
+
 private func draft(_ student: DuesStudent, _ periods: [DuesPeriod]) -> DuesDraft? {
     guard let id = student.studentId, !periods.isEmpty else { return nil }
     return DuesDraft(id: id, name: fullName(student.firstName, student.lastName), periods: periods, amount: amountInputText(student.amount), paidOn: .today)
@@ -35,11 +41,15 @@ struct CourseDuesView: View {
     @State private var billing: BillingPeriod?
     @State private var token = 0
     @State private var runner = ActionRunner()
-    @State private var selected: Set<UUID> = []
+    @State private var selected: Set<DuesPick> = []
+    /// The six months on screen; nil until somebody moves on.
+    @State private var monthGroup: Int?
+    @State private var openedRecord: UUID?
     @State private var query = NameQuery()
     @State private var entry: DuesEntry?
     /// The answer on screen, for the button under the list.
     @State private var shown: DuesStudentsResponse?
+    @ScaledMetric(relativeTo: .body) private var monthWidth = 92.0
 
     private struct Loaded: Sendable {
         let dues: DuesStudentsResponse
@@ -64,7 +74,7 @@ struct CourseDuesView: View {
                 if billing == .oneTime {
                     NavigationLink { DuesWindowView(provider: provider, courseId: courseId) } label: { Label("dues.window", systemImage: "calendar") }
                 }
-                RangeExportButton(title: "dues.export") { days, _ in
+                RangeExportButton(title: "dues.export", hasAny: { try await api.send(DuesEndpoints.list(providerId: p, courseId: c)).records?.isEmpty == false }) { days, _ in
                     try await api.send(DuesExportEndpoints.exportCourse(providerId: p, courseId: c, from: days.from, to: days.to, acknowledgeKvkk: true))
                 }
             }
@@ -85,7 +95,6 @@ struct CourseDuesView: View {
                         }
                     }
                 } else {
-                    monthChoice(answer.dues)
                     students(answer.dues, q)
                 }
             }
@@ -94,6 +103,7 @@ struct CourseDuesView: View {
         .bottomAction("dues.enterFor \(ticked?.drafts.count ?? 0)", isShown: ticked != nil) { entry = ticked }
         .onChange(of: term) { selected = [] }
         .onChange(of: period) { selected = [] }
+        .navigationDestination(item: $openedRecord) { DuesRecordPage(provider: provider, courseId: courseId, duesId: $0) }
         .pageTitle("course.dues")
         .listTools(isFiltered: q.onlyUnpaid, clear: { query.onlyUnpaid = false }, sort: $query.sort, sorts: NameQuery.Order.allCases) {
             Picker("dues.show", selection: $query.onlyUnpaid) {
@@ -129,18 +139,37 @@ struct CourseDuesView: View {
         }
     }
 
-    @ViewBuilder private func monthChoice(_ dues: DuesStudentsResponse) -> some View {
-        let months = DuesEntryRules.months(dues.students ?? [])
-        if dues.billingPeriod == .monthly, let chosen = month(dues) {
-            Section { monthPicker("dues.period", months, chosen) { period = $0 } }
+    /// The months side by side: "Temmuz – Aralık 2026" with the way to the ones before and after.
+    @ViewBuilder private func monthRange(_ dues: DuesStudentsResponse) -> some View {
+        let groups = DuesEntryRules.monthGroups(dues.students ?? [])
+        if groups.count > 1, let shown = group(dues), let first = groups[shown].first, let last = groups[shown].last {
+            HStack {
+                step("dues.months.earlier", "chevron.left", to: shown - 1, in: groups)
+                Spacer()
+                Text(verbatim: periodText(.perTerm, first, last.monthEnd)).font(KursbulFont.item).multilineTextAlignment(.center)
+                Spacer()
+                step("dues.months.later", "chevron.right", to: shown + 1, in: groups)
+            }
         }
     }
 
-    private func month(_ dues: DuesStudentsResponse) -> LocalDate? {
-        let months = DuesEntryRules.months(dues.students ?? [])
-        if let period, months.contains(period) { return period }
-        return DuesEntryRules.openingMonth(months, today: dues.today ?? .today)
+    private func step(_ title: LocalizedStringKey, _ symbol: String, to group: Int, in groups: [[LocalDate]]) -> some View {
+        Button { monthGroup = group } label: {
+            Image(systemName: symbol).frame(width: KursbulSpacing.tapTarget, height: KursbulSpacing.tapTarget)
+        }
+        .buttonStyle(.borderless)
+        .disabled(!groups.indices.contains(group))
+        .accessibilityLabel(Text(title))
     }
+
+    private func group(_ dues: DuesStudentsResponse) -> Int? {
+        let groups = DuesEntryRules.monthGroups(dues.students ?? [])
+        if let monthGroup, groups.indices.contains(monthGroup) { return monthGroup }
+        let opening = DuesEntryRules.openingMonth(groups.flatMap { $0 }, today: dues.today ?? .today)
+        return groups.firstIndex { group in opening.map(group.contains) ?? false }
+    }
+
+    private func months(_ dues: DuesStudentsResponse) -> [LocalDate] { group(dues).map { DuesEntryRules.monthGroups(dues.students ?? [])[$0] } ?? [] }
 
     private func monthPicker(_ title: LocalizedStringKey, _ months: [LocalDate], _ chosen: LocalDate, pick: @escaping @MainActor @Sendable (LocalDate) -> Void) -> some View {
         Picker(title, selection: Binding(get: { chosen }, set: pick)) {
@@ -153,49 +182,76 @@ struct CourseDuesView: View {
     private struct Row: Identifiable {
         let id: UUID
         let student: DuesStudent
-        /// Nil: the student was not in the course then.
+        /// Nil: the student was not in the course then. Always nil for a monthly course, which has `months`.
         let period: DuesPeriod?
+        let months: [DuesPeriod]
         /// Unpaid and not still ahead: "Hepsini seç" and "Yalnızca ödenmeyenler" mean these.
-        let isOpen: Bool
+        let open: Set<DuesPick>
+        var isOpen: Bool { !open.isEmpty }
+    }
+
+    private func shownStart(_ dues: DuesStudentsResponse) -> LocalDate? {
+        switch dues.billingPeriod {
+        case .monthly: months(dues).first
+        case .perTerm: term?.start
+        default: period ?? dues.today ?? .today
+        }
     }
 
     private func rows(_ dues: DuesStudentsResponse) -> [Row] {
         let today = dues.today ?? .today
-        let start = switch dues.billingPeriod {
-        case .monthly: month(dues)
-        case .perTerm: term?.start
-        default: period ?? today
-        }
+        let start = shownStart(dues)
+        let columns = dues.billingPeriod == .monthly ? months(dues) : []
         return (dues.students ?? []).compactMap { student in
             guard let id = student.studentId else { return nil }
+            if dues.billingPeriod == .monthly {
+                let own = (student.periods ?? []).filter { $0.start.map(columns.contains) ?? false }
+                let open = own.filter { $0.paid == nil && !DuesEntryRules.isFuture($0, today) }
+                return Row(id: id, student: student, period: nil, months: own, open: Set(open.map { DuesPick(student: id, start: $0.start) }))
+            }
             let own = DuesEntryRules.period(of: student, billing: dues.billingPeriod, start: start, today: today)
             let picksDay = dues.billingPeriod != .monthly && dues.billingPeriod != .yearly
-            return Row(id: id, student: student, period: own, isOpen: own.map { $0.paid == nil && (picksDay || !DuesEntryRules.isFuture($0, today)) } ?? false)
+            let open = own.flatMap { $0.paid == nil && (picksDay || !DuesEntryRules.isFuture($0, today)) ? DuesPick(student: id, start: $0.start) : nil }
+            return Row(id: id, student: student, period: own, months: [], open: open.map { [$0] } ?? [])
         }
     }
 
     @ViewBuilder private func students(_ dues: DuesStudentsResponse, _ q: NameQuery) -> some View {
         let all = rows(dues)
         let shown = q.apply(to: all) { fullName($0.student.firstName, $0.student.lastName) }.filter { !q.onlyUnpaid || $0.isOpen }
-        let open = Set(shown.filter(\.isOpen).map(\.id))
-        let paid = all.compactMap { $0.period?.paid?.amount }.reduce(0, +)
+        let open = shown.reduce(into: Set<DuesPick>()) { $0.formUnion($1.open) }
+        let paid = all.flatMap { [$0.period].compactMap { $0 } + $0.months }.compactMap { $0.paid?.amount }.reduce(0, +)
         KursbulSection("att.students") {
+            monthRange(dues)
             if all.isEmpty { Text("dues.noStudents").foregroundStyle(KursbulColor.muted) } else if shown.isEmpty { Text("list.noMatch").foregroundStyle(KursbulColor.muted) }
             if open.count > 1 {
                 let isAll = open.isSubset(of: selected)
                 Button(isAll ? "dues.selectNone" : "dues.selectAll") { if isAll { selected.subtract(open) } else { selected.formUnion(open) } }
             }
-            ForEach(shown) { row($0, dues) }
+            ForEach(shown) { if dues.billingPeriod == .monthly { monthRows($0, dues) } else { row($0, dues) } }
         }
-        if paid > 0 {
-            Section { ValueRow(label: "dues.recorded", value: moneyText(paid, currency: dues.currency)) }
+        let earlier = DuesEntryRules.earlierUnpaid(dues.students ?? [], billing: dues.billingPeriod, start: shownStart(dues), today: dues.today ?? .today)
+        if paid > 0 || earlier > 0 {
+            Section {
+                if paid > 0 { ValueRow(label: "dues.recorded", value: moneyText(paid, currency: dues.currency)) }
+                if earlier > 0 { Text("dues.earlierUnpaid \(earlier)").foregroundStyle(KursbulColor.error) }
+            }
         }
     }
 
     /// Nil while nobody is ticked.
     private var ticked: DuesEntry? {
         guard let dues = shown else { return nil }
-        let drafts = rows(dues).filter { selected.contains($0.id) }.compactMap { row in row.period.flatMap { draft(row.student, [$0]) } }
+        let drafts: [DuesDraft] = if dues.billingPeriod == .monthly {
+            // Also what was ticked in months that are not on screen now.
+            (dues.students ?? []).compactMap { student in
+                draft(student, (student.periods ?? []).filter { period in
+                    period.paid == nil && student.studentId.map { selected.contains(DuesPick(student: $0, start: period.start)) } ?? false
+                })
+            }
+        } else {
+            rows(dues).compactMap { row in row.period.flatMap { selected.contains(DuesPick(student: row.id, start: $0.start)) ? draft(row.student, [$0]) : nil } }
+        }
         return drafts.isEmpty ? nil : DuesEntry(billing: dues.billingPeriod, currency: dues.currency, drafts: drafts)
     }
 
@@ -203,12 +259,35 @@ struct CourseDuesView: View {
         let name = fullName(row.student.firstName, row.student.lastName)
         return HStack(spacing: KursbulSpacing.s2) {
             if let period = row.period, period.paid == nil {
-                TickButton(isOn: selected.contains(row.id), label: name) { selected.formSymmetricDifference([row.id]) }
+                let pick = DuesPick(student: row.id, start: period.start)
+                TickButton(isOn: selected.contains(pick), label: name) { selected.formSymmetricDifference([pick]) }
             }
             NavigationLink {
                 DuesStudentView(provider: provider, courseId: courseId, studentId: row.id, start: term?.start ?? (dues.billingPeriod == .monthly ? nil : period), end: term?.end)
             } label: {
                 TitledRow(name, dues.billingPeriod == .yearly ? row.period.map { periodName(.yearly, $0) } : nil, status(row, dues))
+            }
+        }
+    }
+
+    /// The name, then the student's months side by side: tick an unpaid one, open a paid one.
+    @ViewBuilder private func monthRows(_ row: Row, _ dues: DuesStudentsResponse) -> some View {
+        let name = fullName(row.student.firstName, row.student.lastName)
+        NavigationLink {
+            DuesStudentView(provider: provider, courseId: courseId, studentId: row.id)
+        } label: {
+            TitledRow(name, moneyText(row.student.amount, currency: dues.currency))
+        }
+        .listRowSeparator(.hidden, edges: .bottom)
+        let today = dues.today ?? .today
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: monthWidth), spacing: KursbulSpacing.s2)], spacing: KursbulSpacing.s2) {
+            ForEach(months(dues), id: \.self) { month in
+                let period = row.months.first { $0.start == month }
+                let pick = DuesPick(student: row.id, start: month)
+                MonthCell(month: month, state: period.map { $0.paid != nil ? .paid : DuesEntryRules.isFuture($0, today) ? .coming : .unpaid } ?? .none,
+                          isOn: selected.contains(pick), student: name) {
+                    if let paid = period?.paid { openedRecord = paid.duesId } else { selected.formSymmetricDifference([pick]) }
+                }
             }
         }
     }
@@ -238,6 +317,46 @@ struct CourseDuesView: View {
         let answer = try await api.send(DuesEndpoints.students(providerId: p, courseId: c, period: chosen.start, periodEnd: chosen.end))
         term = chosen
         return Loaded(dues: answer)
+    }
+}
+
+/// One month of one student.
+private struct MonthCell: View {
+    enum State { case paid, unpaid, coming, none }
+
+    let month: LocalDate
+    let state: State
+    let isOn: Bool
+    let student: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Text(verbatim: month.date.formatted(.dateTime.month(.abbreviated).locale(.app))).font(KursbulFont.smallStrong).foregroundStyle(KursbulColor.ink)
+                HStack(spacing: 4) {
+                    if state == .unpaid || state == .coming { Image(systemName: isOn ? "checkmark.circle.fill" : "circle").foregroundStyle(isOn ? KursbulColor.action : KursbulColor.muted) }
+                    word.lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .font(KursbulFont.small)
+            }
+            .frame(maxWidth: .infinity, minHeight: KursbulSpacing.tapTarget)
+            .background(KursbulColor.sunk, in: RoundedRectangle(cornerRadius: KursbulSpacing.s2))
+        }
+        .buttonStyle(.borderless)
+        .disabled(state == .none)
+        .accessibilityLabel(Text(verbatim: "\(student), \(periodText(.monthly, month))"))
+        .accessibilityValue(word)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var word: Text {
+        switch state {
+        case .paid: Text("dues.state.paid").foregroundStyle(KursbulColor.success)
+        case .unpaid: Text("dues.state.unpaid").foregroundStyle(KursbulColor.error)
+        case .coming: Text("dues.state.coming").foregroundStyle(KursbulColor.muted)
+        case .none: Text(verbatim: "–").foregroundStyle(KursbulColor.muted)
+        }
     }
 }
 

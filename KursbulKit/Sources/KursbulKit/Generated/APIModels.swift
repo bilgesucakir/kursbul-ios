@@ -311,6 +311,15 @@ public struct ApplicationSummaryResponse: Codable, Sendable, Equatable, Identifi
     }
 }
 
+/// `dto.attendance.AttendanceCountResponse`
+public struct AttendanceCountResponse: Codable, Sendable, Equatable {
+    public var sessions: Int
+
+    public init(sessions: Int) {
+        self.sessions = sessions
+    }
+}
+
 /// `dto.attendance.AttendanceCounts`
 public struct AttendanceCounts: Codable, Sendable, Equatable {
     public var sessionCount: Int
@@ -1646,12 +1655,15 @@ public struct DuesStatusResponse: Codable, Sendable, Equatable {
     public var lastPaidPeriodStart: LocalDate?
     public var paidUntil: LocalDate?
     public var lastPaidOn: LocalDate?
-    public var overdue: Bool?
+    public var overdue: Bool
     public var dueOn: LocalDate?
     public var late: Bool
     public var amount: Decimal?
+    public var unpaidLessons: Int?
+    public var unpaidSince: LocalDate?
+    public var openAmount: Decimal?
 
-    public init(courseId: UUID? = nil, courseName: String? = nil, billingPeriod: BillingPeriod? = nil, studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, enrolmentId: UUID? = nil, currentPeriodStart: LocalDate? = nil, currentPeriodEnd: LocalDate? = nil, lastPaidPeriodStart: LocalDate? = nil, paidUntil: LocalDate? = nil, lastPaidOn: LocalDate? = nil, overdue: Bool? = nil, dueOn: LocalDate? = nil, late: Bool, amount: Decimal? = nil) {
+    public init(courseId: UUID? = nil, courseName: String? = nil, billingPeriod: BillingPeriod? = nil, studentId: UUID? = nil, firstName: String? = nil, lastName: String? = nil, enrolmentId: UUID? = nil, currentPeriodStart: LocalDate? = nil, currentPeriodEnd: LocalDate? = nil, lastPaidPeriodStart: LocalDate? = nil, paidUntil: LocalDate? = nil, lastPaidOn: LocalDate? = nil, overdue: Bool, dueOn: LocalDate? = nil, late: Bool, amount: Decimal? = nil, unpaidLessons: Int? = nil, unpaidSince: LocalDate? = nil, openAmount: Decimal? = nil) {
         self.courseId = courseId
         self.courseName = courseName
         self.billingPeriod = billingPeriod
@@ -1668,6 +1680,9 @@ public struct DuesStatusResponse: Codable, Sendable, Equatable {
         self.dueOn = dueOn
         self.late = late
         self.amount = amount
+        self.unpaidLessons = unpaidLessons
+        self.unpaidSince = unpaidSince
+        self.openAmount = openAmount
     }
 }
 

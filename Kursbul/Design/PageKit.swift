@@ -150,18 +150,20 @@ struct IndexedPagedRows<Item: Decodable & Sendable, Row: View>: View {
     private let row: (Item) -> Row
     private let empty: LocalizedStringKey
     private let action: (LocalizedStringKey, () -> Void)?
+    private let isBlank: Binding<Bool>?
 
-    init(empty: LocalizedStringKey = "page.empty", action: (LocalizedStringKey, () -> Void)? = nil,
+    init(empty: LocalizedStringKey = "page.empty", action: (LocalizedStringKey, () -> Void)? = nil, isBlank: Binding<Bool>? = nil,
          fetch: @escaping @Sendable (Int) async throws -> PagedResponse<Item>, @ViewBuilder row: @escaping (Item) -> Row) {
         self.empty = empty
         self.action = action
+        self.isBlank = isBlank
         self.fetch = fetch
         self.row = row
     }
 
     var body: some View {
         let fetch = self.fetch
-        PagedRows(empty: empty, action: action, fetch: { page in
+        PagedRows(empty: empty, action: action, isBlank: isBlank, fetch: { page in
             let answer = try await fetch(page)
             let items = answer.items.enumerated().map { Indexed(id: page * 1000 + $0.offset, value: $0.element) }
             return PagedResponse(items: items, page: answer.page, size: answer.size,
@@ -216,6 +218,11 @@ func moneyText(_ amount: Decimal?, currency: String? = "TRY") -> String {
 func dayText(_ date: LocalDate?) -> String {
     guard let date else { return "" }
     return date.date.appText(date: .abbreviated, time: .omitted)
+}
+
+/// "06.12.2026", the day as the name of something.
+func numericDay(_ day: LocalDate) -> String {
+    [day.day, day.month].map { $0 < 10 ? "0\($0)" : "\($0)" }.joined(separator: ".") + ".\(day.year)"
 }
 
 /// The same for a plain "2026-12-27" text from the API; the text itself when it is not a date.
@@ -338,6 +345,7 @@ func knownCases<Value: UnknownCaseCodable & CaseIterable>(_ type: Value.Type) ->
 /// Several choices in one row: a native menu that stays open while picking; the picked ones show on the right.
 struct MultiChoiceRow<Value: Hashable>: View {
     let title: LocalizedStringKey
+    var none: LocalizedStringResource = "common.any"
     let options: [Value]
     let name: (Value) -> String
     @Binding var selection: [Value]?
@@ -370,7 +378,7 @@ struct MultiChoiceRow<Value: Hashable>: View {
     }
 
     private var picked: String {
-        guard let selection, !selection.isEmpty else { return String(localized: "common.any") }
+        guard let selection, !selection.isEmpty else { return String(localized: none) }
         return selection.map(name).joined(separator: ", ")
     }
 }
@@ -535,4 +543,40 @@ private struct PageTitle: ViewModifier {
     let key: String.LocalizationValue
 
     func body(content: Content) -> some View { content.navigationTitle(Text(verbatim: String(localized: key))) }
+}
+
+// MARK: Leaving a form
+
+extension View {
+    /// A pushed form with changes asks before the way back.
+    func asksBeforeLeaving(hasChanges: Bool) -> some View { modifier(LeaveGuard(hasChanges: hasChanges, isSheet: false)) }
+
+    /// The same for a form in a sheet: its own "Vazgeç", and no swipe down while something would be lost.
+    func asksBeforeClosing(hasChanges: Bool) -> some View { modifier(LeaveGuard(hasChanges: hasChanges, isSheet: true)) }
+}
+
+private struct LeaveGuard: ViewModifier {
+    let hasChanges: Bool
+    let isSheet: Bool
+    @Environment(\.dismiss) private var dismiss
+    @State private var asks = false
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarBackButtonHidden(!isSheet && hasChanges)
+            .interactiveDismissDisabled(isSheet && hasChanges)
+            .toolbar {
+                if isSheet {
+                    ToolbarItem(placement: .cancellationAction) { Button("action.cancel") { if hasChanges { asks = true } else { dismiss() } } }
+                } else if hasChanges {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { asks = true } label: { Image(systemName: "chevron.backward").fontWeight(.semibold) }.accessibilityLabel(Text("form.back"))
+                    }
+                }
+            }
+            .alert("form.leave.title", isPresented: $asks) {
+                Button("form.leave", role: .destructive) { dismiss() }
+                Button("form.stay", role: .cancel) {}
+            } message: { Text("form.leave.message") }
+    }
 }

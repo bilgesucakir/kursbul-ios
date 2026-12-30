@@ -31,6 +31,7 @@ final class SocialSignupViewModelTests: XCTestCase {
     private func fill(_ model: SocialSignupViewModel) {
         model.firstName = "Ayşe"
         model.lastName = "Yılmaz"
+        model.birthDate = LocalDate(year: 1990, month: 5, day: 4)
         model.acceptedTerms = true
         model.acceptedPrivacy = true
     }
@@ -75,14 +76,25 @@ final class SocialSignupViewModelTests: XCTestCase {
         let box = RequestBox()
         let model = makeModel(captured: box)
         fill(model)
-        model.birthDate = clock.now.addingTimeInterval(-10 * 365 * 86_400)
+        model.birthDate = LocalDate(year: LocalDate.todayInIstanbul(now: clock.now).year - 10, month: 1, day: 1)
         await model.submit()
         XCTAssertEqual(model.failure, .invalid(.underage))
 
-        model.birthDate = clock.now.addingTimeInterval(-30 * 365 * 86_400)
+        model.birthDate = LocalDate(year: 1990, month: 5, day: 4)
         model.lastName = "  "
         await model.submit()
         XCTAssertEqual(model.failure, .invalid(.nameRequired))
+        XCTAssertNil(box.value)
+    }
+
+    func testTheBirthDateStartsEmptyAndIsAskedFor() async {
+        let box = RequestBox()
+        let model = makeModel(captured: box)
+        XCTAssertNil(model.birthDate)
+        fill(model)
+        model.birthDate = nil
+        await model.submit()
+        XCTAssertEqual(model.failure, .invalid(.birthDateRequired))
         XCTAssertNil(box.value)
     }
 

@@ -28,6 +28,20 @@ extension View {
     }
 }
 
+extension View {
+    /// How many are waiting behind a row, before its arrow (`.badge` would stand after it).
+    func rowCount(_ count: Int) -> some View {
+        HStack(spacing: KursbulSpacing.s2) {
+            self
+            if count > 0 {
+                Spacer(minLength: KursbulSpacing.s2)
+                Text(verbatim: "\(count)").font(KursbulFont.smallStrong).foregroundStyle(KursbulColor.primary).monospacedDigit()
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// "Örnek Spor ve Sanat" -> "ÖS": the first letters of the first two words that start with a letter.
 func initials(_ name: String) -> String {
     name.split(whereSeparator: \.isWhitespace)
@@ -91,10 +105,9 @@ struct FilledButton: View {
                     .font(KursbulFont.button)
                 }
             }
-            .foregroundStyle(look == .green ? KursbulColor.onType : KursbulColor.onPrimary)
             .frame(maxWidth: .infinity, minHeight: KursbulSpacing.s6)
         }
-        .filledStyle(look == .green ? CourseType.sports.color : KursbulColor.action)
+        .filledStyle(look == .green ? CourseType.sports.color : KursbulColor.action, ink: look == .green ? KursbulColor.onType : KursbulColor.onPrimary)
         .disabled(isBusy)
     }
 }
@@ -109,13 +122,30 @@ struct MessageButton: View {
 }
 
 extension View {
-    func filledStyle(_ fill: Color = KursbulColor.action) -> some View {
-        buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(fill)
+    func filledStyle(_ fill: Color = KursbulColor.action, ink: Color = KursbulColor.onPrimary) -> some View {
+        buttonStyle(FilledCapsule(fill: fill, ink: ink))
             .padding(.vertical, KursbulSpacing.s1)
             // A line right under a filled button would start at its text.
             .listRowSeparator(.hidden)
+    }
+}
+
+/// The system's own filled button has no visible ground on a half sheet while it is off, so the ground is ours.
+private struct FilledCapsule: ButtonStyle {
+    let fill: Color
+    let ink: Color
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(minHeight: KursbulSpacing.s6)
+            .foregroundStyle(isEnabled ? ink : KursbulColor.muted)
+            .tint(isEnabled ? ink : KursbulColor.muted)
+            .padding(.horizontal, KursbulSpacing.s3)
+            .padding(.vertical, 7)
+            .background(isEnabled ? fill : KursbulColor.sunk, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 

@@ -13,7 +13,28 @@ struct ApplicationsView: View {
     @State private var failed = false
     @State private var query = OwnListQuery()
 
+    @Environment(\.openSearch) private var openSearch
+
     var body: some View {
+        // A stack, so the page itself stays while the two change places.
+        ZStack {
+            if applications?.isEmpty == true {
+                BlankList("apps.empty", "apps.empty.text") {
+                    if let openSearch { FilledButton("apps.find", action: openSearch) }
+                } more: { how }
+            } else {
+                list
+            }
+        }
+        .pageTitle("tab.myApplications")
+        .task(id: token) { await load() }
+        .refreshable { await load() }
+        .reloadOnReturn($token)
+    }
+
+    private var how: some View { StepsCard(title: "apps.how", steps: ["apps.how.1", "apps.how.2", "apps.how.3", "apps.how.4"], note: "apps.how.note", isNumbered: true) }
+
+    private var list: some View {
         KursbulList {
             OwnListRows(items: applications, failed: failed, query: $query, empty: "apps.empty", nothingFound: "apps.noMatch", retry: { token += 1 }) { item in
                 NavigationLink { UserApplicationPage(applicationId: item.id) } label: {
@@ -31,6 +52,7 @@ struct ApplicationsView: View {
                     .padding(.vertical, KursbulSpacing.s1)
                 }
             }
+            if applications != nil, !query.isNarrowed { how }
         }
         // The chosen status, as on the web on a phone; a tap takes it away.
         .bandHead(isShown: query.status != nil) {
@@ -50,7 +72,6 @@ struct ApplicationsView: View {
                 .padding(.horizontal)
             }
         }
-        .pageTitle("tab.myApplications")
         .ownListTools($query, items: applications) { sort in
             // The rows are applications, so the name that is sorted by says whose it is.
             switch sort {
@@ -59,9 +80,6 @@ struct ApplicationsView: View {
             default: enumText(sort)
             }
         }
-        .task(id: token) { await load() }
-        .refreshable { await load() }
-        .reloadOnReturn($token)
     }
 
     private func load() async {
@@ -105,7 +123,7 @@ struct UserApplicationPage: View {
     var justSent = false
     @Environment(AppModel.self) private var appModel
     @State private var runner = ActionRunner()
-    @State private var token = 0
+    @State private var messaging = false
 
     var body: some View {
         let api = appModel.api
@@ -134,6 +152,7 @@ struct UserApplicationPage: View {
                             Text(app.providerName ?? "").font(KursbulFont.item).foregroundStyle(KursbulColor.primary)
                         }
                     }
+                    if let course = app.courseId { NavigationLink("apps.course") { PublicCoursePage(courseId: course) } }
                     if history.isEmpty {
                         InfoRow(label: "apps.submitted", value: dateTimeText(app.submittedAt))
                         InfoRow(label: "apps.accepted", value: dateTimeText(app.acceptedAt))
@@ -153,23 +172,15 @@ struct UserApplicationPage: View {
                         if let notes = tryout.notes { Text(notes) }
                     }
                 }
-                if !history.isEmpty {
-                    KursbulSection("apps.history") {
-                        ForEach(Array(history.enumerated()), id: \.offset) { _, step in
-                            HStack {
-                                step.status?.statusLabel
-                                Spacer(minLength: KursbulSpacing.s2)
-                                Text(dateTimeText(step.at) ?? "").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                }
+                HistorySection(steps: history)
                 if let applicant = app.applicant {
                     KursbulSection("apply.step.person") {
                         Text(fullName(applicant.firstName, applicant.lastName))
                         InfoRow(label: "social.birthDate", value: dayText(applicant.birthDate))
                         InfoRow(label: "apply.relationship", value: enumText(app.relationship))
+                        InfoRow(label: "detail.gender", value: applicant.gender.map { enumText($0) })
+                        InfoRow(label: "filter.grade", value: applicant.grade.map(gradeText))
+                        InfoRow(label: "apply.phone", value: applicant.phone)
                     }
                 }
                 if let guardian = app.guardian {
@@ -178,10 +189,25 @@ struct UserApplicationPage: View {
                         InfoRow(label: "apply.phone", value: guardian.phone)
                     }
                 }
+                if let health = app.health {
+                    KursbulSection("apps.health") {
+                        InfoRow(label: "apps.height", value: health.heightCm.map { "\($0.formatted(.number.locale(.app))) cm" })
+                        InfoRow(label: "apps.weight", value: health.weightKg.map { "\($0.formatted(.number.locale(.app))) kg" })
+                        InfoRow(label: "apps.supportNeeds", value: String(localized: health.hasSupportNeeds ? "detail.yes" : "detail.no"))
+                        InfoRow(label: "apps.supportText", value: health.supportNeedsText)
+                    }
+                }
                 if let notes = app.notes { KursbulSection("apply.notes") { Text(notes) } }
                 Section {
                     if let conversation = app.conversationId {
                         NavigationLink { UserThreadScreen(conversationId: conversation) } label: { Label("apps.openThread", systemImage: "bubble.left") }
+                    } else if let provider = app.providerId {
+                        MessageButton { messaging = true }
+                            .sheet(isPresented: $messaging, onDismiss: { Task { await reload() } }) {
+                                NavigationStack {
+                                    StartConversationView(providerId: provider, providerName: app.providerName, courseId: app.courseId, courseName: app.courseName)
+                                }
+                            }
                     }
                     if app.status == .submitted || app.status == .inReview || app.status == .tryoutPending {
                         AsyncButton("apps.withdraw", role: .destructive, confirm: "apps.withdraw.confirm", runner: runner) {
@@ -222,8 +248,26 @@ struct MyCoursesView: View {
     @State private var query = OwnListQuery()
 
     var body: some View {
+        ZStack {
+            if courses?.isEmpty == true { list } else { list.ownListTools($query, items: courses) }
+        }
+        .bandHead {
+            HStack {
+                NavigationLink { JoinWithCodeView() } label: { Label("join.withCode", systemImage: "plus").bandPill(on: true) }
+                    .buttonStyle(.plain)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal)
+        }
+        .pageTitle("tab.myCourses")
+        .task(id: token) { await load() }
+        .refreshable { token += 1 }
+        .reloadOnReturn($token)
+    }
+
+    private var list: some View {
         let api = appModel.api
-        KursbulList {
+        return KursbulList {
             Section {
                 OwnListRows(items: courses, failed: failed, query: $query, empty: "myCourses.empty", nothingFound: "search.empty", retry: { token += 1 }) { course in
                     if let courseId = course.courseId {
@@ -251,21 +295,11 @@ struct MyCoursesView: View {
                 Section {
                     NavigationLink { CourseJoinsView() } label: { MenuLabel("join.requests", symbol: "person.badge.clock", color: CourseType.music.color) }
                 }
+                if courses != nil {
+                    StepsCard(title: "myCourses.space", steps: ["myCourses.space.1", "myCourses.space.2", "myCourses.space.3"], note: "myCourses.space.note", isNumbered: false)
+                }
             }
         }
-        .bandHead {
-            HStack {
-                NavigationLink { JoinWithCodeView() } label: { Label("join.withCode", systemImage: "plus").bandPill(on: true) }
-                    .buttonStyle(.plain)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal)
-        }
-        .pageTitle("tab.myCourses")
-        .ownListTools($query, items: courses)
-        .task(id: token) { await load() }
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
     }
 
     private func load() async {
@@ -365,7 +399,7 @@ struct JoinWithCodeView: View {
             FormField(problem: shown[.privacy]) { LegalToggle(title: "social.privacy", isOn: $form.privacy, document: versions?.privacy) }
             if minor {
                 FormField(problem: shown[.guardianConsent]) {
-                    LegalToggle(title: "apply.guardianConsent", isOn: $form.guardianConsent, document: versions?.guardian)
+                    LegalToggle(title: "joins.guardianConsent", isOn: $form.guardianConsent, document: versions?.guardian)
                 }
             }
             if let general { Text(general).font(KursbulFont.small).foregroundStyle(KursbulColor.error) }

@@ -11,8 +11,10 @@ import Testing
 
     @Test func refusesWhatIsNotAnAmount() {
         #expect(AmountInput.read("  ") == .failure(.empty))
-        for typed in ["abc", "12,", "1,234,5", "12.5.0", "1,2345", "0.800", "1.250.50"] { #expect(AmountInput.read(typed) == .failure(.invalid), "\(typed)") }
-        for typed in ["0", "0,00", "1000001"] { #expect(AmountInput.read(typed) == .failure(.range), "\(typed)") }
+        for typed in ["abc", "12,", "1,234,5", "12.5.0", "0.800", "1.250.50"] { #expect(AmountInput.read(typed) == .failure(.invalid), "\(typed)") }
+        for typed in ["0", "0,00"] { #expect(AmountInput.read(typed) == .failure(.zero), "\(typed)") }
+        for typed in ["1000001", "1.000.000,01", "12345678901"] { #expect(AmountInput.read(typed) == .failure(.tooLarge), "\(typed)") }
+        for typed in ["1,2345", "1.250,505"] { #expect(AmountInput.read(typed) == .failure(.decimals), "\(typed)") }
     }
 
     @Test func writesTheAmountBack() {

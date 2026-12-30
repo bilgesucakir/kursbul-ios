@@ -38,6 +38,30 @@ import Testing
         #expect(DuesEntryRules.period(of: students[1], billing: .monthly, start: november.start, today: try day("2026-12-27")) == nil)
     }
 
+    @Test func whatIsOwedFromBeforeIsCounted() throws {
+        let october = DuesPeriod(start: try day("2026-10-01"), end: try day("2026-10-31"))
+        let november = DuesPeriod(start: try day("2026-11-01"), end: try day("2026-11-30"))
+        let december = DuesPeriod(start: try day("2026-12-01"), end: try day("2026-12-31"))
+        let students = [student([october, november, december]), student([december])]
+        let today = try day("2026-12-27")
+        #expect(DuesEntryRules.earlierUnpaid(students, billing: .monthly, start: december.start, today: today) == 2)
+        #expect(DuesEntryRules.earlierUnpaid(students, billing: .monthly, start: october.start, today: today) == 0)
+    }
+
+    @Test func anUnpaidRowSaysTheLessonsAndTheWholeDebt() throws {
+        var row = DuesStatusResponse(overdue: true, late: true)
+        row.billingPeriod = .perSession
+        row.amount = 20
+        row.unpaidSince = try day("2026-12-06")
+        row.unpaidLessons = 3
+        row.openAmount = 60
+        #expect(row.unpaidText.contains("06.12.2026") && row.unpaidText.contains("2"))
+        #expect(row.debtText == "\(moneyText(60)) (3 × \(moneyText(20)))")
+        row.unpaidLessons = 1
+        row.openAmount = 20
+        #expect(row.debtText == moneyText(20) && !row.unpaidText.contains("ders daha"))
+    }
+
     @Test func aTermSendsItsLastDay() throws {
         let term = DuesPeriod(start: try day("2026-10-01"), end: try day("2026-12-31"))
         let one = try draft("Beren", "1.800", [term])

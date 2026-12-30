@@ -62,9 +62,23 @@ struct NotificationsView: View {
     @State private var unreadOnly = false
     @State private var runner = ActionRunner()
     @State private var names: [UUID: String] = [:]
+    @State private var isBlank = false
 
     var body: some View {
         KursbulList {
+            // `names` is captured here on purpose: read only inside the rows, their arrival would not redraw them.
+            // Nothing to choose from while there is no notification at all.
+            if !isBlank { tools }
+            NotificationDays(unreadOnly: unreadOnly, isBlank: $isBlank, api: appModel.api) { [names] item in row(item, names) }
+                .id("\(token)-\(unreadOnly)")
+        }
+        .pageTitle("tab.notifications")
+        .refreshable { token += 1; await badge.refresh(appModel.api) }
+        .actionAlert(runner)
+        .task { if names.isEmpty { names = await lively ? NotificationNames.load(appModel.api) : NotificationNames.loadPanel(appModel.api) } }
+    }
+
+    private var tools: some View {
             Section {
                 Picker("notif.show", selection: $unreadOnly) {
                     Text("apps.filter.all").tag(false)
@@ -84,16 +98,9 @@ struct NotificationsView: View {
                 .compactRow()
                 .disabled(runner.isBusy || badge.count == 0)
             }
-            NotificationDays(unreadOnly: unreadOnly, api: appModel.api) { item in row(item) }
-                .id("\(token)-\(unreadOnly)")
-        }
-        .pageTitle("tab.notifications")
-        .refreshable { token += 1; await badge.refresh(appModel.api) }
-        .actionAlert(runner)
-        .task { if lively, names.isEmpty { names = await NotificationNames.load(appModel.api) } }
     }
 
-    @ViewBuilder private func row(_ item: NotificationResponse) -> some View {
+    @ViewBuilder private func row(_ item: NotificationResponse, _ names: [UUID: String]) -> some View {
         let label = NotificationRow(item: item, course: names)
         if let target = item.target, let view = destination(target) {
             NavigationLink {
@@ -117,6 +124,17 @@ struct NotificationsView: View {
 
 /// The course names a notification does not carry: by course and by conversation, from the person's own lists (as on the web).
 private enum NotificationNames {
+    /// The same for the kurum side, from its own courses and conversations.
+    static func loadPanel(_ api: APIClient) async -> [UUID: String] {
+        guard let account = try? await api.accountId(), let provider = try? await api.send(ProviderAPI.forAccount(account)).id else { return [:] }
+        async let courses = try? api.send(ProviderPagesAPI.courses(provider, status: nil, page: 0, size: 100))
+        async let conversations = try? api.send(ProviderPagesAPI.conversations(provider, page: 0, size: 100))
+        var names: [UUID: String] = [:]
+        for course in await courses?.items ?? [] { names[course.id] = course.name }
+        for item in await conversations?.items ?? [] { names[item.id] = item.courseName }
+        return names
+    }
+
     static func load(_ api: APIClient) async -> [UUID: String] {
         guard let id = try? await api.accountId() else { return [:] }
         async let courses = try? api.send(AccountApplicationEndpoints.myCourses(accountId: id, page: 0, size: 100))
@@ -133,11 +151,13 @@ private enum NotificationNames {
 /// The notifications under the day they came; the next page loads at the end.
 private struct NotificationDays<Row: View>: View {
     let unreadOnly: Bool
+    @Binding var isBlank: Bool
     @ViewBuilder let row: (NotificationResponse) -> Row
     @State private var model: PagedListModel<NotificationResponse>
 
-    init(unreadOnly: Bool, api: APIClient, @ViewBuilder row: @escaping (NotificationResponse) -> Row) {
+    init(unreadOnly: Bool, isBlank: Binding<Bool>, api: APIClient, @ViewBuilder row: @escaping (NotificationResponse) -> Row) {
         self.unreadOnly = unreadOnly
+        _isBlank = isBlank
         self.row = row
         _model = State(initialValue: PagedListModel { page in
             let id = try await api.accountId()
@@ -166,6 +186,7 @@ private struct NotificationDays<Row: View>: View {
             }
             // Not `.task`: the row is replaced as soon as the load starts, and that would cancel it.
             .onAppear { Task { await model.loadIfNeeded() } }
+            .onChange(of: model.isKnownEmpty) { _, empty in isBlank = empty && !unreadOnly }
         }
     }
 }
@@ -186,9 +207,8 @@ private struct NotificationRow: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(lively ? item.userSentence : enumText(item.type)).font(item.read ? KursbulFont.body : KursbulFont.item).foregroundStyle(KursbulColor.ink)
+                Text(lively ? item.userSentence : item.panelSentence).font(item.read ? KursbulFont.body : KursbulFont.item).foregroundStyle(KursbulColor.ink)
                 if let course = courseName { Text(course).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
-                if !lively, let status = item.text("status").flatMap(ApplicationStatus.init(rawValue:)) { status.statusLabel }
                 if let date = item.createdAt {
                     Text(DayText.clock(date)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 }
@@ -228,6 +248,14 @@ extension NotificationResponse {
         if type == .duesReminder { return duesSentence ?? enumText(type) }
         if text("kind") == "COURSE_JOIN" { return catalogText("notif.join.\(status)", fallback: enumText(type)) }
         if type == .applicationStatus { return catalogText("notif.app.\(status)", fallback: enumText(type)) }
+        return enumText(type)
+    }
+
+    /// The sentence of the web's list for the kurum side.
+    var panelSentence: String {
+        let status = text("status") ?? ""
+        if text("kind") == "COURSE_JOIN" { return catalogText("notif.panelJoin.\(status)", fallback: String(localized: "notif.panelJoin.other")) }
+        if type == .applicationStatus { return catalogText("notif.panelApp.\(status)", fallback: String(localized: "notif.panelApp.other")) }
         return enumText(type)
     }
 

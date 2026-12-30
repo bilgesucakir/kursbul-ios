@@ -1,105 +1,6 @@
 import KursbulKit
 import SwiftUI
 
-// MARK: Kurum bilgileri
-
-struct ProviderInfoPage: View {
-    let provider: ProviderSummary
-    @Environment(AppModel.self) private var appModel
-    @State private var reload = 0
-
-    var body: some View {
-        let api = appModel.api
-        let id = provider.id
-        KursbulList {
-            ResourceSection(fetch: { try await api.send(ProviderPagesAPI.provider(id)) }) { detail in
-                Group {
-                    ValueRow(label: "info.name", value: detail.name)
-                    ValueRow(label: "info.type", value: localizedValue("providerType." + detail.providerType))
-                    if let role = detail.myRole { ValueRow(label: "info.role", value: role.title) }
-                    if let completeness = detail.completeness {
-                        if !completeness.complete {
-                            Text("info.missingCount \(completeness.missing.count)").font(KursbulFont.body).foregroundStyle(KursbulColor.warning)
-                        }
-                    }
-                }
-                if let about = detail.description, !about.isEmpty {
-                    KursbulSection("info.about") { Text(about).font(KursbulFont.body) }
-                }
-                contact(detail)
-                hours(detail)
-                audience(detail)
-                keyPeople(detail)
-            }
-            ResourceSection(title: "info.serviceAreas", fetch: { try await api.send(ProviderPagesAPI.serviceAreas(id)) }) { areas in
-                if areas.isEmpty {
-                    Text("page.empty").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
-                } else {
-                    ForEach(areas, id: \.districtId) { Text("\($0.districtName), \($0.cityName)").font(KursbulFont.body) }
-                }
-                // Owners and staff may both change them (doc 15).
-                NavigationLink { ServiceAreasEditView(providerId: id) } label: { Text("serviceAreas.edit") }
-            }
-        }
-        .pageTitle("kurum.info")
-        .toolbar {
-            if provider.myRole == .owner {
-                ToolbarItem(placement: .primaryAction) {
-                    NavigationLink { ProviderFormView(provider: provider) } label: { Text("action.edit") }
-                }
-            }
-        }
-        .reloadOnReturn($reload)
-        .id(reload)
-        .refreshable { reload += 1 }
-    }
-
-    @ViewBuilder
-    private func contact(_ detail: ProviderDetail) -> some View {
-        let rows: [(LocalizedStringKey, String)] = [("info.phone", detail.phone), ("info.email", detail.email), ("info.website", detail.website)]
-            .compactMap { label, value in value.flatMap { $0.isEmpty ? nil : (label, $0) } }
-        if !rows.isEmpty {
-            KursbulSection("info.contact") { ForEach(rows, id: \.1) { ValueRow(label: $0.0, value: $0.1) } }
-        }
-    }
-
-    @ViewBuilder
-    private func hours(_ detail: ProviderDetail) -> some View {
-        if detail.workingHours != nil || detail.workingHoursText?.isEmpty == false {
-            KursbulSection("info.hours") { WorkingHoursRows(hours: detail.workingHours, note: detail.workingHoursText) }
-        }
-    }
-
-    @ViewBuilder
-    private func audience(_ detail: ProviderDetail) -> some View {
-        let empty = (detail.ageMin == nil || detail.ageMax == nil) && detail.activeAthleteCount == nil
-            && (detail.activitiesText ?? "").isEmpty && detail.worksWithDisabilities == nil
-        if !empty {
-            KursbulSection("info.audience") {
-                if let min = detail.ageMin, let max = detail.ageMax {
-                    ValueRow(label: "info.ages", value: "\(min)–\(max)")
-                }
-                if let count = detail.activeAthleteCount { ValueRow(label: "info.athletes", value: count.formatted(.number.locale(.app))) }
-                if let activities = detail.activitiesText, !activities.isEmpty { Text(activities).font(KursbulFont.body) }
-                if let works = detail.worksWithDisabilities {
-                    ValueRow(label: "info.disabilities", value: String(localized: works ? "info.yes" : "info.no"))
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func keyPeople(_ detail: ProviderDetail) -> some View {
-        if let people = detail.keyPeople, !people.isEmpty {
-            KursbulSection("info.keyPeople") {
-                ForEach(people, id: \.name) { person in
-                    TitledRow(person.name, person.title)
-                }
-            }
-        }
-    }
-}
-
 extension ProviderRole {
     var title: String {
         switch self {
@@ -115,16 +16,31 @@ extension ProviderRole {
 struct LocationsPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
+    @Environment(PanelPlan.self) private var plan
     @State private var reload = 0
+    @State private var isBlank = false
 
     var body: some View {
+        BlankOr(isBlank: $isBlank, reload: $reload) {
+            BlankList("loc.empty.title", "loc.empty.text") {
+                NavigationLink { LocationFormView(provider: provider, locationId: nil) } label: { Label("loc.new", systemImage: "plus").foregroundStyle(KursbulColor.action) }
+            }
+        } content: { list }
+            .pageTitle("kurum.locations")
+    }
+
+    private func show(_ locations: [LocationDetail]) { isBlank = locations.isEmpty }
+
+    private var list: some View {
         let api = appModel.api
         let id = provider.id
-        KursbulList {
-            ResourceSection(fetch: { try await api.send(ProviderPagesAPI.locations(id)) }) { locations in
-                if locations.isEmpty {
-                    Text("page.empty").font(KursbulFont.body).foregroundStyle(KursbulColor.muted)
-                }
+        return KursbulList {
+            ResourceSection(fetch: {
+                let all = try await api.send(ProviderPagesAPI.locations(id))
+                await show(all)
+                return all
+            }) { locations in
+                Section {
                 ForEach(locations) { location in
                     NavigationLink { LocationFormView(provider: provider, locationId: location.id) } label: {
                     TitledRow(location.label ?? location.addressLine ?? location.districtName, "\(location.districtName), \(location.cityName)",
@@ -142,17 +58,19 @@ struct LocationsPage: View {
                     .accessibilityElement(children: .combine)
                     }
                 }
+                } header: {
+                    if let most = PlanRules.limit("MAX_LOCATIONS", in: plan.membership) {
+                        Text("loc.planCount \(locations.count) \(most)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted).textCase(nil)
+                    }
+                }
             }
             .id(reload)
         }
-        .pageTitle("kurum.locations")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink { LocationFormView(provider: provider, locationId: nil) } label: { Label("loc.new", systemImage: "plus") }
             }
         }
-        .refreshable { reload += 1 }
-        .reloadOnReturn($reload)
     }
 }
 
@@ -169,7 +87,6 @@ struct TeamPage: View {
             } else {
                 TeamManageSection(provider: provider) { reload += 1 }
             }
-            Section { LeaveProviderButton(provider: provider) }
         }
         .pageTitle("kurum.team")
         .id(reload)

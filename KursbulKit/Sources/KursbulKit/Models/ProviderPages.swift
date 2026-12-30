@@ -126,6 +126,7 @@ public struct CourseRow: Decodable, Sendable, Equatable, Identifiable {
     public let status: CourseStatus
     public let name: String
     public let type: String?
+    public let lessonFormat: String?
     public let free: Bool?
     public let priceAmount: Double?
     public let currency: String?
@@ -134,8 +135,11 @@ public struct CourseRow: Decodable, Sendable, Equatable, Identifiable {
     public let hasActiveDiscount: Bool?
     public let acceptingApplications: Bool
     public let onAdminHold: Bool?
+    public let adminHoldNote: String?
     public let newApplicationCount: Int?
     public let pendingJoinCount: Int?
+    public let branch: NamedRef?
+    public let customBranchName: String?
     public let updatedAt: Date?
 }
 
@@ -166,6 +170,7 @@ public struct ApplicationRow: Decodable, Sendable, Equatable, Identifiable {
 
 public struct ConversationRow: Decodable, Sendable, Equatable, Identifiable {
     public let id: UUID
+    public let courseId: UUID?
     public let courseName: String?
     public let userFirstName: String
     public let userLastName: String

@@ -192,7 +192,7 @@ struct MenuLabel: View {
         if lively {
             Label { Text(title) } icon: { ColorSymbol(symbol: symbol, color: color, size: size) }
         } else {
-            Label(title, systemImage: symbol)
+            Label { Text(title).foregroundStyle(KursbulColor.ink) } icon: { Image(systemName: symbol).foregroundStyle(KursbulColor.primary) }
         }
     }
 }

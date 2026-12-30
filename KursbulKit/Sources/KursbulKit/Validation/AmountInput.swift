@@ -2,7 +2,7 @@ import Foundation
 
 /// Money the way a person writes it (web `duesForm.ts`, `parseAmount`).
 public enum AmountInput {
-    public enum Problem: Error, Equatable, Sendable { case empty, invalid, range }
+    public enum Problem: Error, Equatable, Sendable { case empty, invalid, zero, tooLarge, decimals }
 
     public static let most: Decimal = 1_000_000
 
@@ -34,10 +34,12 @@ public enum AmountInput {
                 guard !cents.isEmpty else { return .failure(.invalid) }
             }
         }
-        guard cents.count <= 2, whole.count <= 9,
-              let value = Decimal(string: "\(whole.isEmpty ? "0" : whole).\(cents.isEmpty ? "0" : cents)", locale: Locale(identifier: "en_US_POSIX"))
+        guard whole.count <= 9 else { return .failure(.tooLarge) }
+        guard let value = Decimal(string: "\(whole.isEmpty ? "0" : whole).\(cents.isEmpty ? "0" : cents)", locale: Locale(identifier: "en_US_POSIX"))
         else { return .failure(.invalid) }
-        guard value > 0, value <= most else { return .failure(.range) }
+        guard value <= most else { return .failure(.tooLarge) }
+        guard cents.count <= 2 else { return .failure(.decimals) }
+        guard value > 0 else { return .failure(.zero) }
         return .success(value)
     }
 

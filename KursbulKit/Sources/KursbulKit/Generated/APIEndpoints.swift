@@ -273,6 +273,11 @@ public enum AttendanceExportEndpoints {
 }
 
 public enum AttendanceProviderExportEndpoints {
+    /// `GET /api/v1/providers/{providerId}/attendance/count` (AttendanceProviderExportController.count)
+    public static func count(providerId: UUID) -> Endpoint<AttendanceCountResponse> {
+        Endpoint(.get, ["providers", providerId.pathSegment, "attendance", "count"])
+    }
+
     /// `GET /api/v1/providers/{providerId}/attendance/export` (AttendanceProviderExportController.export)
     public static func export(providerId: UUID, courseId: UUID? = nil, from: LocalDate? = nil, to: LocalDate? = nil, acknowledgeKvkk: Bool? = nil) -> Endpoint<DownloadedFile> {
         var query: [QueryItem] = []

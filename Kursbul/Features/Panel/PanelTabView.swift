@@ -153,10 +153,15 @@ struct PanelOverviewView: View {
                         Image(systemName: page.systemImage).foregroundStyle(KursbulColor.primary)
                     }
                     .font(KursbulFont.body)
+                    .rowCount(page == .applications ? newApplications : 0)
                 }
                 .compactRow()
             }
         } header: { SectionHeading(title) }
+    }
+
+    private var newApplications: Int {
+        (model?.lines(in: .waiting) ?? []).lazy.compactMap { if case .newApplications(let n) = $0.fact { n } else { nil } }.first ?? 0
     }
 
     private var readyProvider: ProviderSummary? {
@@ -183,13 +188,19 @@ struct PanelOverviewView: View {
         case .ready(let provider):
             Section {
                 HStack(spacing: KursbulSpacing.s3) {
-                    LogoSquare(name: provider.name)
+                    LogoSquare(name: provider.name, url: provider.logo?.urls?.small, color: kurumColor(provider.id))
                     VStack(alignment: .leading, spacing: KursbulSpacing.s1) {
                         Text(provider.name).font(KursbulFont.section).foregroundStyle(KursbulColor.ink)
                         if let role = provider.myRole { Text(role.title).font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
                     }
                 }
                 .accessibilityElement(children: .combine)
+                if let code = plan.membership?.planCode, plan.membership?.state != MembershipState.none {
+                    NavigationLink(value: PanelRoute.page(.membership)) {
+                        LabeledContent("panel.plan") { Text(verbatim: catalogText("membership.plan." + code, fallback: code)) }
+                    }
+                    .compactRow()
+                }
             }
             ForEach(PanelGroup.allCases, id: \.self) { group in
                 groupSection(group, model)

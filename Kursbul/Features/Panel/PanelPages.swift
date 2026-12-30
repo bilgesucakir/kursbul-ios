@@ -2,13 +2,13 @@ import KursbulKit
 import SwiftUI
 
 enum PanelPageID: String, Hashable, CaseIterable, Identifiable {
-    case courses, applications, messages, students, dues, equipment, info, locations, team, membership, stats, settings
+    case courses, applications, messages, students, dues, equipment, info, locations, team, membership, stats, settings, help
 
     var id: String { rawValue }
 
     /// The landing's two groups, in the order of the web panel menu.
     static let manage: [PanelPageID] = [.courses, .students, .dues, .equipment, .applications, .messages, .stats, .membership]
-    static let kurum: [PanelPageID] = [.info, .locations, .team, .settings]
+    static let kurum: [PanelPageID] = [.info, .locations, .team, .settings, .help]
 
     var title: LocalizedStringKey {
         switch self {
@@ -20,6 +20,7 @@ enum PanelPageID: String, Hashable, CaseIterable, Identifiable {
         case .team: "kurum.team"
         case .membership: "kurum.membership"
         case .settings: "kurum.settings"
+        case .help: "kurum.help"
         case .stats: "kurum.stats"
         case .students: "kurum.students"
         case .dues: "kurum.dues"
@@ -37,6 +38,7 @@ enum PanelPageID: String, Hashable, CaseIterable, Identifiable {
         case .team: "person.2"
         case .membership: "checkmark.seal"
         case .settings: "gearshape"
+        case .help: "questionmark.circle"
         case .stats: "chart.bar"
         case .students: "person.2.crop.square.stack"
         case .dues: "turkishlirasign.circle"
@@ -66,7 +68,8 @@ struct PanelRouteView: View {
         case .page(.applications): ApplicationsPage(provider: provider, initialStatus: nil)
         case .applications(let status): ApplicationsPage(provider: provider, initialStatus: status)
         case .page(.messages): MessagesPage(provider: provider)
-        case .page(.info): ProviderInfoPage(provider: provider)
+        case .page(.info): ProviderFormView(provider: provider)
+        case .page(.help): HelpPage()
         case .page(.locations): LocationsPage(provider: provider)
         case .page(.team): TeamPage(provider: provider)
         case .page(.membership): MembershipPage(provider: provider)
@@ -101,21 +104,50 @@ extension PanelDestination {
 struct CoursesPage: View {
     let provider: ProviderSummary
     @Environment(AppModel.self) private var appModel
+    @Environment(PanelPlan.self) private var plan
     @State private var query = CoursesQuery()
     @State private var reload = 0
+    @State private var isBlank = false
+    @State private var published: Int?
+    @State private var opened: CourseShortcut?
+
+    /// The two numbers in a row open the page they count.
+    enum CourseShortcut: Hashable { case applications(UUID), members(UUID) }
 
     var body: some View {
+        BlankOr(isBlank: $isBlank, reload: $reload) {
+            BlankList("courses.empty.title", "courses.empty.text") {
+                NavigationLink { CourseFormView(provider: provider, courseId: nil) } label: { Label("courses.add", systemImage: "plus").foregroundStyle(KursbulColor.action) }
+            }
+        } content: { list }
+            .pageTitle("panel.group.courses")
+            .navigationDestination(item: $opened) { shortcut in
+                switch shortcut {
+                case .applications(let id): ApplicationsPage(provider: provider, courseId: id)
+                case .members(let id): CourseMembersView(provider: provider, courseId: id)
+                }
+            }
+    }
+
+    private var list: some View {
         let api = appModel.api
         let id = provider.id
         let q = query
-        KursbulList {
-            PagedRows(empty: q.isNarrowed ? "list.noMatch" : "page.empty", action: q.isNarrowed ? ("search.clearAll", { query = CoursesQuery(sort: q.sort) }) : nil,
-                      fetch: { page in try await api.send(ProviderPagesAPI.courses(id, status: q.status, q: q.text, sort: q.sort, page: page)) }) { course in
-                NavigationLink(value: PanelRoute.course(course.id)) { CourseRowView(course: course) }
+        return KursbulList {
+            Section {
+                PagedRows(empty: q.isNarrowed ? "list.noMatch" : "page.empty", action: q.isNarrowed ? ("search.clearAll", { query = CoursesQuery(sort: q.sort) }) : nil,
+                          isBlank: q.isNarrowed ? nil : $isBlank,
+                          fetch: { page in try await api.send(ProviderPagesAPI.courses(id, status: q.status, q: q.text, sort: q.sort, page: page)) }) { course in
+                    NavigationLink(value: PanelRoute.course(course.id)) { CourseRowView(course: course, hidesMembers: plan.hides("STUDENT_MANAGEMENT")) { opened = $0 } }
+                }
+                .id(ListKey(q, reload))
+            } header: {
+                if let published, let most = PlanRules.limit("MAX_COURSES", in: plan.membership) {
+                    Text("courses.planCount \(published) \(most)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted).textCase(nil)
+                }
             }
-            .id(ListKey(q, reload))
         }
-        .pageTitle("panel.group.courses")
+        .task(id: reload) { published = try? await api.send(ProviderPagesAPI.courseCounts(id)).byStatus["PUBLISHED"] ?? 0 }
         .listTools(isFiltered: q.isFiltered, clear: { query.status = nil }, sort: $query.sort, sorts: CourseSort.allCases) {
             FilterPicker(title: "courses.status", selection: $query.status,
                          options: [CourseStatus.published, .draft, .archived].map { ($0, String(localized: $0.label)) })
@@ -126,8 +158,6 @@ struct CoursesPage: View {
                 NavigationLink { CourseFormView(provider: provider, courseId: nil) } label: { Label("course.new", systemImage: "plus") }
             }
         }
-        .refreshable { reload += 1 }
-        .reloadOnReturn($reload)
     }
 }
 
@@ -154,28 +184,41 @@ extension CourseStatus {
 
 struct CourseRowView: View {
     let course: CourseRow
+    let hidesMembers: Bool
+    let open: (CoursesPage.CourseShortcut) -> Void
 
     var body: some View {
-        TitledRow(course.name, price) {
-            HStack {
+        let new = course.newApplicationCount ?? 0
+        let joins = hidesMembers ? 0 : course.pendingJoinCount ?? 0
+        TitledRow(course.name, kind, course.updatedAt.map { String(localized: "courses.updated \(shortDate($0))") }) {
+            WrapLayout {
                 course.status.statusLabel
                 if course.status == .published && !course.acceptingApplications {
                     StatusLabel(text: String(localized: "courses.notAccepting"), tone: .neutral)
                 }
+                if course.hasActiveDiscount == true { StatusLabel(text: String(localized: "courses.discounted"), tone: .neutral) }
                 if course.onAdminHold == true { StatusLabel(text: String(localized: "courses.hold"), tone: .bad) }
-                if let new = course.newApplicationCount, new > 0 { TintLabel(text: String(localized: "fact.newApplications \(new)")) }
+            }
+            if course.onAdminHold == true, let note = course.adminHoldNote, !note.isEmpty {
+                Text("courses.holdNote \(note)").font(KursbulFont.small).foregroundStyle(KursbulColor.ink)
+            }
+            if new > 0 || joins > 0 {
+                HStack(spacing: KursbulSpacing.s4) {
+                    if new > 0 { Button { open(.applications(course.id)) } label: { Text("courses.newApps \(new)") } }
+                    if joins > 0 { Button { open(.members(course.id)) } label: { Text("courses.pendingJoins \(joins)") } }
+                }
+                .font(KursbulFont.button)
+                .buttonStyle(.borderless)
+                .frame(minHeight: KursbulSpacing.tapTarget)
             }
         }
         .padding(.vertical, KursbulSpacing.s1)
-        .accessibilityElement(children: .combine)
     }
 
-    private var price: String? {
-        if course.free == true { return String(localized: "courses.free") }
-        guard let amount = course.hasActiveDiscount == true ? course.discountedPriceAmount ?? course.priceAmount : course.priceAmount else { return nil }
-        let money = shortMoney(amount, course.currency)
-        guard let period = course.billingPeriod else { return money }
-        return "\(money), \(localizedValue("billing." + period))"
+    /// "Spor, Voleybol, Grup"
+    private var kind: String {
+        [course.type.map { localizedValue("courseType." + $0) }, course.branch?.localName ?? course.customBranchName, course.lessonFormat.map { localizedValue("lessonFormat." + $0) }]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
@@ -189,6 +232,9 @@ struct ApplicationsPage: View {
     @State private var query: ApplicationsQuery
     @State private var courses: [CourseRefResponse] = []
     @State private var reload = 0
+    @State private var isBlank = false
+    @State private var messaging: ApplicationRow?
+    @State private var thread: UUID?
 
     init(provider: ProviderSummary, initialStatus: ApplicationStatus?) {
         self.provider = provider
@@ -203,20 +249,38 @@ struct ApplicationsPage: View {
     }
 
     var body: some View {
+        BlankOr(isBlank: $isBlank, reload: $reload) {
+            BlankList("apps.empty.title", "apps.empty.text")
+        } content: { list }
+            .pageTitle(isOneCourse ? "course.applications" : "panel.tab.applications")
+            .navigationDestination(item: $thread) { ThreadScreen(provider: provider, threadId: $0, api: appModel.api) }
+            .sheet(item: $messaging) { row in
+                MessageApplicantSheet(provider: provider, applicationId: row.id, api: appModel.api) { thread = $0 }
+            }
+    }
+
+    private var list: some View {
         let api = appModel.api
         let id = provider.id
         let q = query
         let isNarrowed = isOneCourse ? q.status != nil || !q.text.isEmpty : q.isNarrowed
-        KursbulList {
-            PagedRows(empty: isNarrowed ? "apps.noMatch" : "page.empty", action: isNarrowed ? ("search.clearAll", { clear(); query.text = "" }) : nil, fetch: { page in
+        return KursbulList {
+            PagedRows(empty: isNarrowed ? "apps.noMatch" : "page.empty", action: isNarrowed ? ("search.clearAll", { clear(); query.text = "" }) : nil,
+                      isBlank: isNarrowed ? nil : $isBlank, fetch: { page in
                 try await api.send(ProviderPagesAPI.applications(id, courseId: q.courseId, status: q.apiStatus, unseenOnly: q.status == .new, q: q.text,
                                                                  sort: q.sort, page: page))
             }) { application in
-                NavigationLink(value: PanelRoute.application(application.id)) { ApplicationRowView(application: application) }
+                NavigationLink(value: PanelRoute.application(application.id)) { ApplicationRowView(application: application) { messaging = application } }
             }
             .id(ListKey(q, reload))
         }
-        .pageTitle(isOneCourse ? "course.applications" : "panel.tab.applications")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                CourseExportButton(title: "export.applicants", message: "export.kvkk.message.applicants", courses: isOneCourse ? nil : courses, courseId: q.courseId) { course in
+                    try await api.send(ProviderExportEndpoints.applicants(providerId: id, courseId: course, acknowledgeKvkk: true))
+                }
+            }
+        }
         .listTools(isFiltered: isOneCourse ? q.status != nil : q.isFiltered, clear: clear, sort: $query.sort, sorts: ApplicationSort.allCases) {
             FilterPicker(title: "apps.status", selection: $query.status, options: ApplicationsQuery.statuses.map { ($0, name($0)) })
             if !isOneCourse {
@@ -225,8 +289,6 @@ struct ApplicationsPage: View {
         }
         .listSearch($query.text, prompt: "apps.search")
         .task { if !isOneCourse, courses.isEmpty { courses = await loadCourseRefs(api, id) } }
-        .refreshable { reload += 1 }
-        .reloadOnReturn($reload)
     }
 
     private func clear() {
@@ -248,6 +310,7 @@ extension ApplicationStatus {
 
 struct ApplicationRowView: View {
     let application: ApplicationRow
+    let message: () -> Void
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: KursbulSpacing.s2) {
@@ -262,9 +325,18 @@ struct ApplicationRowView: View {
                     Text(shortDate(application.submittedAt)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                 }
             }
+            .accessibilityElement(children: .combine)
+            // The API opens a conversation only while the application is active.
+            if ApplicationActions(status: application.status, tryoutRequired: false).message {
+                Button(action: message) {
+                    Image(systemName: "bubble.left").foregroundStyle(KursbulColor.action)
+                        .frame(width: KursbulSpacing.tapTarget, height: KursbulSpacing.tapTarget)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("apps.message"))
+            }
         }
         .padding(.vertical, KursbulSpacing.s1)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -275,13 +347,19 @@ struct MessagesPage: View {
     @Environment(AppModel.self) private var appModel
     @State private var sort = ConversationSort.newest
     @State private var reload = 0
+    @State private var isBlank = false
 
     var body: some View {
+        BlankOr(isBlank: $isBlank, reload: $reload) { BlankList("chat.empty.provider") } content: { list }
+            .pageTitle("tab.messages")
+    }
+
+    private var list: some View {
         let api = appModel.api
         let id = provider.id
         let order = sort
-        KursbulList {
-            PagedRows(fetch: { page in try await api.send(ProviderPagesAPI.conversations(id, sort: order, page: page)) }) { row in
+        return KursbulList {
+            PagedRows(isBlank: $isBlank, fetch: { page in try await api.send(ProviderPagesAPI.conversations(id, sort: order, page: page)) }) { row in
                 NavigationLink(value: PanelRoute.thread(row.id)) {
                     ConversationRowView(name: "\(row.userFirstName) \(row.userLastName)", course: row.courseName, preview: row.lastMessage?.preview,
                                         date: row.lastMessageAt, unread: row.unreadCount, blocked: row.blockedByMe == true)
@@ -289,9 +367,6 @@ struct MessagesPage: View {
             }
             .id(ListKey(order, reload))
         }
-        .pageTitle("tab.messages")
         .toolbar { ToolbarItem(placement: .topBarLeading) { ListSortMenu(sort: $sort, sorts: ConversationSort.allCases) } }
-        .refreshable { reload += 1 }
-        .reloadOnReturn($reload)
     }
 }

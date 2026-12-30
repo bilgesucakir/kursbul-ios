@@ -22,32 +22,48 @@ struct StudentsPage: View {
     @State private var courses: [CourseRefResponse] = []
     @State private var token = 0
     @State private var adding = false
+    @State private var isBlank = false
+    @State private var waitingJoins = 0
 
     var body: some View {
+        BlankOr(isBlank: $isBlank, reload: $token) {
+            BlankList("students.empty.title", "students.empty.text") {
+                Button("students.new", systemImage: "plus") { adding = true }
+                joinNote
+            }
+        } content: { list }
+            .pageTitle("kurum.students")
+            .sheet(isPresented: $adding, onDismiss: { token += 1 }) {
+                NavigationStack { StudentFormView(provider: provider, student: nil) }
+            }
+            .task(id: token) { waitingJoins = (try? await appModel.api.send(ProviderCourseJoinEndpoints.count(providerId: provider.id)).pending) ?? waitingJoins }
+    }
+
+    /// Requests are answered on the Üyeler page of their course.
+    @ViewBuilder private var joinNote: some View {
+        if waitingJoins > 0 { Text("join.waiting \(waitingJoins)").font(KursbulFont.small) }
+    }
+
+    private var list: some View {
         let api = appModel.api
         let p = provider.id
-        KursbulList {
+        return KursbulList {
             Section {
-                NavigationLink { KurumJoinRequestsPage(provider: provider) } label: { Label("join.requests", systemImage: "person.badge.clock") }
+                joinNote
                 if !plan.hides("ATTENDANCE") {
-                    RangeExportButton(title: "att.export", courses: courses) { days, course in
+                    RangeExportButton(title: "att.export", courses: courses,
+                                      hasAny: { try await api.send(AttendanceProviderExportEndpoints.count(providerId: p)).sessions > 0 }) { days, course in
                         try await api.send(AttendanceProviderExportEndpoints.export(providerId: p, courseId: course, from: days.from, to: days.to, acknowledgeKvkk: true))
                     }
                 }
             }
-            Section { StudentRows(provider: provider, query: $query, token: token) }
+            Section { StudentRows(provider: provider, query: $query, token: token, isBlank: $isBlank) }
         }
-        .pageTitle("kurum.students")
         .studentTools($query, sorts: StudentsQuery.sorts, courses: courses)
         .toolbar {
             ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("students.new", systemImage: "plus") } }
         }
-        .sheet(isPresented: $adding, onDismiss: { token += 1 }) {
-            NavigationStack { StudentFormView(provider: provider, student: nil) }
-        }
         .task { if courses.isEmpty { courses = await loadCourseRefs(appModel.api, provider.id) } }
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
     }
 }
 
@@ -57,6 +73,7 @@ struct StudentRows: View {
     var inCourse: UUID?
     @Binding var query: StudentsQuery
     let token: Int
+    var isBlank: Binding<Bool>?
     @Environment(AppModel.self) private var appModel
 
     var body: some View {
@@ -64,13 +81,19 @@ struct StudentRows: View {
         let p = provider.id
         let q = query
         let course = inCourse ?? q.courseId
-        PagedRows(empty: q.isNarrowed ? "list.noMatch" : "page.empty", action: q.isNarrowed ? ("search.clearAll", { query = StudentsQuery(sort: q.sort) }) : nil, fetch: { page in
+        PagedRows(empty: q.isNarrowed ? "list.noMatch" : inCourse == nil ? "page.empty" : "students.inCourse.none",
+                  action: q.isNarrowed ? ("search.clearAll", { query = StudentsQuery(sort: q.sort) }) : nil, isBlank: q.isNarrowed ? nil : isBlank, fetch: { page in
             try await api.send(StudentEndpoints.list(providerId: p, courseId: course, status: q.status, source: q.source, q: q.text.isEmpty ? nil : q.text,
                                                      sort: q.sort, page: page, size: 30))
         }) { student in
             NavigationLink { StudentPage(provider: provider, studentId: student.id) } label: {
                 TitledRow(nameWithAge(fullName(student.firstName, student.lastName), student.age),
-                          inCourse == nil ? (student.openCourses ?? []).compactMap(\.name).joined(separator: ", ") : nil)
+                          inCourse == nil ? (student.openCourses ?? []).compactMap(\.name).joined(separator: ", ") : nil, enumText(student.source)) {
+                    WrapLayout {
+                        if let status = student.status { StatusLabel(text: enumText(status), tone: status == .active ? .good : .neutral) }
+                        if student.linkedToAccount { StatusLabel(text: String(localized: "students.inApp"), tone: .neutral) }
+                    }
+                }
             }
         }
         .id(ListKey(q, token))
@@ -96,7 +119,8 @@ extension View {
 struct StudentFields: Equatable {
     var firstName = ""
     var lastName = ""
-    var birthDate = LocalDate.today
+    /// Empty until somebody picks it: today would be a wrong birth date nobody notices.
+    var birthDate: LocalDate?
     var gender: APIGender?
     var schoolGrade: Int?
     var guardianFirstName: String?
@@ -113,7 +137,7 @@ struct StudentFields: Equatable {
     init(_ s: StudentResponse) {
         firstName = s.firstName ?? ""
         lastName = s.lastName ?? ""
-        birthDate = s.birthDate ?? .today
+        birthDate = s.birthDate
         gender = s.gender
         schoolGrade = s.schoolGrade
         guardianFirstName = s.guardianFirstName
@@ -133,8 +157,10 @@ struct StudentFormView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(\.dismiss) private var dismiss
     @State private var fields = StudentFields()
-    @State private var courses: [CourseRefResponse] = []
-    @State private var courseIds: Set<UUID> = []
+    /// What the form opened with, to know whether something would be lost.
+    @State private var opened = StudentFields()
+    @State private var courses: [CourseRow] = []
+    @State private var enrolments: [UUID: EnrolRequest] = [:]
     @State private var runner = ActionRunner()
 
     var body: some View {
@@ -142,7 +168,7 @@ struct StudentFormView: View {
             KursbulSection("join.student") {
                 TextField("social.firstName", text: $fields.firstName)
                 TextField("social.lastName", text: $fields.lastName)
-                DatePicker("social.birthDate", selection: $fields.birthDate.asDate, in: ...Date(), displayedComponents: .date)
+                OptionalDateRow(title: "social.birthDate", date: $fields.birthDate, start: LocalDate.todayInIstanbul().adding(days: -3650))
                 OptionalEnumPicker(title: "filter.gender", selection: $fields.gender)
                 LabeledField("filter.grade") { TextField("", text: $fields.schoolGrade.asText).keyboardType(.numberPad) }
                 TextField("apply.phone", text: $fields.studentPhone.orEmpty).keyboardType(.phonePad)
@@ -157,43 +183,60 @@ struct StudentFormView: View {
             }
             KursbulSection("dues.note") { TextField("dues.note", text: $fields.note.orEmpty, axis: .vertical) }
             if student == nil {
-                KursbulSection("students.courses") {
-                    ForEach(courses) { course in
-                        Toggle(course.name ?? "", isOn: Binding(get: { courseIds.contains(course.id) },
-                                                                set: { if $0 { courseIds.insert(course.id) } else { courseIds.remove(course.id) } }))
-                    }
+                if !courses.isEmpty {
+                    KursbulSection("students.courses") { ForEach(courses) { courseRows($0) } }
                 }
             }
         }
         .pageTitle(student == nil ? "students.new" : "students.edit")
+        .asksBeforeClosing(hasChanges: fields != opened || !enrolments.isEmpty)
         .toolbar {
-            CloseToolbarItem()
             ToolbarItem(placement: .confirmationAction) {
                 Button("action.save") { Task { if await runner.run({ try await save() }) { dismiss() } } }
-                    .disabled(fields.firstName.isEmpty || fields.lastName.isEmpty || runner.isBusy)
+                    .disabled(fields.firstName.isEmpty || fields.lastName.isEmpty || fields.birthDate == nil || runner.isBusy)
             }
         }
         .actionAlert(runner)
         .task {
-            if let student { fields = StudentFields(student) } else { courses = await loadCourseRefs(appModel.api, provider.id) }
+            if let student {
+                fields = StudentFields(student)
+                opened = fields
+            } else if courses.isEmpty {
+                let all = (try? await appModel.api.send(ProviderPagesAPI.courses(provider.id, status: nil, sort: .nameAsc, page: 0, size: 100)).items) ?? []
+                courses = all.filter { $0.status != .archived }
+            }
+        }
+    }
+
+    /// A chosen course asks for the first day, and whether today's discounted price stays.
+    @ViewBuilder private func courseRows(_ course: CourseRow) -> some View {
+        Toggle(course.name, isOn: Binding(get: { enrolments[course.id] != nil },
+                                          set: { enrolments[course.id] = $0 ? EnrolRequest(courseId: course.id, startDate: .todayInIstanbul()) : nil }))
+        if let enrolment = enrolments[course.id] {
+            DatePicker("course.start", selection: Binding(get: { (enrolment.startDate ?? .todayInIstanbul()).date }, set: { enrolments[course.id]?.startDate = LocalDate($0, in: .current) }),
+                       displayedComponents: .date)
+            if course.hasActiveDiscount == true, let price = course.discountedPriceAmount {
+                KeepDiscountToggle(price: Decimal(price), isOn: Binding(get: { enrolment.keepDiscountedPrice == true }, set: { enrolments[course.id]?.keepDiscountedPrice = $0 ? true : nil }))
+            }
         }
     }
 
     private func save() async throws {
         let f = fields
+        guard let birthDate = f.birthDate else { return }
         if let student {
             _ = try await appModel.api.send(StudentEndpoints.update(providerId: provider.id, studentId: student.id, StudentUpdateRequest(
-                version: student.version, firstName: f.firstName, lastName: f.lastName, birthDate: f.birthDate, gender: f.gender,
+                version: student.version, firstName: f.firstName, lastName: f.lastName, birthDate: birthDate, gender: f.gender,
                 schoolGrade: f.schoolGrade, guardianFirstName: f.guardianFirstName, guardianLastName: f.guardianLastName,
                 guardianPhone: f.guardianPhone, guardianEmail: f.guardianEmail, guardianRelationship: f.guardianRelationship,
                 studentPhone: f.studentPhone, studentEmail: f.studentEmail, note: f.note)))
         } else {
             _ = try await appModel.api.send(StudentEndpoints.create(providerId: provider.id, StudentCreateRequest(
-                firstName: f.firstName, lastName: f.lastName, birthDate: f.birthDate, gender: f.gender,
+                firstName: f.firstName, lastName: f.lastName, birthDate: birthDate, gender: f.gender,
                 schoolGrade: f.schoolGrade, guardianFirstName: f.guardianFirstName, guardianLastName: f.guardianLastName,
                 guardianPhone: f.guardianPhone, guardianEmail: f.guardianEmail, guardianRelationship: f.guardianRelationship,
                 studentPhone: f.studentPhone, studentEmail: f.studentEmail, note: f.note,
-                courseIds: Array(courseIds), courses: [])))
+                courseIds: [], courses: courses.compactMap { enrolments[$0.id] })))
         }
     }
 }
@@ -208,6 +251,7 @@ struct StudentPage: View {
     @State private var editing: StudentResponse?
     @State private var enrolling = false
     @State private var enrolment: EnrolmentResponse?
+    @State private var ending: EnrolmentResponse?
 
     var body: some View {
         let api = appModel.api
@@ -223,18 +267,29 @@ struct StudentPage: View {
                     InfoRow(label: "social.birthDate", value: dayText(student.birthDate))
                     InfoRow(label: "filter.gender", value: enumText(student.gender))
                     InfoRow(label: "filter.grade", value: student.schoolGrade.map(String.init))
+                    InfoRow(label: "students.phone", value: student.studentPhone)
+                    InfoRow(label: "students.email", value: student.studentEmail)
                     InfoRow(label: "students.source", value: enumText(student.source))
                     if student.linkedToAccount { Text("students.linked").foregroundStyle(KursbulColor.muted) }
                 }
                 if [student.guardianFirstName, student.guardianLastName, student.guardianPhone, student.guardianEmail].contains(where: { $0?.isEmpty == false }) {
                     KursbulSection("apply.guardian") {
-                        InfoRow(label: "social.firstName", value: fullName(student.guardianFirstName, student.guardianLastName))
+                        InfoRow(label: "students.guardianName", value: fullName(student.guardianFirstName, student.guardianLastName))
+                        InfoRow(label: "apply.guardianRelationship", value: enumText(student.guardianRelationship))
                         InfoRow(label: "apply.phone", value: student.guardianPhone)
                         InfoRow(label: "signIn.email", value: student.guardianEmail)
                     }
                 }
-                if let note = student.note { KursbulSection("dues.note") { Text(note) } }
+                if let note = student.note, !note.isEmpty { KursbulSection("dues.note") { Text(note) } }
+                Section {
+                    AsyncButton(student.status == .active ? "students.makePassive" : "students.makeActive", runner: runner) {
+                        _ = try await api.send(StudentEndpoints.changeStatus(providerId: p, studentId: id,
+                            StudentStatusRequest(status: student.status == .active ? .passive : .active)))
+                        await reload()
+                    }
+                } footer: { if student.status == .active { Text("students.passiveHint") } }
                 KursbulSection("students.enrolments") {
+                    if (student.enrolments ?? []).isEmpty { Text("students.noEnrolments").foregroundStyle(KursbulColor.muted) }
                     ForEach(student.enrolments ?? []) { enrolment in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(enrolment.courseName ?? "").font(KursbulFont.item)
@@ -247,26 +302,15 @@ struct StudentPage: View {
                             if enrolment.open, enrolment.applicationId != nil {
                                 Text("students.fromApplication").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
                             } else if enrolment.open {
-                                AsyncButton("students.endEnrolment", role: .destructive, confirm: "students.endEnrolment.confirm", runner: runner) {
-                                    _ = try await api.send(StudentEndpoints.endEnrolment(providerId: p, studentId: id, enrolmentId: enrolment.id, EndEnrolmentRequest()))
-                                    await reload()
-                                }
-                                .buttonStyle(.borderless)
+                                Button("students.endEnrolment", role: .destructive) { ending = enrolment }.buttonStyle(.borderless).compactRow()
                             }
                         }
                     }
-                    Button("students.enrol") { enrolling = true }
+                    if student.status == .active { Button("students.enrol") { enrolling = true } }
                 }
-                Section {
-                    NavigationLink { StudentHistoryView(provider: provider, studentId: id, courses: courses(student)) } label: { Label("students.history", systemImage: "clock") }
-                }
-                Section {
-                    AsyncButton(student.status == .active ? "students.makePassive" : "students.makeActive", runner: runner) {
-                        _ = try await api.send(StudentEndpoints.changeStatus(providerId: p, studentId: id,
-                            StudentStatusRequest(status: student.status == .active ? .passive : .active)))
-                        await reload()
-                    }
-                    if student.source == .manual {
+                StudentHistorySections(provider: provider, studentId: id, courses: courses(student)).id(token)
+                if student.source == .manual {
+                    Section {
                         AsyncButton("students.delete", role: .destructive, confirm: "students.delete.confirm", runner: runner) {
                             _ = try await api.send(StudentEndpoints.delete(providerId: p, studentId: id))
                             dismiss()
@@ -283,11 +327,15 @@ struct StudentPage: View {
             .sheet(item: $enrolment, onDismiss: { Task { await reload() } }) { enrolment in
                 NavigationStack { EnrolmentEditView(provider: provider, studentId: id, enrolment: enrolment) }
             }
+            .sheet(item: $ending, onDismiss: { Task { await reload() } }) { enrolment in
+                NavigationStack { EndEnrolmentView(provider: provider, studentId: id, enrolment: enrolment) }
+            }
             .sheet(isPresented: $enrolling, onDismiss: { Task { await reload() } }) {
                 NavigationStack { EnrolView(provider: provider, studentId: id) }
             }
         }
         .pageTitle("kurum.student")
+        .reloadOnReturn($token)
         .actionAlert(runner)
     }
 
@@ -296,6 +344,34 @@ struct StudentPage: View {
         (student.enrolments ?? []).reduce(into: []) { list, enrolment in
             if let id = enrolment.courseId, !list.contains(where: { $0.value == id }) { list.append((id, enrolment.courseName ?? "")) }
         }
+    }
+}
+
+/// "Kaydı bitir": the last day, today unless another day is picked.
+private struct EndEnrolmentView: View {
+    let provider: ProviderSummary
+    let studentId: UUID
+    let enrolment: EnrolmentResponse
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var endDate = LocalDate.todayInIstanbul()
+    @State private var runner = ActionRunner()
+
+    var body: some View {
+        KursbulForm {
+            Section {
+                Text(verbatim: enrolment.courseName ?? "").font(KursbulFont.item)
+                DatePicker("students.endDate", selection: $endDate.asDate, in: (enrolment.startDate ?? .today).date..., displayedComponents: .date)
+                AsyncButton("students.endEnrolment", role: .destructive, runner: runner) {
+                    _ = try await appModel.api.send(StudentEndpoints.endEnrolment(providerId: provider.id, studentId: studentId, enrolmentId: enrolment.id, EndEnrolmentRequest(endDate: endDate)))
+                    dismiss()
+                }
+            }
+        }
+        .pageTitle("students.endEnrolment")
+        .toolbar { CloseToolbarItem() }
+        .presentationDetents([.medium, .large])
+        .actionAlert(runner)
     }
 }
 
@@ -352,6 +428,7 @@ private struct EnrolmentEditView: View {
     @State private var startDate = LocalDate.today
     @State private var firstDues: LocalDate?
     @State private var amount: Decimal?
+    @State private var amountIsReadable = true
     @State private var runner = ActionRunner()
 
     var body: some View {
@@ -366,7 +443,7 @@ private struct EnrolmentEditView: View {
                     if firstDues != nil { DatePicker("students.firstDues", selection: $firstDues.asDate, displayedComponents: .date) }
                 } footer: { Text("students.firstDues.hint") }
                 Section {
-                    DecimalField("students.personalPrice", amount: $amount)
+                    DecimalField("students.personalPrice", amount: $amount, isReadable: $amountIsReadable)
                 } footer: {
                     if let price = enrolment.coursePriceAmount { Text("students.personalPrice.hint \(moneyText(price, currency: enrolment.courseCurrency))") }
                 }
@@ -376,7 +453,7 @@ private struct EnrolmentEditView: View {
         .toolbar {
             CloseToolbarItem()
             ToolbarItem(placement: .confirmationAction) {
-                Button("action.save") { Task { if await runner.run({ try await save() }) { dismiss() } } }.disabled(runner.isBusy)
+                Button("action.save") { Task { if await runner.run({ try await save() }) { dismiss() } } }.disabled(runner.isBusy || !amountIsReadable)
             }
         }
         .actionAlert(runner)
@@ -393,68 +470,6 @@ private struct EnrolmentEditView: View {
     }
 }
 
-/// Yoklama, aidat and equipment of one student.
-private struct StudentHistoryView: View {
-    let provider: ProviderSummary
-    let studentId: UUID
-    let courses: [(value: UUID, name: String)]
-    @Environment(AppModel.self) private var appModel
-    @State private var tab = 0
-    @State private var courseId: UUID?
-    @State private var range: DayRange?
-    @State private var choosesDays = false
-
-    var body: some View {
-        let api = appModel.api
-        let p = provider.id
-        let id = studentId
-        let course = courseId
-        let days = range
-        KursbulList {
-            Picker("students.history", selection: $tab) {
-                Text("course.attendance").tag(0)
-                Text("course.dues").tag(1)
-                Text("kurum.equipment").tag(2)
-            }
-            .pickerStyle(.segmented)
-            switch tab {
-            case 0:
-                ResourceSection(fetch: { try await api.send(AttendanceStudentEndpoints.list(providerId: p, studentId: id, courseId: course, from: days?.from, to: days?.to, size: 100)) }) { page in
-                    if let days { ValueRow(label: "att.range", value: days.text) }
-                    if let summary = page.summary { Text("att.counts \(summary.presentCount) \(summary.absentCount)") }
-                    ForEach(Array((page.items ?? []).enumerated()), id: \.offset) { _, item in
-                        ValueRow(verbatim: item.courseName ?? "", value: "\(dayText(item.heldDate)), \(String(localized: item.present ? "att.present" : "att.absent"))")
-                    }
-                }
-                .id("\(course?.uuidString ?? "")\(days?.text ?? "")")
-            case 1:
-                PagedRows(fetch: { page in try await api.send(DuesProviderEndpoints.studentHistory(providerId: p, studentId: id, page: page, size: 30)) }) { record in
-                    ValueRow(verbatim: record.courseName ?? "", value: "\(moneyText(record.amount)), \(dayText(record.paidOn))")
-                }
-            default:
-                ResourceSection(fetch: { try await api.send(EquipmentLoanEndpoints.studentLoans(providerId: p, studentId: id)) }) { answer in
-                    Text("equip.heldNow \(answer.heldNowQuantity)")
-                    ForEach(answer.loans?.items ?? []) { loan in
-                        ValueRow(verbatim: loan.itemName ?? "", value: "\(loan.outstandingQuantity) / \(loan.quantity)")
-                    }
-                }
-            }
-        }
-        .pageTitle("students.history")
-        .toolbar {
-            if tab == 0 {
-                ToolbarItem(placement: .topBarLeading) {
-                    ListFilterMenu(isFiltered: course != nil || days != nil, clear: { courseId = nil; range = nil }) {
-                        FilterPicker(title: "students.course", all: "stats.allCourses", selection: $courseId, options: courses)
-                        Button("att.range", systemImage: "calendar") { choosesDays = true }
-                    }
-                }
-            }
-        }
-        .sheet(isPresented: $choosesDays) { DayRangeSheet(title: "att.range", range: $range) }
-    }
-}
-
 // MARK: Malzeme
 
 struct EquipmentPage: View {
@@ -465,11 +480,41 @@ struct EquipmentPage: View {
     @State private var token = 0
     @State private var adding = false
     @State private var runner = ActionRunner()
+    @State private var isBlank = false
+    @State private var overdue = 0
+    @State private var acting: RowAction?
+
+    /// Ver and Adet artır, straight from a row.
+    private struct RowAction: Identifiable {
+        let item: EquipmentItemResponse
+        let sheet: EquipmentItemPage.EquipmentSheet
+        var id: String { "\(item.id)\(sheet.id)" }
+    }
 
     var body: some View {
+        BlankOr(isBlank: $isBlank, reload: $token) {
+            BlankList("equip.empty.title") {
+                Button("equip.new", systemImage: "plus") { adding = true }
+                importLink
+            }
+        } content: { list }
+            .pageTitle("kurum.equipment")
+            .sheet(isPresented: $adding, onDismiss: { token += 1 }) { NavigationStack { NewEquipmentView(provider: provider) } }
+            .sheet(item: $acting, onDismiss: { token += 1 }) { action in
+                NavigationStack { EquipmentActionView(provider: provider, itemId: action.item.id, action: action.sheet) }
+            }
+            .task(id: token) { overdue = (try? await appModel.api.send(EquipmentLoanEndpoints.overdue(providerId: provider.id, page: 0, size: 1)).totalElements) ?? overdue }
+            .actionAlert(runner)
+    }
+
+    private var importLink: some View {
+        NavigationLink { EquipmentImportView(provider: provider) } label: { Label("equip.import", systemImage: "square.and.arrow.up") }
+    }
+
+    private var list: some View {
         let api = appModel.api
         let p = provider.id
-        KursbulList {
+        return KursbulList {
             Section {
                 Picker("equip.lists", selection: $query.list) {
                     Text("equip.items").tag(EquipmentQuery.List.items)
@@ -479,15 +524,21 @@ struct EquipmentPage: View {
                 .listSwitch()
             }
             .listSectionSpacing(.compact)
+            if overdue > 0 {
+                Section {
+                    NavigationLink { OverdueLoansPage(provider: provider) } label: {
+                        LabeledContent("equip.overdue") { Text(verbatim: overdue.formatted(.number.locale(.app))).foregroundStyle(KursbulColor.error) }
+                    }
+                }
+            }
             Section { if query.list == .items { itemRows } else { loanRows } }
             Section {
-                NavigationLink { EquipmentImportView(provider: provider) } label: { Label("equip.import", systemImage: "square.and.arrow.up") }
+                importLink
                 KvkkExportButton(title: "equip.export", runner: runner) {
                     try await api.send(EquipmentExportEndpoints.export(providerId: p, acknowledgeKvkk: true))
                 }
             }
         }
-        .pageTitle("kurum.equipment")
         .listSearch($query.text, prompt: query.list == .items ? "equip.search" : "equip.searchLoans")
         .toolbar {
             if query.list == .loans {
@@ -509,25 +560,38 @@ struct EquipmentPage: View {
             }
             ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("equip.new", systemImage: "plus") } }
         }
-        .sheet(isPresented: $adding, onDismiss: { token += 1 }) { NavigationStack { NewEquipmentView(provider: provider) } }
         .task(id: token) { items = (try? await api.send(EquipmentEndpoints.list(providerId: p, sort: .nameAsc, page: 0, size: 100)).items) ?? items }
-        .refreshable { token += 1 }
-        .reloadOnReturn($token)
-        .actionAlert(runner)
     }
 
     private var search: String? { query.text.isEmpty ? nil : query.text }
 
     private var itemRows: some View {
         let api = appModel.api, p = provider.id, q = search, sort = query.itemSort
-        return PagedRows(empty: q == nil ? "page.empty" : "list.noMatch", action: q == nil ? nil : ("search.clearAll", { query.text = "" }), fetch: { page in
+        return PagedRows(empty: q == nil ? "page.empty" : "list.noMatch", action: q == nil ? nil : ("search.clearAll", { query.text = "" }),
+                         isBlank: q == nil ? $isBlank : nil, fetch: { page in
             try await api.send(EquipmentEndpoints.list(providerId: p, q: q, sort: sort, page: page, size: 30))
         }) { item in
             NavigationLink { EquipmentItemPage(provider: provider, itemId: item.id) } label: {
-                TitledRow(item.name ?? "", String(localized: "equip.counts \(item.availableQuantity) \(item.outQuantity) \(item.totalQuantity)"))
+                HStack {
+                    TitledRow(item.name ?? "", String(localized: "equip.counts \(item.availableQuantity) \(item.outQuantity) \(item.totalQuantity)"))
+                    Spacer(minLength: 0)
+                    // VoiceOver takes the row and a menu in it as one button; it gets the menu as actions of the row instead.
+                    Menu { itemActions(item) } label: {
+                        Image(systemName: "ellipsis.circle").imageScale(.large).foregroundStyle(KursbulColor.primary).frame(width: KursbulSpacing.tapTarget, height: KursbulSpacing.tapTarget)
+                    }
+                    .accessibilityHidden(true)
+                }
             }
+            .accessibilityActions { itemActions(item) }
         }
         .id(ListKey(query, token))
+    }
+
+    @ViewBuilder private func itemActions(_ item: EquipmentItemResponse) -> some View {
+        if item.availableQuantity > 0 { Button("equip.give", systemImage: "arrow.up.right") { acting = RowAction(item: item, sheet: .give(item)) } }
+        // The rows of this item under Verilenler each have Geri al.
+        if item.outQuantity > 0 { Button("equip.takeBack", systemImage: "arrow.down.left") { query.list = .loans; query.clear(); query.itemId = item.id } }
+        Button("equip.increase", systemImage: "plus") { acting = RowAction(item: item, sheet: .increase(item)) }
     }
 
     private var loanRows: some View {
@@ -537,7 +601,7 @@ struct EquipmentPage: View {
             try await api.send(EquipmentLoanEndpoints.allLoans(providerId: p, itemId: chosen.itemId, q: q, status: chosen.apiLoanStatus,
                                                                overdueOnly: chosen.loanStatus == .late, sort: chosen.loanSort, page: page, size: 30))
         }) { loan in
-            LoanRow(provider: provider, loan: loan, showsItem: true) { token += 1 }
+            LoanRow(provider: provider, loan: loan, names: .both) { token += 1 }
         }
         .id(ListKey(query, token))
     }
@@ -550,22 +614,45 @@ private struct NewEquipmentView: View {
     @State private var request = EquipmentCreateRequest(name: "", quantity: 0)
     @State private var quantity: Int?
     @State private var runner = ActionRunner()
+    /// The item that already has this name.
+    @State private var existing: EquipmentItemResponse?
+    @State private var increases = false
 
     var body: some View {
         KursbulForm {
             TextField("equip.name", text: $request.name)
+            if let existing {
+                Text("equip.exists \(existing.name ?? "") \(existing.totalQuantity)").font(KursbulFont.small).foregroundStyle(KursbulColor.error)
+                Button("equip.increase") { increases = true }
+            }
             LabeledField("equip.pieces") { TextField("", text: $quantity.asText).keyboardType(.numberPad) }
             TextField("dues.note", text: $request.note.orEmpty)
             AsyncButton("action.save", prominent: true, runner: runner) {
                 request.quantity = quantity ?? 0
-                _ = try await appModel.api.send(EquipmentEndpoints.create(providerId: provider.id, request))
-                dismiss()
+                do {
+                    _ = try await appModel.api.send(EquipmentEndpoints.create(providerId: provider.id, request))
+                    dismiss()
+                } catch let error as APIError where error.code?.rawValue == "EQUIPMENT_ALREADY_EXISTS" {
+                    existing = try await find(request.name)
+                    if existing == nil { throw error }
+                }
             }
             .disabled(request.name.isEmpty || !(1...EquipmentRules.mostPieces).contains(quantity ?? 0))
         }
         .pageTitle("equip.new")
         .toolbar { CloseToolbarItem() }
+        .onChange(of: request.name) { existing = nil }
+        .sheet(isPresented: $increases, onDismiss: { dismiss() }) {
+            if let existing { NavigationStack { EquipmentActionView(provider: provider, itemId: existing.id, action: .increase(existing), typed: quantity) } }
+        }
         .actionAlert(runner)
+    }
+
+    private func find(_ name: String) async throws -> EquipmentItemResponse? {
+        let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let turkish = Locale(identifier: "tr_TR")
+        return try await appModel.api.send(EquipmentEndpoints.list(providerId: provider.id, q: wanted, page: 0, size: 100)).items
+            .first { ($0.name ?? "").compare(wanted, options: .caseInsensitive, locale: turkish) == .orderedSame }
     }
 }
 
@@ -610,14 +697,10 @@ struct EquipmentItemPage: View {
                     }
                     Button("equip.increase") { sheet = .increase(item) }
                     Button("equip.adjust") { sheet = .adjust(item) }
-                    AsyncButton("action.delete", role: .destructive, confirm: "equip.delete.confirm", runner: runner) {
-                        _ = try await api.send(EquipmentEndpoints.delete(providerId: p, itemId: id))
-                        dismiss()
-                    }
                 }
                 KursbulSection("equip.loans") {
                     PagedRows(fetch: { page in try await api.send(EquipmentLoanEndpoints.itemLoans(providerId: p, itemId: id, status: .open, page: page, size: 30)) }) { loan in
-                        LoanRow(provider: provider, loan: loan) { await reload() }
+                        LoanRow(provider: provider, loan: loan, names: .student) { await reload() }
                     }
                 }
                 KursbulSection("equip.history") {
@@ -625,6 +708,19 @@ struct EquipmentItemPage: View {
                         TitledRow(entry.type == "LOAN" ? fullName(entry.firstName, entry.lastName) : enumText(entry.reason),
                                   entry.type == "LOAN" ? "\(entry.quantity ?? 0)" : "\(entry.delta ?? 0) → \(entry.totalAfter ?? 0)",
                                   "\(dateTimeText(entry.at) ?? ""), \(entry.byName ?? "")")
+                    }
+                }
+                // An item that was ever given to a student stays (doc 34).
+                ResourceSection(fetch: { try await api.send(EquipmentLoanEndpoints.itemLoans(providerId: p, itemId: id, status: .all, page: 0, size: 1)).totalElements }) { loans in
+                    Section {
+                        if loans > 0 || item.outQuantity > 0 {
+                            Text("equip.cannotDelete").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                        } else {
+                            AsyncButton("action.delete", role: .destructive, confirm: "equip.delete.confirm", runner: runner) {
+                                _ = try await api.send(EquipmentEndpoints.delete(providerId: p, itemId: id))
+                                dismiss()
+                            }
+                        }
                     }
                 }
             }
@@ -640,20 +736,30 @@ struct EquipmentItemPage: View {
     }
 }
 
-private struct LoanRow: View {
+struct LoanRow: View {
     let provider: ProviderSummary
     let loan: EquipmentLoanResponse
-    var showsItem = false
+    let names: Names
     let reload: () async -> Void
     @State private var takesBack = false
 
+    /// The page already says the other one.
+    enum Names { case student, item, both }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(fullName(loan.firstName, loan.lastName)).font(KursbulFont.item)
-            if showsItem { Text(verbatim: loan.itemName ?? "") }
-            Text("equip.outstanding \(loan.outstandingQuantity) \(loan.quantity)")
+            if names != .item { Text(fullName(loan.firstName, loan.lastName)).font(KursbulFont.item) }
+            if names != .student { Text(verbatim: loan.itemName ?? "").font(names == .item ? KursbulFont.item : KursbulFont.body) }
+            if loan.returnable {
+                Text("equip.outstanding \(loan.outstandingQuantity) \(loan.quantity)")
+            } else {
+                Text("equip.quantity \(loan.quantity)")
+                Text("equip.notReturnable").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+            }
+            if loan.overdue { StatusLabel(text: String(localized: "equip.late"), tone: .bad) }
             if let given = loan.givenOn { Text("equip.givenOn \(dayText(given))").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
             if let back = loan.expectedBackOn { Text("equip.expectedBack \(dayText(back))").font(KursbulFont.small).foregroundStyle(loan.overdue ? KursbulColor.error : KursbulColor.muted) }
+            if let back = loan.returnedOn { Text("equip.returnedOnDay \(dayText(back))").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
             if loan.returnable && loan.outstandingQuantity > 0, let itemId = loan.itemId {
                 Button("equip.takeBack") { takesBack = true }
                     .buttonStyle(.borderless)
@@ -677,6 +783,8 @@ private struct TakeBackView: View {
     @State private var quantity = 1
     @State private var condition: ReturnCondition?
     @State private var returnedOn = LocalDate.today
+    /// Of the item, for "Yeni toplam".
+    @State private var total: Int?
     @State private var runner = ActionRunner()
 
     var body: some View {
@@ -688,6 +796,7 @@ private struct TakeBackView: View {
                     Text("form.choose").tag(ReturnCondition?.none)
                     ForEach([ReturnCondition.saglam, .hasarli, .kayip], id: \.self) { Text(verbatim: enumText($0)).tag(ReturnCondition?.some($0)) }
                 }
+                if condition == .hasarli || condition == .kayip, let total { ValueRow(label: "equip.newTotal", value: "\(total - quantity)") }
                 DatePicker("equip.returnedOn", selection: $returnedOn.asDate, in: (loan.givenOn ?? .today).date...LocalDate.today.date, displayedComponents: .date)
                 AsyncButton("action.save", prominent: true, runner: runner) {
                     guard let condition else { return }
@@ -703,6 +812,7 @@ private struct TakeBackView: View {
         .toolbar { CloseToolbarItem() }
         .actionAlert(runner)
         .onAppear { quantity = max(1, loan.outstandingQuantity) }
+        .task { total = try? await appModel.api.send(EquipmentEndpoints.get(providerId: provider.id, itemId: itemId)).totalQuantity }
     }
 }
 
@@ -717,7 +827,7 @@ private struct EquipmentActionView: View {
     @State private var quantity = 1
     /// Pieces for each chosen student.
     @State private var pieces: [UUID: Int] = [:]
-    @State private var typed: Int?
+    @State var typed: Int?
     @State private var reason: AdjustmentReason?
     @State private var note: String?
     @State private var name = ""
@@ -786,6 +896,7 @@ private struct EquipmentActionView: View {
                     }
                 }
                 let sum = chosen.reduce(0) { $0 + (pieces[$1.id] ?? 1) }
+                if returnable == false, sum > 0, sum <= item.availableQuantity { ValueRow(label: "equip.newTotal", value: "\(item.totalQuantity - sum)") }
                 if sum > item.availableQuantity { Text("equip.notEnough \(item.availableQuantity) \(sum)").font(KursbulFont.small).foregroundStyle(KursbulColor.error) }
                 AsyncButton("equip.give", prominent: true, runner: runner) {
                     guard let returnable else { return }
@@ -919,118 +1030,6 @@ private enum EquipmentImportTemplateEndpoint {
 
 // MARK: Kurum info
 
-extension ProviderRequest {
-    init(_ r: ProviderResponse) {
-        self.init(
-            version: r.version, providerType: r.providerType ?? .club, name: r.name ?? "", description: r.description,
-            phone: r.phone, email: r.email, website: r.website, socialLinks: r.socialLinks, workingHoursText: r.workingHoursText,
-            ageMin: r.ageMin, ageMax: r.ageMax, activitiesText: r.activitiesText, activeAthleteCount: r.activeAthleteCount,
-            worksWithDisabilities: r.worksWithDisabilities, disabilityApproach: r.disabilityApproach,
-            disabilityTypes: r.disabilityTypes, disabilityOtherText: r.disabilityOtherText,
-            staffExperienceText: r.staffExperienceText, disabilityNotes: r.disabilityNotes,
-            keyPeople: r.keyPeople?.map { KeyPersonRequest(name: $0.name ?? "", title: $0.title, phone: $0.phone, email: $0.email) },
-            monthlySummaryEmail: r.monthlySummaryEmail,
-            workingHours: r.workingHours.map { hours in
-                WorkingHoursRequest(days: hours.days?.map {
-                    WorkingHoursRequestDay(day: $0.day, open: $0.open, opensAt: $0.opensAt, closesAt: $0.closesAt)
-                }, publicHolidaysClosed: hours.publicHolidaysClosed)
-            })
-    }
-}
-
-/// Kurum bilgileri: edit (owner) and the logo. A nil provider creates a new kurum (doc 15).
-struct ProviderFormView: View {
-    let provider: ProviderSummary?
-    var onCreated: (() async -> Void)?
-    @Environment(AppModel.self) private var appModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var form = ProviderRequest(providerType: .club, name: "")
-    @State private var hours: WorkingHoursForm?
-    @State private var hadHours = false
-    @State private var logo: ImageResponse?
-    @State private var loaded = false
-    @State private var runner = ActionRunner()
-
-    var body: some View {
-        KursbulForm {
-            if let provider {
-                KursbulSection("provider.logo") {
-                    RemoteImage(url: logo?.urls?.small).frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: KursbulSpacing.logoRadius))
-                    PhotoUploadButton(title: "provider.logo.upload", runner: runner) { file in
-                        logo = try await appModel.api.send(ProviderImageEndpoints.putLogo(providerId: provider.id, file: file))
-                    }
-                    if logo != nil {
-                        AsyncButton("photos.delete", role: .destructive, confirm: "photos.delete.confirm", runner: runner) {
-                            _ = try await appModel.api.send(ProviderImageEndpoints.deleteLogo(providerId: provider.id))
-                            logo = nil
-                        }
-                    }
-                }
-            }
-            KursbulSection("form.basics") {
-                EnumPicker(title: "provider.type", selection: $form.providerType)
-                TextField("form.name", text: $form.name)
-                TextField("form.description", text: $form.description.orEmpty, axis: .vertical).lineLimit(3...8)
-                TextField("provider.activities", text: $form.activitiesText.orEmpty, axis: .vertical)
-                LabeledField("form.ageMin") { TextField("", text: $form.ageMin.asText).keyboardType(.numberPad) }
-                LabeledField("form.ageMax") { TextField("", text: $form.ageMax.asText).keyboardType(.numberPad) }
-                LabeledField("provider.athletes") { TextField("", text: $form.activeAthleteCount.asText).keyboardType(.numberPad) }
-            }
-            KursbulSection("course.contact") {
-                TextField("provider.phone", text: $form.phone.orEmpty).keyboardType(.phonePad)
-                TextField("provider.email", text: $form.email.orEmpty).keyboardType(.emailAddress).textInputAutocapitalization(.never)
-                TextField("provider.website", text: $form.website.orEmpty).keyboardType(.URL).textInputAutocapitalization(.never)
-            }
-            KursbulSection("info.hours") {
-                WorkingHoursEditor(hours: $hours, isSaved: hadHours)
-                TextField("hours.note", text: $form.workingHoursText.orEmpty, axis: .vertical)
-            }
-            KursbulSection("course.accessibility") {
-                Toggle("provider.worksWithDisabilities", isOn: $form.worksWithDisabilities.orFalse)
-                if form.worksWithDisabilities == true {
-                    OptionalEnumPicker(title: "provider.approach", selection: $form.disabilityApproach)
-                    EnumMultiSelect(selection: $form.disabilityTypes)
-                    TextField("provider.staffExperience", text: $form.staffExperienceText.orEmpty, axis: .vertical)
-                }
-            }
-            Section {
-                Toggle("settings.summaryEmail", isOn: $form.monthlySummaryEmail.orFalse)
-            }
-        }
-        .pageTitle(provider == nil ? "provider.create" : "kurum.info")
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("action.save") {
-                    Task {
-                        // Left out, the API keeps what it has.
-                        form.workingHours = hours?.request
-                        let ok = await runner.run {
-                            if let provider {
-                                _ = try await appModel.api.send(ProviderEndpoints.update(providerId: provider.id, form))
-                            } else {
-                                _ = try await appModel.api.send(ProviderEndpoints.create(form))
-                            }
-                        }
-                        if ok { await onCreated?(); dismiss() }
-                    }
-                }
-                .disabled(form.name.isEmpty || runner.isBusy || hours?.isValid == false)
-            }
-        }
-        .actionAlert(runner)
-        .task {
-            guard !loaded else { return }
-            loaded = true
-            if let provider, let full = try? await appModel.api.send(FullReadEndpoints.provider(provider.id)) {
-                form = ProviderRequest(full)
-                logo = full.logo
-                hours = WorkingHoursForm(full.workingHours)
-                hadHours = hours != nil
-            }
-        }
-    }
-}
-
 /// No kurum yet: create one or accept an invitation (doc 15: the token comes in the email).
 struct NoProviderActions: View {
     let reload: () async -> Void
@@ -1053,7 +1052,7 @@ struct NoProviderActions: View {
         } header: { SectionHeading("invite.title") } footer: { Text("invite.footer") }
         .actionAlert(runner)
         .sheet(isPresented: $creating) {
-            NavigationStack { ProviderFormView(provider: nil, onCreated: reload).toolbar { CloseToolbarItem() } }
+            NavigationStack { ProviderFormView(provider: nil, onCreated: reload) }
         }
     }
 }
@@ -1076,6 +1075,14 @@ struct LocationFormView: View {
     @State private var runner = ActionRunner()
     @State private var newStop = TransitStopRequest(stopName: "", mode: .bus, lineRefs: [])
     @State private var loaded = false
+    /// What the form opened with, to know whether something would be lost.
+    @State private var opened: LocationRequest?
+    /// A new location once it is saved: the page stays open for its stops.
+    @State private var createdId: UUID?
+    @State private var suggests = false
+
+    private var savedId: UUID? { locationId ?? createdId }
+    private var hasChanges: Bool { opened.map { $0 != form } ?? false }
 
     /// Every feature must be answered true or false (doc 15).
     static let features = AccessibilityFeature.allCases.filter { $0 != .unknown }.map(\.rawValue)
@@ -1133,9 +1140,18 @@ struct LocationFormView: View {
             }
             if let location {
                 KursbulSection("loc.stops") {
+                    if createdId != nil { Text("loc.created").foregroundStyle(KursbulColor.success) }
+                    if location.hasCoordinates {
+                        Button("loc.stops.suggest", systemImage: "tram") { suggests = true }
+                    } else {
+                        Text("loc.stops.needsPin").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                    }
                     ForEach(location.transitStops ?? []) { stop in
                         HStack {
-                            Text("\(enumText(stop.mode)): \(stop.stopName ?? "")")
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text("\(enumText(stop.mode)): \(stop.stopName ?? "")")
+                                if let metres = stop.distanceM { Text("map.metres \(metres)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) }
+                            }
                             Spacer()
                             AsyncButton("action.delete", role: .destructive, runner: runner) {
                                 _ = try await appModel.api.send(LocationEndpoints.deleteStop(providerId: provider.id, locationId: location.id, stopId: stop.id))
@@ -1161,10 +1177,14 @@ struct LocationFormView: View {
                 }
             }
         }
-        .pageTitle(locationId == nil ? "loc.new" : "loc.edit")
+        .pageTitle(savedId == nil ? "loc.new" : "loc.edit")
+        .asksBeforeLeaving(hasChanges: hasChanges)
+        .sheet(isPresented: $suggests) {
+            if let location { NavigationStack { StopSuggestionsView(provider: provider, location: location) { await reloadLocation() } } }
+        }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("action.save") { Task { if await runner.run({ try await save() }) { dismiss() } } }
+                Button("action.save") { Task { await saveAndGoOn() } }
                     .disabled(form.districtId == 0 || form.neighborhoodId == 0 || runner.isBusy)
             }
         }
@@ -1190,11 +1210,20 @@ struct LocationFormView: View {
         guard !loaded else { return }
         loaded = true
         cities = (try? await appModel.api.send(ReferenceAPI.cities())) ?? []
-        if locationId != nil { await reloadLocation(fillForm: true) }
+        if savedId != nil { await reloadLocation(fillForm: true) } else { opened = form }
+    }
+
+    /// A new location with a pin stays on screen, so its stops can be chosen at once.
+    private func saveAndGoOn() async {
+        let isNew = savedId == nil
+        guard await runner.run({ try await save() }) else { return }
+        opened = form
+        if isNew, pin != nil { await reloadLocation(fillForm: true) }
+        if !isNew || location == nil { dismiss() }
     }
 
     private func reloadLocation(fillForm: Bool = false) async {
-        guard let locationId, let l = try? await appModel.api.send(LocationEndpoints.get(providerId: provider.id, locationId: locationId)) else { return }
+        guard let savedId, let l = try? await appModel.api.send(LocationEndpoints.get(providerId: provider.id, locationId: savedId)) else { return }
         location = l
         guard fillForm else { return }
         cityId = l.cityId
@@ -1206,16 +1235,87 @@ struct LocationFormView: View {
                                latitude: l.hasCoordinates ? l.latitude : nil, longitude: l.hasCoordinates ? l.longitude : nil,
                                showExactAddress: l.showExactAddress, primary: l.primary, accessibility: answers,
                                otherAccessibilityText: l.otherAccessibilityText)
+        opened = form
     }
 
     private func save() async throws {
-        if let locationId {
+        if let savedId {
             var request = form
             request.version = location?.version ?? form.version
-            _ = try await appModel.api.send(LocationEndpoints.update(providerId: provider.id, locationId: locationId, request))
+            _ = try await appModel.api.send(LocationEndpoints.update(providerId: provider.id, locationId: savedId, request))
         } else {
-            _ = try await appModel.api.send(LocationEndpoints.create(providerId: provider.id, form))
+            createdId = try await appModel.api.send(LocationEndpoints.create(providerId: provider.id, form)).id
         }
+    }
+}
+
+/// "Durak öner": the stops around the saved pin, from OpenStreetMap. Only the ticked ones are saved.
+private struct StopSuggestionsView: View {
+    let provider: ProviderSummary
+    let location: LocationResponse
+    let saved: () async -> Void
+    @Environment(AppModel.self) private var appModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var runner = ActionRunner()
+    @State private var chosen: Set<String> = []
+    @State private var added: Set<String> = []
+
+    var body: some View {
+        let have = Set((location.transitStops ?? []).map { NearbyStopRules.key($0.stopName ?? "", $0.mode ?? .unknown) }).union(added)
+        let latitude = location.latitude ?? 0, longitude = location.longitude ?? 0
+        LoadingView(fetch: { try await NearbyStopsClient(transport: URLSessionTransport.makeDefault()).stops(latitude: latitude, longitude: longitude) }) { stops, _ in
+            KursbulList {
+                if stops.isEmpty {
+                    Text("loc.stops.none").foregroundStyle(KursbulColor.muted)
+                } else {
+                    Section {
+                        ForEach(stops) { row($0, isSaved: have.contains($0.id)) }
+                    } footer: {
+                        VStack(alignment: .leading) {
+                            Text("loc.stops.hint")
+                            TransitCredit(isShown: true)
+                        }
+                    }
+                }
+            }
+            .bottomAction("loc.stops.save", isShown: !chosen.isEmpty) { Task { await save(stops) } }
+        }
+        .pageTitle("loc.stops.suggest")
+        .toolbar { CloseToolbarItem() }
+        .interactiveDismissDisabled(runner.isBusy)
+        .actionAlert(runner)
+    }
+
+    private func row(_ stop: NearbyStop, isSaved: Bool) -> some View {
+        let isOn = chosen.contains(stop.id)
+        return Button { chosen.formSymmetricDifference([stop.id]) } label: {
+            HStack(spacing: KursbulSpacing.s2) {
+                Image(systemName: isSaved ? "checkmark" : isOn ? "checkmark.circle.fill" : "circle").imageScale(.large)
+                    .foregroundStyle(isOn ? KursbulColor.action : KursbulColor.muted).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: stop.name).foregroundStyle(KursbulColor.ink)
+                    Text(verbatim: isSaved ? "\(enumText(stop.mode)), \(String(localized: "loc.stops.saved"))" : enumText(stop.mode)).font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+                }
+                Spacer(minLength: KursbulSpacing.s2)
+                Text("map.metres \(stop.distanceM)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted)
+            }
+        }
+        .disabled(isSaved)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// One after the other; what was saved is not sent again after an error.
+    private func save(_ stops: [NearbyStop]) async {
+        let done = await runner.run {
+            for stop in stops where chosen.contains(stop.id) {
+                _ = try await appModel.api.send(LocationEndpoints.addStop(providerId: provider.id, locationId: location.id, TransitStopRequest(
+                    stopName: stop.name, mode: stop.mode, lineRefs: [], distanceM: stop.distanceM, wheelchair: .unknown, source: .osm)))
+                chosen.remove(stop.id)
+                added.insert(stop.id)
+            }
+        }
+        await saved()
+        if done { dismiss() }
     }
 }
 
@@ -1226,20 +1326,35 @@ struct TeamManageSection: View {
     let provider: ProviderSummary
     let reload: () -> Void
     @Environment(AppModel.self) private var appModel
+    @Environment(PanelPlan.self) private var plan
     @State private var email = ""
     @State private var role: ProviderMemberRole = .staff
+    @State private var me: UUID?
     @State private var runner = ActionRunner()
+
+    private var isFull: Bool { limit.map { $0.used >= $0.most } ?? false }
+
+    /// The people the plan allows; pending invitations count too.
+    private var limit: (most: Int, used: Int)? {
+        guard let most = PlanRules.limit("MAX_MANAGERS", in: plan.membership),
+              let used = plan.membership?.entitlements?.first(where: { $0.key == "MAX_MANAGERS" })?.used else { return nil }
+        return (most, used)
+    }
 
     var body: some View {
         let api = appModel.api
         let p = provider.id
-        ResourceSection(title: "team.members", fetch: { try await api.send(FullReadEndpoints.members(p)) }) { members in
+        if let limit { Section { Text("team.limit \(limit.most) \(limit.used)").font(KursbulFont.small).foregroundStyle(KursbulColor.muted) } }
+        ResourceSection(title: "team.members", fetch: { try await api.send(FullReadEndpoints.members(p)) }) { [me] members in
             ForEach(Array(members.enumerated()), id: \.offset) { _, member in
-                TitledRow(fullName(member.firstName, member.lastName), member.email) {
+                let name = fullName(member.firstName, member.lastName)
+                TitledRow(member.accountId == me ? "\(name) (\(String(localized: "team.you")))" : name, member.email,
+                          member.joinedAt.map { String(localized: "team.joined \(shortDate($0))") }) {
                     if let role = member.role { TintLabel(text: enumText(role)) }
                     if let accountId = member.accountId {
                         HStack {
-                            AsyncButton(member.role == .owner ? "team.makeStaff" : "team.makeOwner", runner: runner) {
+                            AsyncButton(member.role == .owner ? "team.makeStaff" : "team.makeOwner",
+                                        confirm: "team.role.confirm \(fullName(member.firstName, member.lastName)) \(enumText(member.role == .owner ? ProviderMemberRole.staff : .owner))", runner: runner) {
                                 _ = try await api.send(ProviderMemberEndpoints.changeRole(providerId: p, accountId: accountId,
                                     ChangeRoleRequest(role: member.role == .owner ? .staff : .owner)))
                                 reload()
@@ -1263,7 +1378,7 @@ struct TeamManageSection: View {
                 email = ""
                 reload()
             }
-            .disabled(!email.contains("@"))
+            .disabled(!email.contains("@") || isFull)
         }
         ResourceSection(fetch: { try await api.send(FullReadEndpoints.invitations(p)) }) { invitations in
             if !invitations.isEmpty {
@@ -1281,22 +1396,7 @@ struct TeamManageSection: View {
                 }
             }
         }
-        .actionAlert(runner)
-    }
-}
-
-/// Leaving the kurum as a member (doc 15: any member may remove their own id; the last owner gets LAST_OWNER).
-struct LeaveProviderButton: View {
-    let provider: ProviderSummary
-    @Environment(AppModel.self) private var appModel
-    @State private var runner = ActionRunner()
-
-    var body: some View {
-        AsyncButton("team.leave", role: .destructive, confirm: "team.leave.confirm", runner: runner) {
-            let me = try await appModel.api.accountId()
-            _ = try await appModel.api.send(ProviderMemberEndpoints.remove(providerId: provider.id, accountId: me))
-            await appModel.continueAfterGate()
-        }
+        .task { me = try? await api.accountId() }
         .actionAlert(runner)
     }
 }
